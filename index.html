@@ -1,0 +1,3868 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Shop — Hybrid E-Commerce SaaS &amp; Marketplace</title>
+  <meta name="description" content="Launch your branded online store in 2 minutes with a dedicated store link, 1-page high-converting funnels, incomplete order recovery, and courier fraud protection." />
+  <meta name="theme-color" content="#0A4DA2" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230A4DA2'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%23fff' font-family='sans-serif' font-weight='800' font-size='28'%3ESS%3C/text%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* =========================================================
+       DESIGN SYSTEM — COMMERCIAL SAAS & MARKETPLACE
+       ========================================================= */
+    :root {
+      --bg-canvas: #F8FAFC;
+      --bg-surface: #FFFFFF;
+      --bg-subtle: #F1F5F9;
+      --bg-elevated: #FFFFFF;
+      --ink-primary: #0F172A;
+      --ink-secondary: #334155;
+      --ink-muted: #64748B;
+      --border-hairline: #E2E8F0;
+      --border-strong: #CBD5E1;
+
+      --brand-primary: #1D4ED8;
+      --brand-primary-hover: #1E40AF;
+      --brand-accent: #0EA5E9;
+      --brand-soft: #EFF6FF;
+      --brand-soft-border: #BFDBFE;
+
+      --success: #059669;
+      --success-soft: #ECFDF5;
+      --success-border: #A7F3D0;
+      --warning: #D97706;
+      --warning-soft: #FFFBEB;
+      --warning-border: #FDE68A;
+      --danger: #E11D48;
+      --danger-soft: #FFF1F2;
+      --danger-border: #FECDD3;
+
+      --font-sans: 'Hind Siliguri', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-display: 'Plus Jakarta Sans', 'Hind Siliguri', sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-xl: 20px;
+      --radius-full: 9999px;
+
+      --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-sm: 0 3px 10px -2px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 12px 28px -6px rgba(15, 23, 42, 0.1), 0 4px 12px -4px rgba(15, 23, 42, 0.05);
+      --shadow-lg: 0 24px 48px -12px rgba(15, 23, 42, 0.16);
+      --transition: 180ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; -webkit-font-smoothing: antialiased; }
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background: var(--bg-canvas);
+      color: var(--ink-primary);
+      line-height: 1.55;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    img { display: block; max-width: 100%; }
+    button, input, select, textarea { font-family: inherit; color: inherit; }
+    button { cursor: pointer; border: none; background: none; padding: 0; }
+    a { color: inherit; text-decoration: none; }
+
+    .container {
+      width: 100%;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+    .container-narrow {
+      width: 100%;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* Typography helpers */
+    .font-mono { font-family: var(--font-mono); }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .line-clamp-2 {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    /* Announcement Bar */
+    .top-bar {
+      background: linear-gradient(90deg, #0F172A 0%, #0C4A6E 50%, #0F172A 100%);
+      color: #F1F5F9;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 8px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+    .top-bar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .top-bar-items {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+    .top-bar-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: #E2E8F0;
+    }
+    .top-bar-item svg { color: #34D399; }
+
+    /* Sticky Header */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border-hairline);
+    }
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      min-height: 70px;
+      padding: 10px 0;
+    }
+    .brand-lockup {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      user-select: none;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .brand-mark {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #1D4ED8 0%, #0EA5E9 100%);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 16px;
+      letter-spacing: -0.03em;
+      box-shadow: 0 4px 12px rgba(29, 78, 216, 0.28);
+    }
+    .brand-title {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 18px;
+      letter-spacing: -0.02em;
+      color: var(--ink-primary);
+      line-height: 1.15;
+    }
+    .brand-title span { color: var(--brand-primary); }
+    .brand-sub {
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      font-weight: 500;
+    }
+
+    /* Search Bar */
+    .header-search {
+      flex: 1;
+      max-width: 440px;
+      position: relative;
+    }
+    .header-search-icon {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--ink-muted);
+      pointer-events: none;
+      display: flex;
+    }
+    .search-input {
+      width: 100%;
+      height: 42px;
+      padding: 0 16px 0 40px;
+      border-radius: var(--radius-full);
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-subtle);
+      font-size: 13.5px;
+      transition: all var(--transition);
+      outline: none;
+    }
+    .search-input:focus {
+      background: #FFFFFF;
+      border-color: var(--brand-accent);
+      box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.14);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      font-weight: 600;
+      font-size: 13px;
+      border-radius: var(--radius-md);
+      padding: 9px 15px;
+      transition: all var(--transition);
+      white-space: nowrap;
+      line-height: 1.2;
+    }
+    .btn-sm { padding: 7px 12px; font-size: 12.5px; border-radius: var(--radius-sm); }
+    .btn-lg { padding: 13px 22px; font-size: 14.5px; border-radius: var(--radius-md); }
+    .btn-primary {
+      background: linear-gradient(135deg, #1D4ED8 0%, #0284C7 100%);
+      color: #FFFFFF;
+      box-shadow: 0 4px 12px rgba(29, 78, 216, 0.26);
+    }
+    .btn-primary:hover { filter: brightness(1.06); transform: translateY(-1px); }
+    .btn-accent {
+      background: linear-gradient(135deg, #F97316 0%, #E11D48 100%);
+      color: #FFFFFF;
+      box-shadow: 0 4px 12px rgba(225, 29, 72, 0.24);
+    }
+    .btn-accent:hover { filter: brightness(1.06); transform: translateY(-1px); }
+    .btn-dark {
+      background: var(--ink-primary);
+      color: #FFFFFF;
+    }
+    .btn-dark:hover { background: #1E293B; }
+    .btn-outline {
+      background: #FFFFFF;
+      border: 1px solid var(--border-strong);
+      color: var(--ink-primary);
+    }
+    .btn-outline:hover { background: var(--bg-subtle); border-color: #94A3B8; }
+    .btn-soft {
+      background: var(--brand-soft);
+      border: 1px solid var(--brand-soft-border);
+      color: var(--brand-primary);
+    }
+    .btn-soft:hover { background: #DBEAFE; }
+    .btn-ghost {
+      background: transparent;
+      color: var(--ink-secondary);
+    }
+    .btn-ghost:hover { background: var(--bg-subtle); color: var(--ink-primary); }
+    .btn-success {
+      background: linear-gradient(135deg, #059669 0%, #0D9488 100%);
+      color: #FFFFFF;
+    }
+    .btn-success:hover { filter: brightness(1.06); }
+    .btn-danger-soft {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border: 1px solid var(--danger-border);
+    }
+    .btn-danger-soft:hover { background: #FFE4E6; }
+
+    .cart-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 20px;
+      height: 20px;
+      padding: 0 6px;
+      border-radius: var(--radius-full);
+      background: #F97316;
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    /* Hero Section */
+    .hero-section {
+      background: linear-gradient(135deg, #EFF6FF 0%, #FFFFFF 52%, #FFF7ED 100%);
+      border-bottom: 1px solid var(--border-hairline);
+      padding: 48px 0 52px;
+    }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 40px;
+      align-items: center;
+    }
+    .hero-eyebrow {
+      font-size: 12.5px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #0284C7;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .hero-eyebrow::before {
+      content: '';
+      width: 22px;
+      height: 2.5px;
+      background: linear-gradient(90deg, #1D4ED8, #F97316);
+      display: inline-block;
+      border-radius: 2px;
+    }
+    .hero-h1 {
+      font-size: clamp(28px, 3.6vw, 44px);
+      font-weight: 800;
+      line-height: 1.18;
+      letter-spacing: -0.02em;
+      color: var(--ink-primary);
+      margin: 0 0 16px;
+    }
+    .hero-lead {
+      font-size: 16px;
+      color: var(--ink-secondary);
+      margin: 0 0 24px;
+      max-width: 580px;
+      line-height: 1.65;
+    }
+    .hero-cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+    .hero-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      padding-top: 22px;
+      border-top: 1px solid var(--border-hairline);
+      max-width: 560px;
+    }
+    .hero-metric-val {
+      font-family: var(--font-display);
+      font-size: 21px;
+      font-weight: 800;
+      color: var(--brand-primary);
+      line-height: 1.2;
+    }
+    .hero-metric-lbl {
+      font-size: 12px;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+
+    /* Interactive Hero Architecture Preview Card */
+    .hero-preview-card {
+      background: #FFFFFF;
+      border: 1px solid #DBEAFE;
+      border-radius: var(--radius-xl);
+      box-shadow: 0 24px 50px -14px rgba(29, 78, 216, 0.18);
+      overflow: hidden;
+    }
+    .preview-chrome {
+      background: linear-gradient(90deg, #0F172A 0%, #0C4A6E 100%);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .chrome-dots {
+      display: flex;
+      gap: 6px;
+    }
+    .chrome-dots span {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #FB7185;
+    }
+    .chrome-dots span:nth-child(2) { background: #FBBF24; }
+    .chrome-dots span:nth-child(3) { background: #34D399; }
+    .chrome-url {
+      flex: 1;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 7px;
+      padding: 4px 10px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: #E2E8F0;
+      text-align: center;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .preview-body {
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      background: #FFFFFF;
+    }
+    .preview-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      background: #F8FAFC;
+      border: 1px solid var(--border-hairline);
+    }
+    .preview-row-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+    .preview-row-sub {
+      font-size: 11.5px;
+      color: var(--ink-muted);
+    }
+
+    /* Trust Strip */
+    .trust-strip {
+      background: #FFFFFF;
+      border-bottom: 1px solid var(--border-hairline);
+      padding: 18px 0;
+    }
+    .trust-strip-inner {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .trust-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .trust-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      background: var(--brand-soft);
+      color: var(--brand-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .trust-icon.orange { background: #FFF7ED; color: #EA580C; }
+    .trust-icon.rose { background: #FFF1F2; color: #E11D48; }
+    .trust-icon.emerald { background: #ECFDF5; color: #059669; }
+    .trust-title { font-size: 13px; font-weight: 700; color: var(--ink-primary); }
+    .trust-desc { font-size: 11.5px; color: var(--ink-muted); }
+
+    /* Sections */
+    .section-block { padding: 40px 0; }
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+    .section-title {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.015em;
+      margin: 0;
+      color: var(--ink-primary);
+    }
+    .section-sub {
+      font-size: 13.5px;
+      color: var(--ink-muted);
+      margin: 4px 0 0;
+    }
+
+    /* Filters */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+    .pill-group {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .pill-group::-webkit-scrollbar { display: none; }
+    .filter-pill {
+      padding: 7px 14px;
+      border-radius: var(--radius-full);
+      border: 1px solid var(--border-hairline);
+      background: #FFFFFF;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      transition: all var(--transition);
+      white-space: nowrap;
+    }
+    .filter-pill:hover { border-color: var(--border-strong); color: var(--ink-primary); }
+    .filter-pill.active {
+      background: linear-gradient(135deg, #1D4ED8 0%, #0284C7 100%);
+      border-color: #1D4ED8;
+      color: #FFFFFF;
+      box-shadow: 0 3px 10px rgba(29, 78, 216, 0.22);
+    }
+    .select-ctrl {
+      height: 36px;
+      padding: 0 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: #FFFFFF;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink-primary);
+      outline: none;
+    }
+
+    /* Product Grid & Cards */
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 18px;
+    }
+    .store-product-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px;
+    }
+    .product-card {
+      background: #FFFFFF;
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow-xs);
+      transition: transform var(--transition), box-shadow var(--transition);
+    }
+    .product-card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-md);
+    }
+    .product-thumb {
+      position: relative;
+      height: 200px;
+      background: #F1F5F9;
+      overflow: hidden;
+      cursor: pointer;
+    }
+    .product-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 350ms ease;
+    }
+    .product-card:hover .product-thumb img {
+      transform: scale(1.04);
+    }
+    .badge-float-left {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(6px);
+      padding: 4px 9px;
+      border-radius: var(--radius-full);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ink-primary);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      box-shadow: var(--shadow-xs);
+    }
+    .badge-discount {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: var(--danger);
+      color: #FFFFFF;
+      padding: 4px 8px;
+      border-radius: var(--radius-full);
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .product-body {
+      padding: 15px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+    .seller-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--brand-primary);
+      margin-bottom: 6px;
+      text-align: left;
+    }
+    .seller-link:hover { text-decoration: underline; }
+    .verified-tick {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--success);
+      color: #FFFFFF;
+    }
+    .product-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--ink-primary);
+      line-height: 1.38;
+      margin: 0 0 8px;
+      cursor: pointer;
+    }
+    .product-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      margin-bottom: 12px;
+    }
+    .price-row {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      margin-top: auto;
+      margin-bottom: 12px;
+    }
+    .price-now {
+      font-family: var(--font-display);
+      font-size: 19px;
+      font-weight: 800;
+      color: var(--ink-primary);
+    }
+    .price-old {
+      font-size: 12.5px;
+      color: var(--ink-muted);
+      text-decoration: line-through;
+    }
+    .card-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    /* Shops Directory */
+    .shops-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 18px;
+    }
+    .shop-card {
+      background: #FFFFFF;
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow-xs);
+      transition: box-shadow var(--transition), transform var(--transition);
+    }
+    .shop-card:hover {
+      box-shadow: var(--shadow-md);
+      transform: translateY(-2px);
+    }
+    .shop-card-top {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .shop-avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      color: #FFFFFF;
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .shop-slug-box {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--ink-secondary);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-sm);
+      padding: 7px 10px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    /* Pricing Section */
+    .pricing-wrapper {
+      background: #FFFFFF;
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-xl);
+      padding: 36px;
+      box-shadow: var(--shadow-sm);
+    }
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px;
+    }
+    .plan-card {
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      background: #FFFFFF;
+    }
+    .plan-card.popular {
+      background: #F8FBFF;
+      border-color: var(--brand-primary);
+      box-shadow: 0 12px 30px -10px rgba(10, 77, 162, 0.16);
+    }
+    .plan-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: var(--radius-full);
+      background: var(--brand-primary);
+      color: #FFFFFF;
+    }
+    .plan-price {
+      font-family: var(--font-display);
+      font-size: 34px;
+      font-weight: 800;
+      color: var(--ink-primary);
+      margin: 12px 0 18px;
+      line-height: 1;
+    }
+    .plan-price span { font-size: 13px; font-weight: 500; color: var(--ink-muted); }
+    .plan-features {
+      list-style: none;
+      padding: 0;
+      margin: 0 0 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 13px;
+      color: var(--ink-secondary);
+      flex: 1;
+    }
+    .plan-features li {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .plan-features svg { color: var(--success); flex-shrink: 0; margin-top: 2px; }
+
+    /* Badges & Status */
+    .pill-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: var(--radius-full);
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .tag-success { background: var(--success-soft); color: var(--success); border: 1px solid var(--success-border); }
+    .tag-warning { background: var(--warning-soft); color: var(--warning); border: 1px solid var(--warning-border); }
+    .tag-danger { background: var(--danger-soft); color: var(--danger); border: 1px solid var(--danger-border); }
+    .tag-info { background: var(--brand-soft); color: var(--brand-primary); border: 1px solid var(--brand-soft-border); }
+    .tag-neutral { background: var(--bg-subtle); color: var(--ink-secondary); border: 1px solid var(--border-hairline); }
+
+    /* Surfaces & Cards */
+    .surface-card {
+      background: #FFFFFF;
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-xs);
+    }
+
+    /* Form Controls */
+    .field-label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink-primary);
+      margin-bottom: 5px;
+    }
+    .input-ctrl {
+      width: 100%;
+      padding: 10px 13px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: #FFFFFF;
+      font-size: 13.5px;
+      outline: none;
+      transition: border-color var(--transition), box-shadow var(--transition);
+    }
+    .input-ctrl:focus {
+      border-color: var(--brand-accent);
+      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.12);
+    }
+
+    /* Merchant Dashboard Layout */
+    .saas-layout {
+      display: grid;
+      grid-template-columns: 240px minmax(0, 1fr);
+      gap: 24px;
+      padding: 24px 0 48px;
+      align-items: start;
+    }
+    .saas-sidebar {
+      background: #FFFFFF;
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-lg);
+      padding: 12px;
+      position: sticky;
+      top: 86px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .nav-tab {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      text-align: left;
+      transition: all var(--transition);
+    }
+    .nav-tab:hover { background: var(--bg-subtle); color: var(--ink-primary); }
+    .nav-tab.active {
+      background: var(--ink-primary);
+      color: #FFFFFF;
+    }
+    .nav-tab-left { display: flex; align-items: center; gap: 9px; }
+    .nav-count {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: var(--radius-full);
+      background: rgba(100, 116, 139, 0.14);
+    }
+    .nav-tab.active .nav-count { background: rgba(255, 255, 255, 0.18); color: #FFFFFF; }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    .kpi-card {
+      background: #FFFFFF;
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      padding: 16px;
+    }
+    .kpi-label { font-size: 12px; color: var(--ink-muted); font-weight: 500; }
+    .kpi-value {
+      font-family: var(--font-display);
+      font-size: 23px;
+      font-weight: 800;
+      color: var(--ink-primary);
+      margin-top: 6px;
+    }
+
+    /* Funnel Page */
+    .funnel-hero-banner {
+      background: linear-gradient(135deg, #0F172A 0%, #0C4A6E 55%, #0F766E 100%);
+      color: #FFFFFF;
+      border-radius: var(--radius-lg);
+      padding: 26px;
+      text-align: center;
+      box-shadow: 0 16px 36px -12px rgba(12, 74, 110, 0.35);
+    }
+    .countdown-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(249, 115, 22, 0.22);
+      border: 1px solid rgba(251, 146, 60, 0.45);
+      color: #FED7AA;
+      padding: 5px 14px;
+      border-radius: var(--radius-full);
+      font-size: 12.5px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    /* Footer */
+    .site-footer {
+      margin-top: auto;
+      background: #0B1220;
+      color: #CBD5E1;
+      padding: 48px 0 28px;
+      border-top: 1px solid #1E293B;
+    }
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr 1fr 1fr;
+      gap: 32px;
+      padding-bottom: 32px;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+    .footer-heading {
+      color: #FFFFFF;
+      font-size: 13.5px;
+      font-weight: 700;
+      margin: 0 0 12px;
+    }
+    .footer-links {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 13px;
+    }
+    .footer-links button, .footer-links a {
+      color: #94A3B8;
+      text-align: left;
+      transition: color var(--transition);
+    }
+    .footer-links button:hover, .footer-links a:hover { color: #FFFFFF; }
+    .footer-bottom {
+      padding-top: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 12px;
+      color: #64748B;
+    }
+
+    /* Modals & Drawer */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(11, 18, 32, 0.56);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow-y: auto;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-panel {
+      background: #FFFFFF;
+      border-radius: var(--radius-xl);
+      width: 100%;
+      max-width: 520px;
+      padding: 24px;
+      box-shadow: var(--shadow-lg);
+      border: 1px solid var(--border-hairline);
+      max-height: 92vh;
+      overflow-y: auto;
+    }
+    .modal-panel.wide { max-width: 720px; }
+
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      display: none;
+    }
+    .drawer-backdrop.open { display: block; }
+    .drawer-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(11, 18, 32, 0.5);
+      backdrop-filter: blur(2px);
+    }
+    .drawer-panel {
+      position: absolute;
+      top: 0; right: 0; bottom: 0;
+      width: 100%;
+      max-width: 440px;
+      background: #FFFFFF;
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Toast */
+    .toast-box {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+    .toast-item {
+      padding: 11px 16px;
+      border-radius: var(--radius-md);
+      font-size: 13px;
+      font-weight: 600;
+      color: #FFFFFF;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      animation: slideInUp 180ms ease-out;
+    }
+    @keyframes slideInUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Timeline for Order Tracking */
+    .track-steps {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin: 16px 0;
+    }
+    .track-step {
+      text-align: center;
+      padding: 10px 6px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-hairline);
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+    .track-step.done {
+      background: var(--success-soft);
+      border-color: var(--success-border);
+      color: var(--success);
+    }
+
+    /* Utility layout helpers */
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .flex-between { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .hidden { display: none !important; }
+
+    /* Print */
+    #print-area { display: none; }
+    @media print {
+      body * { visibility: hidden; }
+      #print-area, #print-area * { visibility: visible; }
+      #print-area {
+        display: block !important;
+        position: absolute;
+        left: 0; top: 0;
+        width: 100%;
+        background: #FFFFFF;
+        padding: 12px;
+      }
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 1080px) {
+      .product-grid, .shops-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .hero-grid { grid-template-columns: 1fr; gap: 28px; }
+      .saas-layout { grid-template-columns: 1fr; }
+      .saas-sidebar {
+        position: static;
+        flex-direction: row;
+        overflow-x: auto;
+        scrollbar-width: none;
+      }
+      .saas-sidebar::-webkit-scrollbar { display: none; }
+      .nav-tab { width: auto; white-space: nowrap; }
+    }
+    @media (max-width: 820px) {
+      .product-grid, .shops-grid, .store-product-grid, .pricing-grid, .trust-strip-inner, .footer-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .header-inner { flex-wrap: wrap; }
+      .header-search { order: 3; max-width: none; flex-basis: 100%; }
+      .hide-sm { display: none !important; }
+    }
+    @media (max-width: 540px) {
+      .product-grid, .shops-grid, .store-product-grid, .pricing-grid, .trust-strip-inner, .footer-grid, .grid-2 {
+        grid-template-columns: 1fr;
+      }
+      .pricing-wrapper { padding: 20px; }
+      .hero-metrics { grid-template-columns: repeat(3, 1fr); gap: 10px; }
+      .hero-metric-val { font-size: 16px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="toast-box" class="toast-box" aria-live="polite"></div>
+  <div id="print-area"></div>
+  <div id="app" style="flex:1; display:flex; flex-direction:column;"></div>
+  <div id="modal-root" class="modal-backdrop" role="dialog" aria-modal="true"></div>
+  <div id="cart-root" class="drawer-backdrop"></div>
+
+<script>
+/* =========================================================
+   SMART SHOP — COMMERCIAL HYBRID SAAS & MARKETPLACE ENGINE
+   ========================================================= */
+const STORAGE_KEY = 'smart_shop_commercial_v2';
+
+/* Crisp Inline SVG Icons (Lucide style) */
+const ICONS = {
+  search: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>',
+  cart: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>',
+  store: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7"/><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4"/><path d="M2 7h20"/><path d="M22 7v3a2 2 0 0 1-2 2a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 16 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 12 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 8 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 4 12a2 2 0 0 1-2-2V7"/></svg>',
+  zap: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>',
+  shield: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>',
+  truck: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></svg>',
+  package: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>',
+  check: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>',
+  pin: '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>',
+  copy: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>',
+  printer: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect width="12" height="8" x="6" y="14"/></svg>',
+  phone: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>',
+  settings: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>',
+  creditCard: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg>',
+  alert: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></svg>',
+  external: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" x2="21" y1="14" y2="3"/></svg>',
+  tag: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2H2v10l9.29 9.29c.94.94 2.48.94 3.42 0l6.58-6.58c.94-.94.94-2.48 0-3.42L12 2Z"/><path d="M7 7h.01"/></svg>',
+  arrowLeft: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>',
+  plus: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>',
+  lock: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>',
+  globe: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>'
+};
+function icon(name) { return ICONS[name] || ''; }
+
+const FALLBACK_IMG = "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400" viewBox="0 0 600 400"><rect width="600" height="400" fill="#F1F5F9"/><rect x="240" y="140" width="120" height="100" rx="14" fill="#CBD5E1"/><circle cx="275" cy="175" r="12" fill="#94A3B8"/><path d="M248 228l34-34 24 22 20-18 26 30H248z" fill="#64748B"/><text x="300" y="275" font-family="sans-serif" font-size="16" fill="#64748B" text-anchor="middle">Smart Shop Product</text></svg>`);
+
+function esc(str) {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+const I18N = {
+  bn: {
+    topCommission: '০% বিক্রয় কমিশন',
+    topCourier: 'Steadfast, Pathao ও RedX রেডি',
+    topPayments: 'বিকাশ, নগদ ও ক্যাশ অন ডেলিভারি',
+    brandSub: 'হাইব্রিড কমার্স ও মার্কেটপ্লেস',
+    searchPlaceholder: 'পণ্য, ক্যাটাগরি বা ভেরিফায়েড দোকান খুঁজুন...',
+    trackOrder: 'অর্ডার ট্র্যাক',
+    merchantPanel: 'মার্চেন্ট প্যানেল',
+    openShop: 'দোকান খুলুন',
+    heroEyebrow: 'বাংলাদেশের ১ম হাইব্রিড ই-কমার্স SaaS + মার্কেটপ্লেস',
+    heroTitle: 'আপনার নিজস্ব ব্র্যান্ডেড স্টোর এবং কেন্দ্রীয় মার্কেটপ্লেস — এক প্ল্যাটফর্মে',
+    heroDesc: '২ মিনিটে নিজের আলাদা দোকান লিংক তৈরি করুন। সাথে থাকছে ফেসবুক বুস্টের জন্য ১-পেজ কনভার্সন ফানেল, ইনকমপ্লিট অর্ডার অটো-ক্যাপচার, কুরিয়ার ফ্রড রেশিও চেকার এবং ০% বিক্রয় কমিশন।',
+    launchFree: '২ মিনিটে দোকান খুলুন',
+    viewDemo: 'লাইভ মার্চেন্ট ডেমো দেখুন',
+    metricShops: 'ভেরিফায়েড মার্চেন্ট',
+    metricCommission: 'বিক্রয় কমিশন',
+    metricDistricts: 'জেলায় ডেলিভারি',
+    trust1Title: 'নিজস্ব স্টোর লিংক',
+    trust1Desc: 'ব্র্যান্ডেড স্টোরফ্রন্ট ও কাস্টম ডোমেইন',
+    trust2Title: '১-পেজ ফানেল',
+    trust2Desc: 'বুস্ট ট্রাফিকের সর্বোচ্চ কনভার্সন',
+    trust3Title: 'ইনকমপ্লিট রিকভারি',
+    trust3Desc: 'চেকআউট ড্রপ হওয়া ক্রেতা অটো সেভ',
+    trust4Title: 'ফ্রড শিল্ড',
+    trust4Desc: 'নম্বর অনুযায়ী রিটার্ন রিস্ক চেক',
+    allProducts: 'মার্কেটপ্লেস ক্যাটালগ',
+    allProductsSub: 'ভেরিফায়েড দেশীয় মার্চেন্টদের বাছাইকৃত পণ্যসমূহ',
+    verifiedShops: 'ভেরিফায়েড স্টোর ডিরেক্টরি',
+    verifiedShopsSub: 'প্রতিটি দোকানের নিজস্ব স্টোরফ্রন্ট লিংক ও কুপন সুবিধা রয়েছে',
+    pricingTitle: 'মার্চেন্ট সাবস্ক্রিপশন প্ল্যান',
+    pricingSub: 'কোনো হিডেন চার্জ বা সেলস কমিশন নেই — শুধু মাসিক ফিক্সড ফি।',
+    allDistricts: 'সব জেলা',
+    allCats: 'সব ক্যাটাগরি',
+    addToCart: 'কার্টে যোগ',
+    onePageOrder: '১-পেজ অর্ডার',
+    visitShop: 'স্টোর ভিজিট',
+    manageShop: 'মার্চেন্ট প্যানেল',
+    backToMarket: 'মূল মার্কেটপ্লেসে ফিরুন',
+    productsLabel: 'টি পণ্য',
+    stockLabel: 'স্টক'
+  },
+  en: {
+    topCommission: '0% Sales Commission',
+    topCourier: 'Steadfast, Pathao & RedX Ready',
+    topPayments: 'bKash, Nagad & Cash on Delivery',
+    brandSub: 'Hybrid Commerce & Marketplace',
+    searchPlaceholder: 'Search products, categories, or verified stores...',
+    trackOrder: 'Track Order',
+    merchantPanel: 'Merchant Panel',
+    openShop: 'Open Store',
+    heroEyebrow: "Bangladesh's 1st Hybrid E-Commerce SaaS + Marketplace",
+    heroTitle: 'Your Branded Storefront & Unified Marketplace — Built for Scale',
+    heroDesc: 'Launch your dedicated store link in 2 minutes. Equipped with 1-page ad funnels, incomplete order auto-capture, courier fraud ratio intelligence, and zero sales commission.',
+    launchFree: 'Launch Store in 2 Mins',
+    viewDemo: 'Explore Merchant Demo',
+    metricShops: 'Verified Merchants',
+    metricCommission: 'Sales Commission',
+    metricDistricts: 'Districts Covered',
+    trust1Title: 'Dedicated Storefront',
+    trust1Desc: 'Branded shop URL & custom domain',
+    trust2Title: '1-Page Ad Funnels',
+    trust2Desc: 'Built for high-ROAS social campaigns',
+    trust3Title: 'Cart Recovery',
+    trust3Desc: 'Auto-capture incomplete checkouts',
+    trust4Title: 'Fraud Intelligence',
+    trust4Desc: 'Pre-dispatch courier risk scoring',
+    allProducts: 'Marketplace Catalog',
+    allProductsSub: 'Curated products from verified independent merchants',
+    verifiedShops: 'Verified Store Directory',
+    verifiedShopsSub: 'Every merchant gets a standalone branded storefront and coupon engine',
+    pricingTitle: 'Transparent Merchant Plans',
+    pricingSub: 'Zero sales commission — keep 100% of your revenue with a flat monthly plan.',
+    allDistricts: 'All Districts',
+    allCats: 'All Categories',
+    addToCart: 'Add to Cart',
+    onePageOrder: '1-Page Order',
+    visitShop: 'Visit Store',
+    manageShop: 'Merchant Panel',
+    backToMarket: 'Back to Marketplace',
+    productsLabel: 'items',
+    stockLabel: 'In stock'
+  }
+};
+
+function defaultSeed() {
+  return {
+    adminPin: '1234',
+    lang: 'bn',
+    shops: [
+      {
+        id: 'shop_saif',
+        name: 'সাইফ অনলাইন শপ',
+        slug: 'saif-shop',
+        district: 'হবিগঞ্জ',
+        theme: '#0A4DA2',
+        phone: '01718977479',
+        bkash: '01718977479',
+        nagad: '01718977479',
+        dhakaFee: 60,
+        outsideFee: 120,
+        couponCode: 'WELCOME10',
+        couponPercent: 10,
+        plan: 'Enterprise',
+        status: 'active',
+        kycStatus: 'verified',
+        nidNumber: '1988361045218',
+        showInMarketplace: true,
+        tagline: 'বিশ্বস্ত ভ্যারাইটি ও স্মার্ট গ্যাজেট শপ'
+      },
+      {
+        id: 'shop_tech',
+        name: 'টেকজোন বিডি',
+        slug: 'techzone-bd',
+        district: 'ঢাকা',
+        theme: '#1D4ED8',
+        phone: '01811223344',
+        bkash: '01811223344',
+        nagad: '01811223344',
+        dhakaFee: 60,
+        outsideFee: 110,
+        couponCode: 'TECH10',
+        couponPercent: 10,
+        plan: 'Business',
+        status: 'active',
+        kycStatus: 'verified',
+        nidNumber: '1992269011223',
+        showInMarketplace: true,
+        tagline: 'অরিজিনাল গ্যাজেট ও প্রো এক্সেসরিজ'
+      },
+      {
+        id: 'shop_nandini',
+        name: 'নন্দিনী ফ্যাশন',
+        slug: 'nandini-fashion',
+        district: 'সিলেট',
+        theme: '#BE185D',
+        phone: '01712345678',
+        bkash: '01712345678',
+        nagad: '01712345678',
+        dhakaFee: 70,
+        outsideFee: 120,
+        couponCode: 'STYLE10',
+        couponPercent: 10,
+        plan: 'Business',
+        status: 'active',
+        kycStatus: 'verified',
+        nidNumber: '1990912044551',
+        showInMarketplace: true,
+        tagline: 'আধুনিক শাড়ি, থ্রি-পিস ও লাইফস্টাইল'
+      },
+      {
+        id: 'shop_organic',
+        name: 'অর্গানিক হাট',
+        slug: 'organic-hat',
+        district: 'চট্টগ্রাম',
+        theme: '#047857',
+        phone: '01911556677',
+        bkash: '01911556677',
+        nagad: '01911556677',
+        dhakaFee: 60,
+        outsideFee: 120,
+        couponCode: 'PURE10',
+        couponPercent: 10,
+        plan: 'Starter',
+        status: 'active',
+        kycStatus: 'pending',
+        nidNumber: '1995154477889',
+        showInMarketplace: true,
+        tagline: 'শতভাগ খাঁটি সুন্দরবনের মধু ও ঘি'
+      }
+    ],
+    products: [
+      {
+        id: 'p1', shopId: 'shop_saif', name: 'আল্ট্রা স্মার্ট ওয়াচ (কলিং + হেলথ)',
+        category: 'Electronics', price: 1450, oldPrice: 1950, stock: 25, sold: 142, rating: '4.9',
+        img: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=700&q=80',
+        funnelHeadline: 'হাতেই থাকুক স্মার্ট কন্ট্রোল — ব্লুটুথ কলিং ও হেলথ ট্র্যাকার!',
+        funnelBenefits: ['ব্লুটুথ কলিং ও নোটিফিকেশন সাপোর্ট', '৭ দিন পর্যন্ত লং ব্যাটারি ব্যাকআপ', 'ওয়াটার রেজিস্ট্যান্ট প্রিমিয়াম বডি', 'হাতে পেয়ে চেক করে টাকা পরিশোধের সুবিধা'],
+        funnelMinutes: 45
+      },
+      {
+        id: 'p2', shopId: 'shop_saif', name: 'প্রিমিয়াম ওয়াটারপ্রুফ ল্যাপটপ ব্যাকপ্যাক',
+        category: 'Variety', price: 1150, oldPrice: 1500, stock: 18, sold: 89, rating: '4.8',
+        img: 'https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=700&q=80',
+        funnelHeadline: 'বৃষ্টি বা ভ্রমণে ল্যাপটপ থাকবে ১০০% সুরক্ষিত!',
+        funnelBenefits: ['ওয়াটারপ্রুফ ও স্ক্র্যাচ-রেজিস্ট্যান্ট ফেব্রিক', 'ইউএসবি চার্জিং পোর্ট সুবিধা', '১৫.৬ ইঞ্চি ল্যাপটপ কম্পার্টমেন্ট', '৬ মাসের রিপ্লেসমেন্ট গ্যারান্টি'],
+        funnelMinutes: 30
+      },
+      {
+        id: 'p3', shopId: 'shop_saif', name: 'ডিজিটাল রিচার্জেবল কিচেন স্কেল',
+        category: 'Variety', price: 550, oldPrice: 750, stock: 40, sold: 210, rating: '4.7',
+        img: 'assets/kitchen-scale.jpg',
+        funnelHeadline: 'নিখুঁত ওজন মাপুন সেকেন্ডেই — দোকান ও রান্নাঘরের সেরা সঙ্গী!',
+        funnelBenefits: ['১ গ্রাম থেকে ১০ কেজি পর্যন্ত নিখুঁত মাপ', 'অটো অফ পাওয়ার সেভিং মোড', 'স্পষ্ট ব্যাকলিট এলসিডি ডিসপ্লে', 'সারাদেশে দ্রুত হোম ডেলিভারি'],
+        funnelMinutes: 60
+      },
+      {
+        id: 'p4', shopId: 'shop_tech', name: 'প্রো এএনসি ওয়্যারলেস ইয়ারবাডস',
+        category: 'Electronics', price: 1290, oldPrice: 1750, stock: 32, sold: 176, rating: '4.9',
+        img: 'https://images.unsplash.com/photo-1590658268037-6bf12165a8df?auto=format&fit=crop&w=700&q=80',
+        funnelHeadline: 'ক্রিস্টাল ক্লিয়ার সাউন্ড ও নয়েজ ক্যান্সেলেশন এখন সাধ্যের মধ্যে!',
+        funnelBenefits: ['অ্যাক্টিভ নয়েজ ক্যান্সেলেশন (ANC)', '৩০ ঘণ্টা প্লেব্যাক টাইম চার্জিং কেসসহ', 'ব্লুটুথ ৫.৩ সুপার ফাস্ট কানেকশন', '১ বছরের অফিশিয়াল ওয়ারেন্টি'],
+        funnelMinutes: 40
+      },
+      {
+        id: 'p5', shopId: 'shop_tech', name: 'মিনি পোর্টেবল পাওয়ার ব্যাংক ২০,০০০ mAh',
+        category: 'Electronics', price: 1650, oldPrice: 2100, stock: 15, sold: 94, rating: '4.8',
+        img: 'https://images.unsplash.com/photo-1609091839311-d5365f9ff1c5?auto=format&fit=crop&w=700&q=80',
+        funnelHeadline: 'লোডশেডিং বা ভ্রমণে চার্জ শেষ হওয়ার দিন শেষ!',
+        funnelBenefits: ['২২.৫ ওয়াট সুপার ফাস্ট চার্জিং', 'একসাথে ৩টি ডিভাইস চার্জ করা যাবে', 'ডিজিটাল ব্যাটারি পার্সেন্টেজ ডিসপ্লে', 'ওভার-ভোল্টেজ সেফটি প্রোটেকশন'],
+        funnelMinutes: 50
+      },
+      {
+        id: 'p6', shopId: 'shop_nandini', name: 'জামদানি প্রিন্ট প্রিমিয়াম কটন শাড়ি',
+        category: 'Fashion', price: 1850, oldPrice: 2400, stock: 20, sold: 128, rating: '4.9',
+        img: 'https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&w=700&q=80',
+        funnelHeadline: 'উৎসব ও দাওয়াতে আভিজাত্যের ছোঁয়া — খাঁটি সুতি জামদানি শাড়ি!',
+        funnelBenefits: ['১০০% আরামদায়ক সফট কটন ফেব্রিক', 'রঙ ওঠার কোনো ভয় নেই', 'ম্যাচিং ব্লাউজ পিস সাথে থাকছে', 'ডেলিভারি ম্যানের সামনে দেখে নেওয়ার সুযোগ'],
+        funnelMinutes: 35
+      },
+      {
+        id: 'p7', shopId: 'shop_nandini', name: 'লাক্সারি থ্রি-পিস (এমব্রয়ডারি ওড়নাসহ)',
+        category: 'Fashion', price: 1690, oldPrice: 2200, stock: 14, sold: 83, rating: '4.8',
+        img: 'assets/threepiece.jpg',
+        funnelHeadline: 'গরম ও উৎসব দুইয়ের জন্যই পারফেক্ট ডিজাইনার থ্রি-পিস!',
+        funnelBenefits: ['নিখুঁত এমব্রয়ডারি কাজ ও সফট কটন', 'বড় মাপের নামাজি ওড়না', 'যেকোনো সাইজে সহজেই বানানো যাবে', 'এক টাকাও অগ্রিম ছাড়া ক্যাশ অন ডেলিভারি'],
+        funnelMinutes: 45
+      },
+      {
+        id: 'p8', shopId: 'shop_nandini', name: 'প্রিমিয়াম লেদার হ্যান্ডব্যাগ (লেডিস)',
+        category: 'Fashion', price: 1250, oldPrice: 1650, stock: 19, sold: 67, rating: '4.7',
+        img: 'https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=700&q=80',
+        funnelHeadline: 'অফিস ও পার্টির স্টাইলিশ সঙ্গী — প্রিমিয়াম লেদার ব্যাগ!',
+        funnelBenefits: ['উন্নত মানের পিইউ লেদার ও মজবুত চেইন', 'ভেতরে আলাদা ৩টি পকেট', 'ওয়াটার রেজিস্ট্যান্ট ফিনিশিং', '৩ দিনের ইজি রিটার্ন সুবিধা'],
+        funnelMinutes: 30
+      },
+      {
+        id: 'p9', shopId: 'shop_organic', name: 'সুন্দরবনের খাঁটি প্রাকৃতিক মধু (১ কেজি)',
+        category: 'Organic', price: 950, oldPrice: 1200, stock: 50, sold: 315, rating: '5.0',
+        img: 'assets/honey.jpg',
+        funnelHeadline: 'ভেজালমুক্ত সুন্দরবনের ১০০% খাঁটি মধু — পরিবারের সুস্থতার নিশ্চয়তা!',
+        funnelBenefits: ['সরাসরি সুন্দরবনের মৌয়ালদের কাছ থেকে সংগৃহীত', 'কোনো চিনি বা কেমিক্যাল মেশানো নেই', 'ল্যাব টেস্টেড ও ফুড-গ্রেড জারে প্যাকিং', 'খাঁটি প্রমাণ না হলে ১০০% টাকা ফেরত'],
+        funnelMinutes: 55
+      },
+      {
+        id: 'p10', shopId: 'shop_organic', name: 'পাবনার খাঁটি দানাদার গাওয়া ঘি (৫০০ গ্রাম)',
+        category: 'Organic', price: 890, oldPrice: 1100, stock: 30, sold: 198, rating: '4.9',
+        img: 'assets/ghee.jpg',
+        funnelHeadline: 'খাঁটি দেশি গরুর দুধের মনমাতানো ঘ্রাণ — দানাদার গাওয়া ঘি!',
+        funnelBenefits: ['পাবনার খাঁটি দুধের সর থেকে তৈরি', 'কোনো পাম অয়েল বা ডালডা নেই', 'সুগন্ধ ও পুষ্টিগুণে ভরপুর', 'এয়ার-টাইট গ্লাস জারে হোম ডেলিভারি'],
+        funnelMinutes: 40
+      },
+      {
+        id: 'p11', shopId: 'shop_organic', name: 'সিলেটের প্রিমিয়াম ব্ল্যাক টি (৫০০ গ্রাম)',
+        category: 'Organic', price: 380, oldPrice: 480, stock: 60, sold: 244, rating: '4.8',
+        img: 'https://images.unsplash.com/photo-1564890369478-c89ca6d9cde9?auto=format&fit=crop&w=700&q=80',
+        funnelHeadline: 'শ্রীমঙ্গলের বাগান থেকে সরাসরি — কড়া লিকার ও চমৎকার ঘ্রাণের চা!',
+        funnelBenefits: ['১০০% বাগান-তাজা বিওপি ও পিডি গ্রেড পাতা', 'কড়া লিকার ও প্রাকৃতিক সুঘ্রাণ', 'এয়ার-টাইট ফয়েল প্যাকেজিং', 'পাইকারি ও খুচরা উভয় অর্ডার সুবিধা'],
+        funnelMinutes: 50
+      },
+      {
+        id: 'p12', shopId: 'shop_tech', name: 'রিং লাইট + ট্রাইপড স্ট্যান্ড (ভ্লগ ও লাইভ)',
+        category: 'Electronics', price: 990, oldPrice: 1350, stock: 22, sold: 112, rating: '4.8',
+        img: 'assets/ring-light.jpg',
+        funnelHeadline: 'ফেসবুক লাইভ ও প্রোডাক্ট ভিডিও হবে প্রফেশনাল স্টুডিওর মতো!',
+        funnelBenefits: ['১০ ইঞ্চি এলইডি রিং লাইট (৩ কালার মোড)', '৭ ফিট মজবুত অ্যাডজাস্টেবল ট্রাইপড', '৩৬০ ডিগ্রি মোবাইল হোল্ডার ফ্রি', 'ইউএসবি পাওয়ার — পাওয়ার ব্যাংকেও চলে'],
+        funnelMinutes: 35
+      }
+    ],
+    orders: [
+      {
+        id: 'SS-1021', shopId: 'shop_saif', source: 'direct_link',
+        customerName: 'তানভীর আহমেদ', phone: '01711223344', address: 'রাজানগর, হবিগঞ্জ সদর',
+        deliveryArea: 'outside', deliveryFee: 120, discount: 0, couponUsed: '', paymentMethod: 'COD', trxId: '',
+        items: [{ productId: 'p1', name: 'আল্ট্রা স্মার্ট ওয়াচ (কলিং + হেলথ)', price: 1450, qty: 1 }],
+        total: 1570, status: 'Confirmed', courier: 'Steadfast', trackingCode: 'SF-882910',
+        createdAt: new Date(Date.now() - 86400000).toISOString()
+      },
+      {
+        id: 'SS-1022', shopId: 'shop_saif', source: 'marketplace',
+        customerName: 'সুমাইয়া ইসলাম', phone: '01855667788', address: 'মিরপুর-১০, ঢাকা',
+        deliveryArea: 'dhaka', deliveryFee: 60, discount: 0, couponUsed: '', paymentMethod: 'bKash', trxId: 'BKH92KL10',
+        items: [{ productId: 'p2', name: 'প্রিমিয়াম ওয়াটারপ্রুফ ল্যাপটপ ব্যাকপ্যাক', price: 1150, qty: 1 }],
+        total: 1210, status: 'Shipped', courier: 'Pathao', trackingCode: 'PT-441092',
+        createdAt: new Date(Date.now() - 43200000).toISOString()
+      },
+      {
+        id: 'SS-1023', shopId: 'shop_nandini', source: 'funnel',
+        customerName: 'ফারজানা আক্তার', phone: '01922334499', address: 'জিন্দাবাজার, সিলেট',
+        deliveryArea: 'outside', deliveryFee: 120, discount: 0, couponUsed: '', paymentMethod: 'COD', trxId: '',
+        items: [{ productId: 'p6', name: 'জামদানি প্রিন্ট প্রিমিয়াম কটন শাড়ি', price: 1850, qty: 1 }],
+        total: 1970, status: 'Pending', courier: '', trackingCode: '',
+        createdAt: new Date(Date.now() - 10800000).toISOString()
+      }
+    ],
+    incompleteOrders: [
+      {
+        id: 'INC-501', shopId: 'shop_saif', productId: 'p1',
+        productName: 'আল্ট্রা স্মার্ট ওয়াচ (কলিং + হেলথ)', price: 1450,
+        customerName: 'রাহাত হোসেন', phone: '01799887766', address: 'উত্তরা সেক্টর ৭, ঢাকা',
+        createdAt: new Date(Date.now() - 1800000).toISOString()
+      }
+    ],
+    payments: [
+      {
+        id: 'PAY-301', shopId: 'shop_organic', shopName: 'অর্গানিক হাট',
+        plan: 'Business', amount: 599, method: 'bKash', trxId: 'BK778899AA',
+        status: 'pending', createdAt: new Date(Date.now() - 7200000).toISOString()
+      }
+    ]
+  };
+}
+
+let state = loadState();
+let ui = {
+  view: 'marketplace', // marketplace | storefront | funnel | merchant | admin
+  activeShopSlug: null,
+  activeFunnelProductId: null,
+  merchantShopId: 'shop_saif',
+  merchantTab: 'incomplete',
+  orderStatusFilter: 'ALL',
+  orderSearch: '',
+  adminTab: 'shops',
+  search: '',
+  category: 'ALL',
+  district: 'ALL',
+  storeCategory: 'ALL',
+  yearlyPricing: false,
+  marketCart: [],
+  storeCart: [],
+  appliedCoupon: '',
+  cartArea: 'outside',
+  logoClicks: 0,
+  logoTimer: null,
+  incompleteTimer: null,
+  countdownInterval: null,
+  funnelSecondsLeft: 0,
+  apiConnected: false,
+  verifiedAdminPin: ''
+};
+
+async function api(method, url, body = null, isAdmin = false) {
+  const headers = { 'Content-Type': 'application/json' };
+  if (isAdmin && ui.verifiedAdminPin) headers['x-admin-pin'] = ui.verifiedAdminPin;
+  const opts = { method, headers };
+  if (body !== null) opts.body = JSON.stringify(body);
+  const res = await fetch(url, opts);
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+  return data;
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch (e) {}
+  const seed = defaultSeed();
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(seed)); } catch (e) {}
+  return seed;
+}
+
+function saveState() {
+  if (ui.apiConnected) return;
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+}
+
+function t(key) {
+  return (I18N[state.lang] && I18N[state.lang][key]) || I18N.bn[key] || key;
+}
+
+function toast(msg, type = 'info') {
+  const box = document.getElementById('toast-box');
+  const el = document.createElement('div');
+  const bg = {
+    success: '#059669',
+    error: '#E11D48',
+    warn: '#D97706',
+    info: '#0B1220'
+  }[type] || '#0B1220';
+  el.className = 'toast-item';
+  el.style.background = bg;
+  el.textContent = msg;
+  box.appendChild(el);
+  setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity 200ms'; setTimeout(() => el.remove(), 220); }, 3000);
+}
+
+function formatBDT(num) {
+  return '৳' + Number(num || 0).toLocaleString('en-IN');
+}
+
+function getFraudScore(phone) {
+  const digits = String(phone || '').replace(/\D/g, '');
+  if (digits.length < 6) return { pct: 100, delivered: 0, returned: 0, label: state.lang === 'en' ? 'New Buyer' : 'নতুন ক্রেতা', cls: 'tag-neutral' };
+  const last = parseInt(digits.slice(-2), 10) || 50;
+  if (last % 7 === 0) return { pct: 28, delivered: 2, returned: 5, label: state.lang === 'en' ? 'High Risk (28%)' : 'হাই রিস্ক (28%)', cls: 'tag-danger' };
+  if (last % 4 === 0) return { pct: 64, delivered: 7, returned: 4, label: state.lang === 'en' ? 'Caution (64%)' : 'সতর্কতা (64%)', cls: 'tag-warning' };
+  return { pct: 94, delivered: 15, returned: 1, label: state.lang === 'en' ? 'Verified Safe (94%)' : 'নিরাপদ (94%)', cls: 'tag-success' };
+}
+
+function getShopLink(slug) {
+  const base = window.location.origin === 'null' ? 'https://smartshop.bd' : window.location.origin;
+  if (ui.apiConnected) return `${base}/${slug}`;
+  const path = window.location.pathname && window.location.pathname !== 'blank' ? window.location.pathname : '/';
+  return `${base}${path}?shop=${slug}`;
+}
+
+function getFunnelLink(productId) {
+  const base = window.location.origin === 'null' ? 'https://smartshop.bd' : window.location.origin;
+  const path = ui.apiConnected ? '/' : (window.location.pathname && window.location.pathname !== 'blank' ? window.location.pathname : '/');
+  return `${base}${path}?funnel=${productId}`;
+}
+
+function copyText(text, msg = 'লিংক কপি হয়েছে!') {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(() => toast(msg, 'success')).catch(() => fallbackCopy(text, msg));
+  } else {
+    fallbackCopy(text, msg);
+  }
+}
+
+function fallbackCopy(text, msg) {
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand('copy'); } catch (e) {}
+  ta.remove();
+  toast(msg, 'success');
+}
+
+function detectInitialRoute() {
+  const params = new URLSearchParams(window.location.search);
+  const hash = window.location.hash || '';
+  const shopParam = params.get('shop') || (hash.startsWith('#shop=') ? hash.replace('#shop=', '') : null);
+  const funnelParam = params.get('funnel') || (hash.startsWith('#funnel=') ? hash.replace('#funnel=', '') : null);
+
+  if (funnelParam && state.products.some(p => p.id === funnelParam)) {
+    ui.view = 'funnel';
+    ui.activeFunnelProductId = funnelParam;
+    return;
+  }
+  if (shopParam && state.shops.some(s => s.slug === shopParam)) {
+    ui.view = 'storefront';
+    ui.activeShopSlug = shopParam;
+    return;
+  }
+  const cleanPath = (window.location.pathname || '').replace(/^\/+|\/+$/g, '');
+  if (cleanPath && cleanPath !== 'index.html' && !cleanPath.endsWith('.html')) {
+    const matched = state.shops.find(s => s.slug === cleanPath);
+    if (matched) {
+      ui.view = 'storefront';
+      ui.activeShopSlug = matched.slug;
+    }
+  }
+}
+
+function handleLogoTap() {
+  ui.logoClicks++;
+  clearTimeout(ui.logoTimer);
+  ui.logoTimer = setTimeout(() => { ui.logoClicks = 0; }, 1600);
+  if (ui.logoClicks >= 5) {
+    ui.logoClicks = 0;
+    openAdminPinModal();
+  }
+}
+
+async function toggleLang() {
+  state.lang = state.lang === 'bn' ? 'en' : 'bn';
+  if (ui.apiConnected) {
+    api('PATCH', '/api/lang', { lang: state.lang }).catch(() => {});
+  } else {
+    saveState();
+  }
+  render();
+}
+
+function stopFunnelTimer() {
+  if (ui.countdownInterval) {
+    clearInterval(ui.countdownInterval);
+    ui.countdownInterval = null;
+  }
+}
+
+function goMarketplace() {
+  stopFunnelTimer();
+  ui.view = 'marketplace';
+  ui.activeShopSlug = null;
+  ui.activeFunnelProductId = null;
+  try { window.history.replaceState({}, '', window.location.pathname); } catch (e) {}
+  render();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function openStorefront(slug) {
+  stopFunnelTimer();
+  ui.view = 'storefront';
+  ui.activeShopSlug = slug;
+  ui.storeCategory = 'ALL';
+  ui.appliedCoupon = '';
+  try { window.history.replaceState({}, '', `?shop=${slug}`); } catch (e) {}
+  render();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function openFunnel(productId) {
+  stopFunnelTimer();
+  ui.view = 'funnel';
+  ui.activeFunnelProductId = productId;
+  const prod = state.products.find(p => p.id === productId);
+  ui.funnelSecondsLeft = Math.max(5, Number(prod?.funnelMinutes || 40)) * 60;
+  try { window.history.replaceState({}, '', `?funnel=${productId}`); } catch (e) {}
+  render();
+  startFunnelCountdown();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function startFunnelCountdown() {
+  stopFunnelTimer();
+  ui.countdownInterval = setInterval(() => {
+    if (ui.view !== 'funnel') { stopFunnelTimer(); return; }
+    if (ui.funnelSecondsLeft > 0) ui.funnelSecondsLeft--;
+    const el = document.getElementById('funnel-countdown');
+    if (el) el.textContent = formatTimer(ui.funnelSecondsLeft);
+  }, 1000);
+}
+
+function formatTimer(secs) {
+  const h = Math.floor(secs / 3600);
+  const m = Math.floor((secs % 3600) / 60);
+  const s = secs % 60;
+  const pad = n => String(n).padStart(2, '0');
+  return `${pad(h)}:${pad(m)}:${pad(s)}`;
+}
+
+function openMerchantPanel(shopId = null) {
+  stopFunnelTimer();
+  if (shopId) ui.merchantShopId = shopId;
+  ui.view = 'merchant';
+  render();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+/* =========================================================
+   RENDER ENGINE
+   ========================================================= */
+function render() {
+  const root = document.getElementById('app');
+  if (ui.view === 'marketplace') root.innerHTML = renderMarketplace();
+  else if (ui.view === 'storefront') root.innerHTML = renderStorefront();
+  else if (ui.view === 'funnel') root.innerHTML = renderFunnelPage();
+  else if (ui.view === 'merchant') root.innerHTML = renderMerchantDashboard();
+  else if (ui.view === 'admin') root.innerHTML = renderSuperAdmin();
+}
+
+function getFilteredMarketplaceProducts() {
+  const activeShops = state.shops.filter(s => s.status === 'active');
+  const activeShopMap = Object.fromEntries(activeShops.map(s => [s.id, s]));
+  return state.products.filter(p => {
+    const sh = activeShopMap[p.shopId];
+    if (!sh || !sh.showInMarketplace) return false;
+    if (ui.category !== 'ALL' && p.category !== ui.category) return false;
+    if (ui.district !== 'ALL' && sh.district !== ui.district) return false;
+    if (ui.search.trim()) {
+      const q = ui.search.toLowerCase();
+      return p.name.toLowerCase().includes(q) || sh.name.toLowerCase().includes(q) || p.category.toLowerCase().includes(q);
+    }
+    return true;
+  });
+}
+
+function handleSearchInput(val) {
+  ui.search = val;
+  const grid = document.getElementById('marketplace-products-grid');
+  const countEl = document.getElementById('marketplace-products-count');
+  if (grid && countEl) {
+    const products = getFilteredMarketplaceProducts();
+    const activeShopMap = Object.fromEntries(state.shops.filter(s => s.status === 'active').map(s => [s.id, s]));
+    countEl.textContent = `(${products.length})`;
+    grid.innerHTML = renderProductCardsHTML(products, activeShopMap, 'market');
+  } else {
+    render();
+  }
+}
+
+function renderProductCardsHTML(products, shopMap, mode) {
+  if (!products.length) {
+    return `<div style="grid-column:1/-1; text-align:center; padding:56px 20px; color:var(--ink-muted); background:#fff; border:1px solid var(--border-hairline); border-radius:var(--radius-lg);">
+      ${state.lang === 'en' ? 'No products matched your filter.' : 'আপনার ফিল্টার অনুযায়ী কোনো পণ্য পাওয়া যায়নি।'}
+    </div>`;
+  }
+  return products.map(p => {
+    const sh = shopMap[p.shopId];
+    if (!sh) return '';
+    const discountPct = p.oldPrice > p.price ? Math.round((1 - p.price / p.oldPrice) * 100) : 0;
+    return `
+      <article class="product-card">
+        <div class="product-thumb" onclick="openProductQuickView('${p.id}','${mode}')">
+          <img src="${esc(p.img)}" alt="${esc(p.name)}" loading="lazy" onerror="this.onerror=null;this.src='${FALLBACK_IMG}'" />
+          <span class="badge-float-left">${icon('pin')} ${esc(sh.district)}</span>
+          ${discountPct > 0 ? `<span class="badge-discount">-${discountPct}%</span>` : ''}
+        </div>
+        <div class="product-body">
+          <button onclick="openStorefront('${esc(sh.slug)}')" class="seller-link">
+            <span>${esc(sh.name)}</span>
+            ${sh.kycStatus === 'verified' ? `<span class="verified-tick" title="NID Verified">${icon('check')}</span>` : ''}
+          </button>
+          <h3 class="product-title line-clamp-2" onclick="openProductQuickView('${p.id}','${mode}')">${esc(p.name)}</h3>
+          <div class="product-meta">
+            <span><span style="color:#F59E0B;">★</span> <strong>${esc(p.rating || '4.8')}</strong> • ${p.sold || 42}+ ${state.lang === 'en' ? 'sold' : 'বিক্রিত'}</span>
+            <span style="padding:2px 8px; border-radius:99px; background:var(--bg-subtle); color:var(--ink-secondary); font-weight:600; font-size:11px;">${esc(p.category)}</span>
+          </div>
+          <div class="price-row">
+            <span class="price-now" style="color:${mode === 'store' ? esc(sh.theme) : 'var(--ink-primary)'}">${formatBDT(p.price)}</span>
+            ${p.oldPrice > p.price ? `<span class="price-old">${formatBDT(p.oldPrice)}</span>` : ''}
+          </div>
+          <div class="card-actions">
+            <button onclick="addToCart('${mode}','${p.id}')" class="btn btn-outline btn-sm">${icon('cart')} ${t('addToCart')}</button>
+            <button onclick="openFunnel('${p.id}')" class="btn btn-accent btn-sm">${icon('zap')} ${t('onePageOrder')}</button>
+          </div>
+        </div>
+      </article>
+    `;
+  }).join('');
+}
+
+/* ----------------- VIEW 1: HYBRID MARKETPLACE ----------------- */
+function renderMarketplace() {
+  const activeShops = state.shops.filter(s => s.status === 'active');
+  const activeShopMap = Object.fromEntries(activeShops.map(s => [s.id, s]));
+  const products = getFilteredMarketplaceProducts();
+  const cartCount = ui.marketCart.reduce((a, b) => a + b.qty, 0);
+  const cats = ['ALL', 'Electronics', 'Fashion', 'Organic', 'Variety'];
+  const districts = ['ALL', ...Array.from(new Set(activeShops.map(s => s.district)))];
+
+  return `
+    <!-- Announcement Utility Bar -->
+    <div class="top-bar">
+      <div class="container top-bar-inner">
+        <div class="top-bar-items">
+          <span class="top-bar-item">${icon('check')} ${t('topCommission')}</span>
+          <span class="top-bar-item hide-sm">${icon('truck')} ${t('topCourier')}</span>
+          <span class="top-bar-item hide-sm">${icon('creditCard')} ${t('topPayments')}</span>
+        </div>
+        <div style="display:flex; align-items:center; gap:14px;">
+          <button onclick="openOrderTrackerModal()" style="color:#E2E8F0; font-size:12px; font-weight:600; display:inline-flex; align-items:center; gap:5px;">
+            ${icon('package')} ${t('trackOrder')}
+          </button>
+          <button onclick="toggleLang()" style="color:#38BDF8; font-size:12px; font-weight:700;">
+            ${state.lang === 'bn' ? 'English' : 'বাংলা'}
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sticky Commercial Header -->
+    <header class="site-header">
+      <div class="container header-inner">
+        <div class="brand-lockup" onclick="handleLogoTap()" title="Smart Shop">
+          <div class="brand-mark">SS</div>
+          <div>
+            <div class="brand-title">Smart <span>Shop</span></div>
+            <div class="brand-sub">${t('brandSub')}</div>
+          </div>
+        </div>
+
+        <div class="header-search">
+          <span class="header-search-icon">${icon('search')}</span>
+          <input type="text" value="${esc(ui.search)}" oninput="handleSearchInput(this.value)" placeholder="${t('searchPlaceholder')}" class="search-input" />
+        </div>
+
+        <div class="header-actions">
+          <button onclick="openMerchantPanel()" class="btn btn-soft">
+            ${icon('store')} <span class="hide-sm">${t('merchantPanel')}</span>
+          </button>
+          <button onclick="openNewShopModal()" class="btn btn-primary">
+            ${icon('plus')} <span>${t('openShop')}</span>
+          </button>
+          <button onclick="openCartDrawer('market')" class="btn btn-dark" aria-label="Shopping Cart">
+            ${icon('cart')} <span class="cart-badge">${cartCount}</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Editorial Split Hero -->
+    <section class="hero-section">
+      <div class="container hero-grid">
+        <div>
+          <div class="hero-eyebrow">${t('heroEyebrow')}</div>
+          <h1 class="hero-h1">${t('heroTitle')}</h1>
+          <p class="hero-lead">${t('heroDesc')}</p>
+          <div class="hero-cta-row">
+            <button onclick="openNewShopModal()" class="btn btn-primary btn-lg">
+              ${icon('plus')} ${t('launchFree')}
+            </button>
+            <button onclick="openMerchantPanel('shop_saif')" class="btn btn-outline btn-lg">
+              ${icon('store')} ${t('viewDemo')}
+            </button>
+          </div>
+          <div class="hero-metrics">
+            <div>
+              <div class="hero-metric-val">${activeShops.length}+</div>
+              <div class="hero-metric-lbl">${t('metricShops')}</div>
+            </div>
+            <div>
+              <div class="hero-metric-val">0%</div>
+              <div class="hero-metric-lbl">${t('metricCommission')}</div>
+            </div>
+            <div>
+              <div class="hero-metric-val">64</div>
+              <div class="hero-metric-lbl">${t('metricDistricts')}</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Interactive Architecture Showcase Card -->
+        <div class="hero-preview-card">
+          <div class="preview-chrome">
+            <div class="chrome-dots"><span></span><span></span><span></span></div>
+            <div class="chrome-url">smartshop.bd/saif-shop</div>
+            <span class="pill-tag tag-success">${icon('check')} Live</span>
+          </div>
+          <div class="preview-body">
+            <div class="preview-row">
+              <div>
+                <div class="preview-row-title">${state.lang === 'en' ? '1-Page Conversion Funnel' : '১-পেজ বুস্ট ফানেল'}</div>
+                <div class="preview-row-sub">${state.lang === 'en' ? 'Auto-captures incomplete leads in 1.5s' : 'সাবমিট ছাড়াই ১.৫ সেকেন্ডে ইনকমপ্লিট লিড সেভ'}</div>
+              </div>
+              <button onclick="openFunnel('p1')" class="btn btn-accent btn-sm">${icon('zap')} ${state.lang === 'en' ? 'Try Live' : 'লাইভ দেখুন'}</button>
+            </div>
+            <div class="preview-row">
+              <div>
+                <div class="preview-row-title">${state.lang === 'en' ? 'Courier Fraud Intelligence' : 'কুরিয়ার ফ্রড রেশিও চেকার'}</div>
+                <div class="preview-row-sub">01711223344 • ${state.lang === 'en' ? '15 delivered, 1 returned' : '১৫টি ডেলিভারড, ১টি রিটার্ন'}</div>
+              </div>
+              <span class="pill-tag tag-success">${icon('shield')} 94% Safe</span>
+            </div>
+            <div class="preview-row">
+              <div>
+                <div class="preview-row-title">${state.lang === 'en' ? '1-Click Steadfast / Pathao' : '১-ক্লিক কুরিয়ার ও ইনভয়েস'}</div>
+                <div class="preview-row-sub">${state.lang === 'en' ? 'A4 Invoice & 4x6 Thermal Label Ready' : 'অটো ট্র্যাকিং কোড ও ৪x৬ লেবেল প্রিন্ট'}</div>
+              </div>
+              <button onclick="openStorefront('saif-shop')" class="btn btn-outline btn-sm">${icon('external')} ${state.lang === 'en' ? 'Demo Store' : 'ডেমো স্টোর'}</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Trust Capabilities Strip -->
+    <div class="trust-strip">
+      <div class="container trust-strip-inner">
+        <div class="trust-item">
+          <div class="trust-icon">${icon('globe')}</div>
+          <div><div class="trust-title">${t('trust1Title')}</div><div class="trust-desc">${t('trust1Desc')}</div></div>
+        </div>
+        <div class="trust-item">
+          <div class="trust-icon orange">${icon('zap')}</div>
+          <div><div class="trust-title">${t('trust2Title')}</div><div class="trust-desc">${t('trust2Desc')}</div></div>
+        </div>
+        <div class="trust-item">
+          <div class="trust-icon rose">${icon('alert')}</div>
+          <div><div class="trust-title">${t('trust3Title')}</div><div class="trust-desc">${t('trust3Desc')}</div></div>
+        </div>
+        <div class="trust-item">
+          <div class="trust-icon emerald">${icon('shield')}</div>
+          <div><div class="trust-title">${t('trust4Title')}</div><div class="trust-desc">${t('trust4Desc')}</div></div>
+        </div>
+      </div>
+    </div>
+
+    <main style="flex:1;">
+      <!-- Marketplace Catalog -->
+      <section class="section-block">
+        <div class="container">
+          <div class="section-header">
+            <div>
+              <h2 class="section-title">${t('allProducts')} <span id="marketplace-products-count" style="color:var(--ink-muted); font-weight:600; font-size:17px;">(${products.length})</span></h2>
+              <p class="section-sub">${t('allProductsSub')}</p>
+            </div>
+            <div class="filter-bar">
+              <select onchange="ui.district=this.value; render();" class="select-ctrl" aria-label="Filter by district">
+                ${districts.map(d => `<option value="${esc(d)}" ${ui.district === d ? 'selected' : ''}>${d === 'ALL' ? t('allDistricts') : d}</option>`).join('')}
+              </select>
+              <div class="pill-group">
+                ${cats.map(c => `
+                  <button onclick="ui.category='${c}'; render();" class="filter-pill ${ui.category === c ? 'active' : ''}">
+                    ${c === 'ALL' ? t('allCats') : c}
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+
+          <div id="marketplace-products-grid" class="product-grid">
+            ${renderProductCardsHTML(products, activeShopMap, 'market')}
+          </div>
+        </div>
+      </section>
+
+      <!-- Verified Shops Directory -->
+      <section class="section-block" style="background:#FFFFFF; border-top:1px solid var(--border-hairline); border-bottom:1px solid var(--border-hairline);">
+        <div class="container">
+          <div class="section-header">
+            <div>
+              <h2 class="section-title">${t('verifiedShops')}</h2>
+              <p class="section-sub">${t('verifiedShopsSub')}</p>
+            </div>
+            <button onclick="openNewShopModal()" class="btn btn-soft btn-sm">${icon('plus')} ${t('openShop')}</button>
+          </div>
+          <div class="shops-grid">
+            ${activeShops.map(sh => {
+              const pCount = state.products.filter(p => p.shopId === sh.id).length;
+              return `
+                <div class="shop-card">
+                  <div class="shop-card-top">
+                    <div class="shop-avatar" style="background:${esc(sh.theme)}">${esc(sh.name.charAt(0))}</div>
+                    <div style="min-width:0; flex:1;">
+                      <div style="font-weight:700; font-size:14.5px; color:var(--ink-primary); display:flex; align-items:center; gap:5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+                        <span>${esc(sh.name)}</span>
+                        ${sh.kycStatus === 'verified' ? `<span class="verified-tick">${icon('check')}</span>` : ''}
+                      </div>
+                      <div style="font-size:12px; color:var(--ink-muted);">${esc(sh.district)} • ${pCount} ${t('productsLabel')}</div>
+                    </div>
+                  </div>
+                  <div style="font-size:12.5px; color:var(--ink-secondary); margin-bottom:12px; min-height:36px;">${esc(sh.tagline || '')}</div>
+                  <div class="shop-slug-box">
+                    <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">/${esc(sh.slug)}</span>
+                    <button onclick="copyText(getShopLink('${esc(sh.slug)}'), 'স্টোর লিংক কপি হয়েছে!')" title="Copy store link" style="color:var(--brand-primary); display:flex;">${icon('copy')}</button>
+                  </div>
+                  <div class="card-actions" style="margin-top:auto;">
+                    <button onclick="openStorefront('${esc(sh.slug)}')" class="btn btn-sm" style="background:${esc(sh.theme)}; color:#fff;">${t('visitShop')}</button>
+                    <button onclick="openMerchantPanel('${esc(sh.id)}')" class="btn btn-outline btn-sm">${t('manageShop')}</button>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      </section>
+
+      <!-- SaaS Pricing Section -->
+      <section class="section-block">
+        <div class="container">
+          <div class="pricing-wrapper">
+            <div class="section-header" style="margin-bottom:28px;">
+              <div>
+                <h2 class="section-title">${t('pricingTitle')}</h2>
+                <p class="section-sub">${t('pricingSub')}</p>
+              </div>
+              <button onclick="ui.yearlyPricing=!ui.yearlyPricing; render();" class="btn ${ui.yearlyPricing ? 'btn-success' : 'btn-soft'} btn-sm">
+                ${ui.yearlyPricing ? (state.lang === 'en' ? 'Annual Billing (20% Off Active)' : 'বাৎসরিক বিলিং (২০% ছাড় চালু)') : (state.lang === 'en' ? 'Switch to Annual (Save 20%)' : 'বাৎসরিক প্ল্যানে ২০% ছাড় নিন')}
+              </button>
+            </div>
+
+            <div class="pricing-grid">
+              ${[
+                {
+                  name: 'Starter', m: 299,
+                  desc: state.lang === 'en' ? 'For solo sellers launching online' : 'নতুন অনলাইন উদ্যোক্তাদের জন্য',
+                  feats: state.lang === 'en'
+                    ? ['Dedicated Store Link (/your-shop)', 'Up to 50 Products', 'Free Marketplace Listing', 'COD, bKash & Nagad Support']
+                    : ['নিজস্ব স্টোর লিংক (/your-shop)', 'সর্বোচ্চ ৫০টি পণ্য', 'মূল মার্কেটপ্লেসে পণ্য প্রদর্শন', 'ক্যাশ অন ডেলিভারি ও বিকাশ/নগদ']
+                },
+                {
+                  name: 'Business', m: 599, pop: true,
+                  desc: state.lang === 'en' ? 'Built for growing Facebook & F-commerce brands' : 'দ্রুত বর্ধনশীল ফেসবুক ও ই-কমার্স ব্র্যান্ডের জন্য',
+                  feats: state.lang === 'en'
+                    ? ['Unlimited Products & Orders', '1-Page High-Converting Ad Funnels', 'Auto Incomplete Order Recovery', 'Courier Fraud Ratio Checker & Invoice']
+                    : ['আনলিমিটেড পণ্য ও অর্ডার', '১-পেজ ফানেল ল্যান্ডিং পেজ', 'ইনকমপ্লিট অর্ডার অটো-ক্যাপচার', 'কুরিয়ার ফ্রড রেশিও চেকার ও ইনভয়েস']
+                },
+                {
+                  name: 'Enterprise', m: 999,
+                  desc: state.lang === 'en' ? 'Full automation with custom domain & courier API' : 'কাস্টম ডোমেইন ও অটো কুরিয়ার ইন্টিগ্রেশন',
+                  feats: state.lang === 'en'
+                    ? ['Everything in Business', 'Custom .com Domain Connection', 'Steadfast / Pathao / RedX API', 'NID Verified Badge & Priority Support']
+                    : ['Business-এর সব ফিচার', 'নিজস্ব .com ডোমেইন সংযোগ', 'Steadfast / Pathao / RedX API', 'NID ভেরিফায়েড ব্যাজ ও প্রায়োরিটি সাপোর্ট']
+                }
+              ].map(pl => {
+                const price = ui.yearlyPricing ? Math.round(pl.m * 0.8) : pl.m;
+                return `
+                  <div class="plan-card ${pl.pop ? 'popular' : ''}">
+                    <div class="flex-between" style="margin-bottom:6px;">
+                      <span style="font-size:17px; font-weight:800; color:var(--ink-primary);">${pl.name}</span>
+                      ${pl.pop ? `<span class="plan-badge">${state.lang === 'en' ? 'Most Popular' : 'সবচেয়ে জনপ্রিয়'}</span>` : ''}
+                    </div>
+                    <div style="font-size:12.5px; color:var(--ink-muted);">${pl.desc}</div>
+                    <div class="plan-price tabular-nums">${formatBDT(price)}<span> /${state.lang === 'en' ? 'mo' : 'মাস'}</span></div>
+                    <ul class="plan-features">
+                      ${pl.feats.map(f => `<li>${icon('check')}<span>${f}</span></li>`).join('')}
+                    </ul>
+                    <button onclick="openNewShopModal('${pl.name}')" class="btn ${pl.pop ? 'btn-primary' : 'btn-dark'}" style="width:100%;">
+                      ${state.lang === 'en' ? `Start with ${pl.name}` : `${pl.name} প্যাকেজে শুরু করুন`}
+                    </button>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Commercial Footer -->
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-grid">
+          <div>
+            <div style="display:flex; align-items:center; gap:10px; margin-bottom:12px;">
+              <div class="brand-mark" style="width:34px; height:34px; font-size:14px;">SS</div>
+              <span style="font-family:var(--font-display); font-weight:800; font-size:17px; color:#FFFFFF;">Smart Shop</span>
+            </div>
+            <p style="font-size:13px; color:#94A3B8; line-height:1.6; max-width:340px; margin:0 0 14px;">
+              ${state.lang === 'en'
+                ? 'Next-generation hybrid e-commerce infrastructure empowering independent merchants across 64 districts of Bangladesh.'
+                : 'বাংলাদেশের ৬৪ জেলায় ক্ষুদ্র ও মাঝারি উদ্যোক্তাদের জন্য নিজস্ব ব্র্যান্ডেড অনলাইন শপ ও মার্কেটপ্লেস অবকাঠামো।'}
+            </p>
+          </div>
+          <div>
+            <h4 class="footer-heading">${state.lang === 'en' ? 'Platform' : 'প্ল্যাটফর্ম'}</h4>
+            <ul class="footer-links">
+              <li><button onclick="goMarketplace()">${state.lang === 'en' ? 'Marketplace' : 'মূল মার্কেটপ্লেস'}</button></li>
+              <li><button onclick="openNewShopModal()">${t('openShop')}</button></li>
+              <li><button onclick="openMerchantPanel()">${t('merchantPanel')}</button></li>
+              <li><button onclick="openOrderTrackerModal()">${t('trackOrder')}</button></li>
+            </ul>
+          </div>
+          <div>
+            <h4 class="footer-heading">${state.lang === 'en' ? 'Merchant Tools' : 'মার্চেন্ট টুলস'}</h4>
+            <ul class="footer-links">
+              <li><button onclick="openFunnel('p1')">${state.lang === 'en' ? '1-Page Ad Funnel' : '১-পেজ ল্যান্ডিং ফানেল'}</button></li>
+              <li><button onclick="openMerchantPanel('shop_saif'); ui.merchantTab='incomplete'; render();">${state.lang === 'en' ? 'Incomplete Recovery' : 'ইনকমপ্লিট রিকভারি'}</button></li>
+              <li><button onclick="openMerchantPanel('shop_saif'); ui.merchantTab='orders'; render();">${state.lang === 'en' ? 'Fraud Ratio Checker' : 'ফ্রড রেশিও চেকার'}</button></li>
+              <li><button onclick="openMerchantPanel('shop_saif'); ui.merchantTab='orders'; render();">${state.lang === 'en' ? 'Courier Dispatch' : 'কুরিয়ার ইন্টিগ্রেশন'}</button></li>
+            </ul>
+          </div>
+          <div>
+            <h4 class="footer-heading">${state.lang === 'en' ? 'Governance & Admin' : 'অ্যাডমিন ও সাপোর্ট'}</h4>
+            <ul class="footer-links">
+              <li><button onclick="openAdminPinModal()">${icon('lock')} ${state.lang === 'en' ? 'Super Admin Console (PIN: 1234)' : 'সুপার অ্যাডমিন প্যানেল (PIN: 1234)'}</button></li>
+              <li><button onclick="toggleLang()">${icon('globe')} ${state.lang === 'en' ? 'Switch to বাংলা' : 'Switch to English'}</button></li>
+              <li><span style="color:#64748B;">Hotline: 01718-977479</span></li>
+            </ul>
+          </div>
+        </div>
+        <div class="footer-bottom">
+          <div>© ${new Date().getFullYear()} Smart Shop Technologies. All rights reserved.</div>
+          <div>Tip: Click the top-left logo 5 times or use Admin Console link (PIN: 1234)</div>
+        </div>
+      </div>
+    </footer>
+  `;
+}
+
+/* ----------------- VIEW 2: STANDALONE STOREFRONT ----------------- */
+function renderStorefront() {
+  const shop = state.shops.find(s => s.slug === ui.activeShopSlug);
+  if (!shop || shop.status !== 'active') {
+    return `
+      <div style="min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:24px; text-align:center;">
+        <div style="width:60px; height:60px; border-radius:16px; background:var(--danger-soft); color:var(--danger); display:flex; align-items:center; justify-content:center; margin-bottom:16px;">${icon('lock')}</div>
+        <h1 style="font-size:22px; font-weight:800; margin:0 0 8px;">${state.lang === 'en' ? 'Store Temporarily Unavailable' : 'দোকানটি বর্তমানে সাময়িকভাবে বন্ধ রয়েছে'}</h1>
+        <p style="font-size:14px; color:var(--ink-muted); margin:0 0 20px;">${state.lang === 'en' ? 'This storefront is paused for maintenance or billing renewal.' : 'সাবস্ক্রিপশন নবায়ন বা রক্ষণাবেক্ষণের কারণে স্টোরটি অনুপলব্ধ।'}</p>
+        <button onclick="goMarketplace()" class="btn btn-primary">${t('backToMarket')}</button>
+      </div>
+    `;
+  }
+
+  const allShopProducts = state.products.filter(p => p.shopId === shop.id);
+  const cats = ['ALL', ...Array.from(new Set(allShopProducts.map(p => p.category)))];
+  const products = allShopProducts.filter(p => ui.storeCategory === 'ALL' || p.category === ui.storeCategory);
+  const cartCount = ui.storeCart.reduce((a, b) => a + b.qty, 0);
+  const shopMap = { [shop.id]: shop };
+
+  return `
+    <!-- Branded Single-Merchant Header -->
+    <header class="site-header" style="background:${esc(shop.theme)}; border-bottom:none; color:#FFFFFF;">
+      <div class="container header-inner" style="min-height:66px;">
+        <div style="display:flex; align-items:center; gap:12px;">
+          <div style="width:42px; height:42px; border-radius:12px; background:rgba(255,255,255,0.18); display:flex; align-items:center; justify-content:center; font-weight:800; font-size:18px;">
+            ${esc(shop.name.charAt(0))}
+          </div>
+          <div>
+            <div style="font-weight:800; font-size:17px; display:flex; align-items:center; gap:6px;">
+              ${esc(shop.name)}
+              ${shop.kycStatus === 'verified' ? `<span style="font-size:11px; background:rgba(255,255,255,0.2); padding:2px 8px; border-radius:99px;">✔ Verified</span>` : ''}
+            </div>
+            <div style="font-size:12px; opacity:0.88;">${esc(shop.tagline)} • ${esc(shop.district)}</div>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <button onclick="toggleLang()" class="btn btn-sm" style="background:rgba(255,255,255,0.16); color:#fff;">
+            ${state.lang === 'bn' ? 'EN' : 'বাংলা'}
+          </button>
+          <button onclick="openOrderTrackerModal()" class="btn btn-sm hide-sm" style="background:rgba(255,255,255,0.16); color:#fff;">
+            ${icon('package')} ${t('trackOrder')}
+          </button>
+          <button onclick="openMerchantPanel('${esc(shop.id)}')" class="btn btn-sm hide-sm" style="background:rgba(255,255,255,0.16); color:#fff;">
+            ${icon('settings')} ${t('manageShop')}
+          </button>
+          <button onclick="openCartDrawer('store')" class="btn btn-sm" style="background:#FFFFFF; color:${esc(shop.theme)};">
+            ${icon('cart')} <span>${cartCount}</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Store Promo Strip -->
+    <div style="background:#FFFFFF; border-bottom:1px solid var(--border-hairline); padding:14px 0;">
+      <div class="container flex-between">
+        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap; font-size:13px;">
+          <span class="pill-tag tag-info">${icon('tag')} ${state.lang === 'en' ? 'Promo Code' : 'কুপন কোড'}: <strong class="font-mono">${esc(shop.couponCode)}</strong> (${shop.couponPercent}% OFF)</span>
+          <button onclick="copyText('${esc(shop.couponCode)}', 'কুপন কোড কপি হয়েছে!')" class="btn btn-ghost btn-sm">${icon('copy')} ${state.lang === 'en' ? 'Copy Code' : 'কপি'}</button>
+          <span style="color:var(--ink-muted);">${state.lang === 'en' ? 'Dhaka' : 'ঢাকা'}: ${formatBDT(shop.dhakaFee)} • ${state.lang === 'en' ? 'Outside' : 'ঢাকার বাইরে'}: ${formatBDT(shop.outsideFee)}</span>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button onclick="copyText(getShopLink('${esc(shop.slug)}'), 'দোকানের লিংক কপি হয়েছে!')" class="btn btn-outline btn-sm">${icon('copy')} ${state.lang === 'en' ? 'Share Store' : 'স্টোর লিংক'}</button>
+          <button onclick="goMarketplace()" class="btn btn-ghost btn-sm">${icon('arrowLeft')} ${t('backToMarket')}</button>
+        </div>
+      </div>
+    </div>
+
+    <main class="container section-block" style="flex:1;">
+      <div class="section-header">
+        <div>
+          <h1 class="section-title">${esc(shop.name)} — ${state.lang === 'en' ? 'Storefront Catalog' : 'সকল পণ্য'} (${products.length})</h1>
+          <p class="section-sub">${state.lang === 'en' ? 'Direct order with Cash on Delivery, bKash, or Nagad' : 'সারাদেশে ক্যাশ অন ডেলিভারি ও বিকাশ/নগদে নিরাপদ অর্ডার'}</p>
+        </div>
+        <div class="pill-group">
+          ${cats.map(c => `
+            <button onclick="ui.storeCategory='${c}'; render();" class="filter-pill ${ui.storeCategory === c ? 'active' : ''}">
+              ${c === 'ALL' ? t('allCats') : c}
+            </button>
+          `).join('')}
+        </div>
+      </div>
+
+      <div class="store-product-grid">
+        ${renderProductCardsHTML(products, shopMap, 'store')}
+      </div>
+    </main>
+
+    <footer style="background:#FFFFFF; border-top:1px solid var(--border-hairline); padding:24px 0; text-align:center; font-size:13px; color:var(--ink-muted);">
+      <div class="container flex-between">
+        <div>© ${new Date().getFullYear()} <strong>${esc(shop.name)}</strong> • Hotline: ${esc(shop.phone)}</div>
+        <div>Powered by <button onclick="goMarketplace()" style="color:var(--brand-primary); font-weight:700;">Smart Shop</button></div>
+      </div>
+    </footer>
+  `;
+}
+
+/* ----------------- VIEW 3: 1-PAGE FUNNEL LANDING PAGE ----------------- */
+function renderFunnelPage() {
+  const product = state.products.find(p => p.id === ui.activeFunnelProductId);
+  if (!product) return `<div style="padding:48px; text-align:center;"><button onclick="goMarketplace()" class="btn btn-primary">${t('backToMarket')}</button></div>`;
+  const shop = state.shops.find(s => s.id === product.shopId);
+  const discountPct = product.oldPrice > product.price ? Math.round((1 - product.price / product.oldPrice) * 100) : 0;
+
+  return `
+    <header class="site-header">
+      <div class="container-narrow flex-between" style="min-height:62px;">
+        <div style="display:flex; align-items:center; gap:10px; font-weight:800; font-size:16px;">
+          <span class="shop-avatar" style="width:34px; height:34px; font-size:14px; border-radius:9px; background:${esc(shop.theme)}">${esc(shop.name.charAt(0))}</span>
+          <span>${esc(shop.name)}</span>
+          ${shop.kycStatus === 'verified' ? `<span class="verified-tick">${icon('check')}</span>` : ''}
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button onclick="openStorefront('${esc(shop.slug)}')" class="btn btn-outline btn-sm">${state.lang === 'en' ? 'Visit Store' : 'দোকানের সব পণ্য'}</button>
+          <button onclick="goMarketplace()" class="btn btn-ghost btn-sm hide-sm">${t('backToMarket')}</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container-narrow" style="padding-top:24px; padding-bottom:48px; display:flex; flex-direction:column; gap:24px;">
+      <!-- High-Converting Offer Header -->
+      <div class="funnel-hero-banner">
+        <div class="countdown-pill tabular-nums">
+          ${icon('zap')}
+          <span>${state.lang === 'en' ? 'Limited Offer Ends In:' : 'অফারটি শেষ হতে বাকি:'}</span>
+          <strong id="funnel-countdown" class="font-mono">${formatTimer(ui.funnelSecondsLeft || (product.funnelMinutes || 40) * 60)}</strong>
+        </div>
+        <h1 style="font-size:clamp(20px, 3vw, 28px); font-weight:800; margin:0 0 8px; line-height:1.3;">${esc(product.funnelHeadline || product.name)}</h1>
+        <p style="font-size:13.5px; color:#CBD5E1; margin:0;">${state.lang === 'en' ? 'Order now with 0 advance payment — inspect before you pay.' : 'এক টাকাও অগ্রিম ছাড়া অর্ডার করুন — ডেলিভারি ম্যানের সামনে দেখে পেমেন্ট করুন।'}</p>
+      </div>
+
+      <!-- Product Showcase Card -->
+      <div class="surface-card" style="padding:0; overflow:hidden; display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr));">
+        <div style="position:relative; min-height:280px; background:#F1F5F9;">
+          <img src="${esc(product.img)}" alt="${esc(product.name)}" style="width:100%; height:100%; object-fit:cover;" onerror="this.onerror=null;this.src='${FALLBACK_IMG}'" />
+          ${discountPct > 0 ? `<span class="badge-discount" style="font-size:12px; padding:5px 11px;">-${discountPct}% OFF</span>` : ''}
+        </div>
+        <div style="padding:24px; display:flex; flex-direction:column; justify-content:center;">
+          <div style="font-size:12px; font-weight:700; color:var(--brand-primary); margin-bottom:6px;">${esc(product.category)} • ${t('stockLabel')}: ${product.stock}</div>
+          <h2 style="font-size:20px; font-weight:800; margin:0 0 10px; line-height:1.35;">${esc(product.name)}</h2>
+          <div style="display:flex; align-items:baseline; gap:10px; margin-bottom:16px;">
+            <span style="font-family:var(--font-display); font-size:28px; font-weight:800; color:var(--danger);">${formatBDT(product.price)}</span>
+            ${product.oldPrice > product.price ? `<span style="font-size:15px; color:var(--ink-muted); text-decoration:line-through;">${formatBDT(product.oldPrice)}</span>` : ''}
+          </div>
+          <ul class="plan-features" style="margin-bottom:20px;">
+            ${(product.funnelBenefits || ['১০০% অরিজিনাল পণ্য', 'ক্যাশ অন ডেলিভারি সুবিধা']).map(b => `<li>${icon('check')}<span>${esc(b)}</span></li>`).join('')}
+          </ul>
+          <a href="#funnel-order-form" class="btn btn-primary btn-lg" style="width:100%;">${icon('zap')} ${state.lang === 'en' ? 'Order Below Now' : 'নিচে ফর্ম পূরণ করে অর্ডার করুন'}</a>
+        </div>
+      </div>
+
+      <!-- Trust Strip -->
+      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:12px;">
+        <div class="surface-card" style="padding:14px; display:flex; align-items:center; gap:10px;">
+          <span style="color:var(--success);">${icon('shield')}</span>
+          <div style="font-size:12.5px; font-weight:700;">${state.lang === 'en' ? '100% Authentic Product' : '১০০% অরিজিনাল নিশ্চয়তা'}</div>
+        </div>
+        <div class="surface-card" style="padding:14px; display:flex; align-items:center; gap:10px;">
+          <span style="color:var(--brand-primary);">${icon('truck')}</span>
+          <div style="font-size:12.5px; font-weight:700;">${state.lang === 'en' ? '24-48h Home Delivery' : '২৪-৪৮ ঘণ্টায় হোম ডেলিভারি'}</div>
+        </div>
+        <div class="surface-card" style="padding:14px; display:flex; align-items:center; gap:10px;">
+          <span style="color:var(--warning);">${icon('creditCard')}</span>
+          <div style="font-size:12.5px; font-weight:700;">${state.lang === 'en' ? 'Cash on Delivery Available' : 'পণ্য হাতে পেয়ে টাকা পরিশোধ'}</div>
+        </div>
+      </div>
+
+      <!-- 1-Page Checkout Form with Auto Incomplete Capture -->
+      <div id="funnel-order-form" class="surface-card" style="padding:26px; border:2px solid var(--brand-soft-border);">
+        <div class="flex-between" style="margin-bottom:18px;">
+          <div>
+            <h3 style="font-size:19px; font-weight:800; margin:0;">${state.lang === 'en' ? 'Express 1-Page Checkout' : '১-ক্লিক এক্সপ্রেস অর্ডার ফর্ম'}</h3>
+            <p style="font-size:12.5px; color:var(--ink-muted); margin:3px 0 0;">${state.lang === 'en' ? 'Complete your shipping info below to confirm immediately.' : 'নিচের তথ্যগুলো পূরণ করে অর্ডার কনফার্ম করুন।'}</p>
+          </div>
+          <span class="pill-tag tag-success">${icon('check')} ${state.lang === 'en' ? 'Zero Advance' : 'অগ্রিম পেমেন্ট লাগবে না'}</span>
+        </div>
+
+        <form onsubmit="submitFunnelOrder(event, '${product.id}')" style="display:flex; flex-direction:column; gap:14px;">
+          <div class="grid-2">
+            <div>
+              <label class="field-label">${state.lang === 'en' ? 'Full Name *' : 'আপনার নাম *'}</label>
+              <input id="f-name" required oninput="scheduleIncompleteCapture('${product.id}')" placeholder="${state.lang === 'en' ? 'e.g. Md. Rahat' : 'যেমন: মোঃ রাহাত'}" class="input-ctrl" />
+            </div>
+            <div>
+              <label class="field-label">${state.lang === 'en' ? 'Mobile Number *' : 'মোবাইল নম্বর *'}</label>
+              <input id="f-phone" required oninput="scheduleIncompleteCapture('${product.id}')" placeholder="017XXXXXXXX" class="input-ctrl" />
+            </div>
+          </div>
+
+          <div>
+            <label class="field-label">${state.lang === 'en' ? 'Complete Delivery Address *' : 'সম্পূর্ণ ঠিকানা (বাসা, রোড, থানা, জেলা) *'}</label>
+            <input id="f-address" required oninput="scheduleIncompleteCapture('${product.id}')" placeholder="${state.lang === 'en' ? 'House, Road, Thana, District' : 'যেমন: নন্দনপুর বাজার, বাহুবল, হবিগঞ্জ'}" class="input-ctrl" />
+          </div>
+
+          <div class="grid-2">
+            <div>
+              <label class="field-label">${state.lang === 'en' ? 'Quantity' : 'পরিমাণ'}</label>
+              <input id="f-qty" type="number" min="1" value="1" oninput="updateFunnelSummary('${product.id}')" class="input-ctrl" />
+            </div>
+            <div>
+              <label class="field-label">${state.lang === 'en' ? 'Delivery Zone' : 'ডেলিভারি এলাকা'}</label>
+              <select id="f-area" onchange="updateFunnelSummary('${product.id}')" class="input-ctrl">
+                <option value="dhaka">${state.lang === 'en' ? 'Inside Dhaka' : 'ঢাকার ভেতরে'} (${formatBDT(shop.dhakaFee)})</option>
+                <option value="outside" selected>${state.lang === 'en' ? 'Outside Dhaka' : 'ঢাকার বাইরে'} (${formatBDT(shop.outsideFee)})</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div>
+              <label class="field-label">${state.lang === 'en' ? 'Payment Method' : 'পেমেন্ট মাধ্যম'}</label>
+              <select id="f-pay" onchange="document.getElementById('f-trx-wrap').classList.toggle('hidden', this.value==='COD')" class="input-ctrl">
+                <option value="COD">${state.lang === 'en' ? 'Cash on Delivery (COD)' : 'ক্যাশ অন ডেলিভারি (COD)'}</option>
+                <option value="bKash">bKash (${esc(shop.bkash)})</option>
+                <option value="Nagad">Nagad (${esc(shop.nagad)})</option>
+              </select>
+            </div>
+            <div id="f-trx-wrap" class="hidden">
+              <label class="field-label">TrxID</label>
+              <input id="f-trx" placeholder="bKash / Nagad TrxID" class="input-ctrl font-mono" />
+            </div>
+          </div>
+
+          <div id="f-summary" style="padding:14px 16px; border-radius:var(--radius-md); background:var(--brand-soft); border:1px solid var(--brand-soft-border); display:flex; align-items:center; justify-content:space-between;">
+            <span style="font-size:13.5px; font-weight:700; color:var(--ink-primary);">${state.lang === 'en' ? 'Total Payable:' : 'সর্বমোট পরিশোধযোগ্য:'}</span>
+            <span style="font-family:var(--font-display); font-size:22px; font-weight:800; color:var(--brand-primary);">${formatBDT(product.price + shop.outsideFee)}</span>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-lg" style="width:100%;">
+            ${icon('check')} ${state.lang === 'en' ? 'Confirm Order Now' : 'অর্ডার কনফার্ম করুন'}
+          </button>
+
+          <p style="font-size:11.5px; color:var(--ink-muted); text-align:center; margin:0;">
+            ${state.lang === 'en'
+              ? 'Demo tip: Enter a name and 6+ digit phone number without submitting and wait 1.5s — it auto-captures into the Merchant Panel Incomplete tab.'
+              : 'ডেমো টিপস: নাম ও ৬+ ডিজিটের মোবাইল নম্বর লিখে সাবমিট না করে ২ সেকেন্ড অপেক্ষা করুন — এটি মার্চেন্ট প্যানেলের ইনকমপ্লিট ট্যাবে অটো সেভ হবে!'}
+          </p>
+        </form>
+      </div>
+    </main>
+  `;
+}
+
+function updateFunnelSummary(productId) {
+  const product = state.products.find(p => p.id === productId);
+  if (!product) return;
+  const shop = state.shops.find(s => s.id === product.shopId);
+  const qty = Math.max(1, parseInt(document.getElementById('f-qty')?.value || 1, 10));
+  const area = document.getElementById('f-area')?.value || 'outside';
+  const fee = area === 'dhaka' ? shop.dhakaFee : shop.outsideFee;
+  const el = document.getElementById('f-summary');
+  if (el) {
+    el.innerHTML = `
+      <span style="font-size:13.5px; font-weight:700; color:var(--ink-primary);">${state.lang === 'en' ? 'Total Payable' : 'মোট পরিশোধযোগ্য'} (${qty}× + ${formatBDT(fee)}):</span>
+      <span style="font-family:var(--font-display); font-size:22px; font-weight:800; color:var(--brand-primary);">${formatBDT(product.price * qty + fee)}</span>
+    `;
+  }
+}
+
+function scheduleIncompleteCapture(productId) {
+  clearTimeout(ui.incompleteTimer);
+  ui.incompleteTimer = setTimeout(async () => {
+    const name = (document.getElementById('f-name')?.value || '').trim();
+    const phone = (document.getElementById('f-phone')?.value || '').trim();
+    const address = (document.getElementById('f-address')?.value || '').trim();
+    if (phone.replace(/\D/g, '').length >= 6) {
+      const product = state.products.find(p => p.id === productId);
+      if (!product) return;
+      if (ui.apiConnected) {
+        try {
+          const saved = await api('POST', '/api/incomplete', { productId, customerName: name, phone, address });
+          const idx = state.incompleteOrders.findIndex(i => i.id === saved.id || (i.phone === phone && i.productId === productId));
+          if (idx >= 0) state.incompleteOrders[idx] = saved;
+          else state.incompleteOrders.unshift(saved);
+        } catch (e) {}
+        return;
+      }
+      const existing = state.incompleteOrders.find(i => i.phone === phone && i.productId === productId);
+      if (existing) {
+        existing.customerName = name || existing.customerName;
+        existing.address = address || existing.address;
+        existing.createdAt = new Date().toISOString();
+      } else {
+        state.incompleteOrders.unshift({
+          id: 'INC-' + Math.floor(100 + Math.random() * 900),
+          shopId: product.shopId,
+          productId: product.id,
+          productName: product.name,
+          price: product.price,
+          customerName: name || (state.lang === 'en' ? 'Unknown Prospect' : 'অজ্ঞাত ক্রেতা'),
+          phone,
+          address: address || (state.lang === 'en' ? 'Not provided' : 'ঠিকানা দেয়নি'),
+          createdAt: new Date().toISOString()
+        });
+      }
+      saveState();
+    }
+  }, 1500);
+}
+
+async function submitFunnelOrder(e, productId) {
+  e.preventDefault();
+  const product = state.products.find(p => p.id === productId);
+  const shop = state.shops.find(s => s.id === product.shopId);
+  const name = document.getElementById('f-name').value.trim();
+  const phone = document.getElementById('f-phone').value.trim();
+  const address = document.getElementById('f-address').value.trim();
+  const qty = Math.max(1, parseInt(document.getElementById('f-qty').value || 1, 10));
+  const area = document.getElementById('f-area').value;
+  const pay = document.getElementById('f-pay')?.value || 'COD';
+  const trx = (document.getElementById('f-trx')?.value || '').trim();
+  const fee = area === 'dhaka' ? shop.dhakaFee : shop.outsideFee;
+
+  let order;
+  if (ui.apiConnected) {
+    try {
+      const res = await api('POST', '/api/orders', {
+        shopId: shop.id, source: 'funnel', customerName: name, phone, address,
+        deliveryArea: area, paymentMethod: pay, trxId: trx,
+        items: [{ productId: product.id, name: product.name, price: product.price, qty }]
+      });
+      order = res.orders[0];
+      state.orders.unshift(order);
+      product.stock = Math.max(0, product.stock - qty);
+      product.sold = (product.sold || 0) + qty;
+    } catch (err) {
+      return toast(err.message, 'error');
+    }
+  } else {
+    order = {
+      id: 'SS-' + Math.floor(1000 + Math.random() * 9000),
+      shopId: shop.id,
+      source: 'funnel',
+      customerName: name,
+      phone,
+      address,
+      deliveryArea: area,
+      deliveryFee: fee,
+      discount: 0,
+      couponUsed: '',
+      paymentMethod: pay,
+      trxId: trx,
+      items: [{ productId: product.id, name: product.name, price: product.price, qty }],
+      total: product.price * qty + fee,
+      status: 'Pending',
+      courier: '',
+      trackingCode: '',
+      createdAt: new Date().toISOString()
+    };
+    state.orders.unshift(order);
+  }
+  state.incompleteOrders = state.incompleteOrders.filter(i => !(i.phone === phone && i.productId === productId));
+  saveState();
+  toast(`অর্ডার সফল! অর্ডার নং: ${order.id}`, 'success');
+  openReceiptModal(order, shop);
+}
+
+/* ----------------- VIEW 4: MERCHANT DASHBOARD ----------------- */
+function renderMerchantDashboard() {
+  const shop = state.shops.find(s => s.id === ui.merchantShopId) || state.shops[0];
+  ui.merchantShopId = shop.id;
+
+  const shopOrders = state.orders.filter(o => o.shopId === shop.id);
+  const shopIncomplete = state.incompleteOrders.filter(i => i.shopId === shop.id);
+  const shopProducts = state.products.filter(p => p.shopId === shop.id);
+
+  const revenue = shopOrders.filter(o => o.status !== 'Cancelled').reduce((s, o) => s + o.total, 0);
+  const directCount = shopOrders.filter(o => o.source === 'direct_link' || o.source === 'funnel').length;
+  const marketCount = shopOrders.filter(o => o.source === 'marketplace').length;
+  const incompleteValue = shopIncomplete.reduce((s, i) => s + Number(i.price || 0), 0);
+
+  const tabs = [
+    { id: 'incomplete', label: state.lang === 'en' ? 'Incomplete Leads' : 'ইনকমপ্লিট লিড', count: shopIncomplete.length, ic: 'alert' },
+    { id: 'orders', label: state.lang === 'en' ? 'Orders & Courier' : 'অর্ডার ও কুরিয়ার', count: shopOrders.length, ic: 'package' },
+    { id: 'products', label: state.lang === 'en' ? 'Products' : 'পণ্যসমূহ', count: shopProducts.length, ic: 'store' },
+    { id: 'funnel', label: state.lang === 'en' ? '1-Page Funnels' : '১-পেজ ফানেল', count: shopProducts.length, ic: 'zap' },
+    { id: 'settings', label: state.lang === 'en' ? 'Settings & KYC' : 'সেটিংস ও KYC', count: null, ic: 'settings' },
+    { id: 'billing', label: state.lang === 'en' ? 'Billing & Plan' : 'সাবস্ক্রিপশন', count: null, ic: 'creditCard' }
+  ];
+
+  return `
+    <header class="site-header">
+      <div class="container flex-between" style="min-height:64px; padding:10px 0;">
+        <div style="display:flex; align-items:center; gap:10px;">
+          <button onclick="goMarketplace()" class="btn btn-outline btn-sm">${icon('arrowLeft')} ${state.lang === 'en' ? 'Marketplace' : 'মার্কেটপ্লেস'}</button>
+          <select onchange="ui.merchantShopId=this.value; render();" class="select-ctrl" style="background:var(--brand-soft); border-color:var(--brand-soft-border); color:var(--brand-primary);">
+            ${state.shops.map(s => `<option value="${esc(s.id)}" ${s.id === shop.id ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}
+          </select>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <button onclick="toggleLang()" class="btn btn-outline btn-sm">${state.lang === 'bn' ? 'EN' : 'বাংলা'}</button>
+          <span class="pill-tag ${shop.kycStatus === 'verified' ? 'tag-success' : 'tag-warning'}">
+            ${shop.kycStatus === 'verified' ? '✔ NID Verified' : 'KYC Pending'}
+          </span>
+          <span class="pill-tag tag-neutral" style="background:#0B1220; color:#fff; border-color:#0B1220;">${esc(shop.plan)}</span>
+        </div>
+      </div>
+    </header>
+
+    <div class="container" style="flex:1;">
+      <div class="saas-layout">
+        <!-- Sidebar Navigation -->
+        <aside class="saas-sidebar">
+          ${tabs.map(tb => `
+            <button onclick="ui.merchantTab='${tb.id}'; render();" class="nav-tab ${ui.merchantTab === tb.id ? 'active' : ''}">
+              <span class="nav-tab-left">${icon(tb.ic)} <span>${tb.label}</span></span>
+              ${tb.count !== null ? `<span class="nav-count">${tb.count}</span>` : ''}
+            </button>
+          `).join('')}
+        </aside>
+
+        <!-- Main Workspace -->
+        <div style="min-width:0; display:flex; flex-direction:column; gap:18px;">
+          <!-- Personal Store Link Card -->
+          <div class="surface-card" style="border-left:4px solid ${esc(shop.theme)};">
+            <div class="flex-between">
+              <div style="min-width:0;">
+                <div style="font-size:12px; font-weight:700; color:var(--ink-muted); margin-bottom:5px;">
+                  ${state.lang === 'en' ? 'Dedicated Storefront Link (Share on Facebook / TikTok / WhatsApp)' : 'আপনার দোকানের পার্সোনাল লিংক (Facebook / TikTok / WhatsApp-এ শেয়ার করুন)'}
+                </div>
+                <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+                  <code class="font-mono" style="padding:6px 10px; border-radius:8px; background:var(--bg-subtle); color:var(--brand-primary); font-size:12px; word-break:break-all;">${esc(getShopLink(shop.slug))}</code>
+                  <span style="font-size:11.5px; color:var(--ink-muted);">/${esc(shop.slug)}</span>
+                </div>
+              </div>
+              <div style="display:flex; flex-wrap:wrap; gap:8px;">
+                <button onclick="copyText(getShopLink('${esc(shop.slug)}'), 'পার্সোনাল স্টোর লিংক কপি হয়েছে!')" class="btn btn-primary btn-sm">${icon('copy')} ${state.lang === 'en' ? 'Copy Link' : 'লিংক কপি'}</button>
+                <button onclick="openStorefront('${esc(shop.slug)}')" class="btn btn-dark btn-sm">${icon('external')} ${state.lang === 'en' ? 'View Store' : 'স্টোর দেখুন'}</button>
+                <a href="https://wa.me/?text=${encodeURIComponent(shop.name + ' - অনলাইনে অর্ডার করুন: ' + getShopLink(shop.slug))}" target="_blank" class="btn btn-success btn-sm">WhatsApp</a>
+              </div>
+            </div>
+            <div style="margin-top:14px; padding-top:12px; border-top:1px solid var(--border-hairline); display:flex; align-items:center; justify-content:space-between; font-size:12.5px;">
+              <span style="color:var(--ink-secondary);">${state.lang === 'en' ? 'Hybrid Sync: List my products in the central Marketplace (0% commission)' : 'হাইব্রিড অপশন: মূল মার্কেটপ্লেসে আমার পণ্য দেখান (০% কমিশন)'}</span>
+              <label style="display:inline-flex; align-items:center; gap:8px; cursor:pointer; font-weight:700;">
+                <input type="checkbox" ${shop.showInMarketplace ? 'checked' : ''} onchange="toggleShopMarketplace('${esc(shop.id)}', this.checked)" />
+                <span>${shop.showInMarketplace ? (state.lang === 'en' ? 'Enabled' : 'চালু আছে') : (state.lang === 'en' ? 'Disabled' : 'বন্ধ আছে')}</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- KPI Strip -->
+          <div class="kpi-grid" style="margin-bottom:0;">
+            <div class="kpi-card">
+              <div class="kpi-label">${state.lang === 'en' ? 'Total Revenue' : 'মোট বিক্রি'}</div>
+              <div class="kpi-value tabular-nums">${formatBDT(revenue)}</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">${state.lang === 'en' ? 'Direct & Funnel Orders' : 'নিজস্ব লিংক / ফানেল'}</div>
+              <div class="kpi-value tabular-nums" style="color:var(--brand-primary);">${directCount}</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">${state.lang === 'en' ? 'Marketplace Orders' : 'মার্কেটপ্লেস অর্ডার'}</div>
+              <div class="kpi-value tabular-nums" style="color:var(--success);">${marketCount}</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">${state.lang === 'en' ? 'Recoverable Leads' : 'রিকভারিযোগ্য লিড'}</div>
+              <div class="kpi-value tabular-nums" style="color:var(--danger);">${formatBDT(incompleteValue)}</div>
+            </div>
+          </div>
+
+          <!-- Active Tab Content -->
+          <div class="surface-card">
+            ${ui.merchantTab === 'incomplete' ? renderMerchantIncomplete(shop, shopIncomplete) : ''}
+            ${ui.merchantTab === 'orders' ? renderMerchantOrders(shop, shopOrders) : ''}
+            ${ui.merchantTab === 'products' ? renderMerchantProducts(shop, shopProducts) : ''}
+            ${ui.merchantTab === 'funnel' ? renderMerchantFunnel(shop, shopProducts) : ''}
+            ${ui.merchantTab === 'settings' ? renderMerchantSettings(shop) : ''}
+            ${ui.merchantTab === 'billing' ? renderMerchantBilling(shop) : ''}
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function renderMerchantIncomplete(shop, list) {
+  if (!list.length) {
+    return `<div style="text-align:center; padding:42px 20px; color:var(--ink-muted); font-size:13.5px;">
+      ${state.lang === 'en' ? 'No incomplete checkouts yet. Leads typed in your 1-page funnel appear here automatically.' : 'কোনো ইনকমপ্লিট অর্ডার নেই। ১-পেজ ল্যান্ডিং পেজে কেউ নম্বর লিখে বের হলে এখানে অটো জমা হবে।'}
+    </div>`;
+  }
+  return `
+    <div style="display:flex; flex-direction:column; gap:12px;">
+      <div style="font-size:13px; color:var(--ink-secondary); margin-bottom:4px;">
+        ${state.lang === 'en' ? 'Prospects who started checkout without confirming — reach out via phone or WhatsApp to recover:' : 'কাস্টমার অর্ডার কনফার্ম না করেই বের হয়ে গেছে — কল বা হোয়াটসঅ্যাপ করে অর্ডার রিকভার করুন:'}
+      </div>
+      ${list.map(inc => {
+        const fr = getFraudScore(inc.phone);
+        return `
+          <div style="padding:16px; border-radius:var(--radius-md); border:1px solid var(--danger-border); background:var(--danger-soft); display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:14px;">
+            <div>
+              <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+                <strong style="font-size:14.5px; color:var(--ink-primary);">${esc(inc.customerName)}</strong>
+                <span class="font-mono" style="font-size:12.5px; color:var(--ink-secondary);">${esc(inc.phone)}</span>
+                <span class="pill-tag ${fr.cls}">${icon('shield')} ${fr.label}</span>
+              </div>
+              <div style="font-size:12.5px; color:var(--ink-secondary); margin-top:4px;">
+                ${state.lang === 'en' ? 'Product' : 'পণ্য'}: <strong>${esc(inc.productName)}</strong> (${formatBDT(inc.price)}) • ${esc(inc.address)}
+              </div>
+            </div>
+            <div style="display:flex; flex-wrap:wrap; gap:8px;">
+              <a href="tel:${esc(inc.phone)}" class="btn btn-dark btn-sm">${icon('phone')} ${state.lang === 'en' ? 'Call' : 'কল করুন'}</a>
+              <a href="https://wa.me/88${esc(inc.phone)}?text=${encodeURIComponent('আসসালামু আলাইকুম ' + inc.customerName + ', ' + shop.name + ' থেকে বলছি। আপনি ' + inc.productName + ' অর্ডার করতে চেয়েছিলেন, অর্ডারটি কি কনফার্ম করব?')}" target="_blank" class="btn btn-success btn-sm">WhatsApp</a>
+              <button onclick="convertIncompleteToOrder('${inc.id}')" class="btn btn-primary btn-sm">${icon('check')} ${state.lang === 'en' ? 'Convert Order' : 'অর্ডারে কনভার্ট'}</button>
+              <button onclick="deleteIncomplete('${inc.id}')" class="btn btn-outline btn-sm" title="Delete">✕</button>
+            </div>
+          </div>
+        `;
+      }).join('')}
+    </div>
+  `;
+}
+
+function renderMerchantOrders(shop, orders) {
+  const statuses = ['ALL', 'Pending', 'Confirmed', 'Shipped', 'Delivered', 'Cancelled'];
+  const filtered = orders.filter(o => {
+    if (ui.orderStatusFilter !== 'ALL' && o.status !== ui.orderStatusFilter) return false;
+    if (ui.orderSearch.trim()) {
+      const q = ui.orderSearch.toLowerCase();
+      return o.id.toLowerCase().includes(q) || o.customerName.toLowerCase().includes(q) || o.phone.includes(q);
+    }
+    return true;
+  });
+
+  const srcBadge = {
+    direct_link: `<span class="pill-tag tag-info">${state.lang === 'en' ? 'Direct Link' : 'নিজস্ব লিংক'}</span>`,
+    marketplace: `<span class="pill-tag tag-success">${state.lang === 'en' ? 'Marketplace' : 'মার্কেটপ্লেস'}</span>`,
+    funnel: `<span class="pill-tag tag-warning">${state.lang === 'en' ? '1-Page Funnel' : '১-পেজ ফানেল'}</span>`
+  };
+
+  return `
+    <div class="flex-between" style="margin-bottom:16px;">
+      <div class="pill-group">
+        ${statuses.map(st => `
+          <button onclick="ui.orderStatusFilter='${st}'; render();" class="filter-pill ${ui.orderStatusFilter === st ? 'active' : ''}">
+            ${st === 'ALL' ? (state.lang === 'en' ? 'All Orders' : 'সব অর্ডার') : st}
+          </button>
+        `).join('')}
+      </div>
+      <input value="${esc(ui.orderSearch)}" oninput="ui.orderSearch=this.value; render();" placeholder="${state.lang === 'en' ? 'Filter by ID or phone...' : 'অর্ডার নং বা ফোন...'}" class="input-ctrl" style="max-width:220px; padding:7px 12px; font-size:12.5px;" />
+    </div>
+
+    ${!filtered.length ? `<div style="text-align:center; padding:36px; color:var(--ink-muted); font-size:13.5px;">${state.lang === 'en' ? 'No orders found.' : 'কোনো অর্ডার পাওয়া যায়নি।'}</div>` : `
+      <div style="display:flex; flex-direction:column; gap:12px;">
+        ${filtered.map(o => {
+          const fr = getFraudScore(o.phone);
+          return `
+            <div style="padding:16px; border-radius:var(--radius-md); border:1px solid var(--border-hairline); display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:14px;">
+              <div style="display:flex; flex-direction:column; gap:4px;">
+                <div style="display:flex; flex-wrap:wrap; align-items:center; gap:7px;">
+                  <strong class="font-mono" style="font-size:14px;">${esc(o.id)}</strong>
+                  ${srcBadge[o.source] || ''}
+                  <span class="pill-tag ${fr.cls}">${icon('shield')} ${fr.label}</span>
+                  ${o.courier ? `<span class="pill-tag tag-neutral">${icon('truck')} ${esc(o.courier)}: ${esc(o.trackingCode)}</span>` : ''}
+                </div>
+                <div style="font-size:13px; color:var(--ink-primary);"><strong>${esc(o.customerName)}</strong> • <span class="font-mono">${esc(o.phone)}</span> • ${esc(o.address)}</div>
+                <div style="font-size:12.5px; color:var(--ink-secondary);">
+                  ${o.items.map(i => `${esc(i.name)} ×${i.qty}`).join(', ')} • <strong>${formatBDT(o.total)}</strong> (${esc(o.paymentMethod)}${o.trxId ? ' - ' + esc(o.trxId) : ''})
+                </div>
+              </div>
+              <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+                <select onchange="updateOrderStatus('${o.id}', this.value)" class="select-ctrl">
+                  ${['Pending','Confirmed','Shipped','Delivered','Cancelled'].map(st => `<option value="${st}" ${o.status === st ? 'selected' : ''}>${st}</option>`).join('')}
+                </select>
+                <button onclick="openCourierModal('${o.id}')" class="btn btn-primary btn-sm">${icon('truck')} ${state.lang === 'en' ? 'Book Courier' : 'কুরিয়ার বুক'}</button>
+                <button onclick="printInvoice('${o.id}','a4')" class="btn btn-outline btn-sm">${icon('printer')} ${state.lang === 'en' ? 'Invoice' : 'ইনভয়েস'}</button>
+                <button onclick="printInvoice('${o.id}','label')" class="btn btn-outline btn-sm">${icon('tag')} ${state.lang === 'en' ? '4x6 Label' : '4x6 লেবেল'}</button>
+              </div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    `}
+  `;
+}
+
+function renderMerchantProducts(shop, products) {
+  return `
+    <div class="flex-between" style="margin-bottom:16px;">
+      <h3 style="margin:0; font-size:16px; font-weight:800;">${state.lang === 'en' ? 'Product Catalog' : 'আপনার পণ্যসমূহ'} (${products.length})</h3>
+      <button onclick="openProductFormModal('${esc(shop.id)}')" class="btn btn-primary btn-sm">${icon('plus')} ${state.lang === 'en' ? 'Add Product' : 'নতুন পণ্য যোগ'}</button>
+    </div>
+    <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(260px, 1fr)); gap:12px;">
+      ${products.map(p => `
+        <div style="padding:12px; border-radius:var(--radius-md); border:1px solid var(--border-hairline); display:flex; gap:12px; align-items:center;">
+          <img src="${esc(p.img)}" alt="${esc(p.name)}" style="width:68px; height:68px; border-radius:10px; object-fit:cover; background:#F1F5F9; flex-shrink:0;" onerror="this.onerror=null;this.src='${FALLBACK_IMG}'" />
+          <div style="min-width:0; flex:1;">
+            <div style="font-weight:700; font-size:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${esc(p.name)}</div>
+            <div style="font-size:12.5px; color:var(--brand-primary); font-weight:700; margin-top:2px;">${formatBDT(p.price)} • ${t('stockLabel')}: ${p.stock}</div>
+            <div style="display:flex; gap:6px; margin-top:8px;">
+              <button onclick="openProductFormModal('${esc(shop.id)}','${esc(p.id)}')" class="btn btn-outline btn-sm" style="padding:4px 9px; font-size:11.5px;">${state.lang === 'en' ? 'Edit' : 'এডিট'}</button>
+              <button onclick="openFunnel('${esc(p.id)}')" class="btn btn-soft btn-sm" style="padding:4px 9px; font-size:11.5px;">${icon('zap')} ${state.lang === 'en' ? 'Funnel' : 'ফানেল'}</button>
+              <button onclick="deleteProduct('${esc(p.id)}')" class="btn btn-danger-soft btn-sm" style="padding:4px 9px; font-size:11.5px;">${state.lang === 'en' ? 'Delete' : 'ডিলিট'}</button>
+            </div>
+          </div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+function renderMerchantFunnel(shop, products) {
+  if (!products.length) return `<div style="font-size:13.5px; color:var(--ink-muted);">${state.lang === 'en' ? 'Add at least one product first.' : 'আগে কমপক্ষে ১টি পণ্য যোগ করুন।'}</div>`;
+  return `
+    <div style="display:flex; flex-direction:column; gap:14px;">
+      <div style="font-size:13px; color:var(--ink-secondary);">
+        ${state.lang === 'en' ? 'Copy any 1-page funnel link for your Facebook/TikTok ad campaigns or customize the offer headline:' : 'ফেসবুক বুস্ট অ্যাডের জন্য যেকোনো পণ্যের ১-পেজ ল্যান্ডিং পেজ লিংক কপি করুন অথবা অফার হেডলাইন কাস্টমাইজ করুন:'}
+      </div>
+      ${products.map(p => `
+        <div style="padding:16px; border-radius:var(--radius-md); border:1px solid var(--border-hairline); background:var(--bg-canvas); display:flex; flex-direction:column; gap:10px;">
+          <div class="flex-between">
+            <div style="font-weight:700; font-size:14px;">${esc(p.name)} <span style="color:var(--brand-primary);">(${formatBDT(p.price)})</span></div>
+            <div style="display:flex; gap:8px;">
+              <button onclick="copyText(getFunnelLink('${esc(p.id)}'), '১-পেজ ল্যান্ডিং পেজ লিংক কপি হয়েছে!')" class="btn btn-primary btn-sm">${icon('copy')} ${state.lang === 'en' ? 'Copy Funnel Link' : 'ফানেল লিংক কপি'}</button>
+              <button onclick="openFunnel('${esc(p.id)}')" class="btn btn-accent btn-sm">${icon('external')} ${state.lang === 'en' ? 'Preview' : 'প্রিভিউ'}</button>
+            </div>
+          </div>
+          <input value="${esc(p.funnelHeadline || '')}" onchange="updateFunnelHeadline('${esc(p.id)}', this.value)" placeholder="অফার হেডলাইন লিখুন..." class="input-ctrl" />
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+function renderMerchantSettings(shop) {
+  return `
+    <form onsubmit="saveShopSettings(event, '${esc(shop.id)}')" class="grid-2">
+      <div><label class="field-label">${state.lang === 'en' ? 'Store Name' : 'দোকানের নাম'}</label><input id="s-name" value="${esc(shop.name)}" class="input-ctrl" required /></div>
+      <div><label class="field-label">${state.lang === 'en' ? 'Store URL Slug' : 'পার্সোনাল লিংক (Slug)'}</label><input id="s-slug" value="${esc(shop.slug)}" class="input-ctrl font-mono" required /></div>
+      <div><label class="field-label">${state.lang === 'en' ? 'Tagline' : 'ট্যাগলাইন'}</label><input id="s-tagline" value="${esc(shop.tagline || '')}" class="input-ctrl" /></div>
+      <div><label class="field-label">${state.lang === 'en' ? 'District' : 'জেলা'}</label><input id="s-district" value="${esc(shop.district)}" class="input-ctrl" /></div>
+      <div><label class="field-label">${state.lang === 'en' ? 'Brand Color' : 'থিম কালার'}</label><input id="s-theme" type="color" value="${esc(shop.theme)}" class="input-ctrl" style="height:42px; padding:4px;" /></div>
+      <div><label class="field-label">${state.lang === 'en' ? 'Hotline / WhatsApp' : 'WhatsApp / ফোন'}</label><input id="s-phone" value="${esc(shop.phone)}" class="input-ctrl" /></div>
+      <div><label class="field-label">${state.lang === 'en' ? 'bKash Number' : 'বিকাশ নম্বর'}</label><input id="s-bkash" value="${esc(shop.bkash)}" class="input-ctrl" /></div>
+      <div><label class="field-label">${state.lang === 'en' ? 'Nagad Number' : 'নগদ নম্বর'}</label><input id="s-nagad" value="${esc(shop.nagad || shop.bkash)}" class="input-ctrl" /></div>
+      <div><label class="field-label">${state.lang === 'en' ? 'Inside Dhaka Fee (৳)' : 'ঢাকার ভেতরে ডেলিভারি (৳)'}</label><input id="s-dfee" type="number" value="${shop.dhakaFee}" class="input-ctrl" /></div>
+      <div><label class="field-label">${state.lang === 'en' ? 'Outside Dhaka Fee (৳)' : 'ঢাকার বাইরে ডেলিভারি (৳)'}</label><input id="s-ofee" type="number" value="${shop.outsideFee}" class="input-ctrl" /></div>
+      <div><label class="field-label">${state.lang === 'en' ? 'Promo Coupon Code' : 'কুপন কোড'}</label><input id="s-coupon" value="${esc(shop.couponCode || '')}" class="input-ctrl font-mono" /></div>
+      <div><label class="field-label">${state.lang === 'en' ? 'Coupon Discount (%)' : 'কুপন ছাড় (%)'}</label><input id="s-coupon-pct" type="number" min="0" max="90" value="${shop.couponPercent || 0}" class="input-ctrl" /></div>
+      <div style="grid-column:1/-1; padding:14px; border-radius:var(--radius-md); background:var(--brand-soft); border:1px solid var(--brand-soft-border);">
+        <div style="font-weight:700; font-size:13px; margin-bottom:8px;">${icon('shield')} ${state.lang === 'en' ? 'NID / Trade License Verification (KYC)' : 'NID / ট্রেড লাইসেন্স ভেরিফিকেশন (KYC)'}</div>
+        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:10px;">
+          <input id="s-nid" value="${esc(shop.nidNumber || '')}" placeholder="NID Number" class="input-ctrl" style="flex:1;" />
+          <span class="pill-tag ${shop.kycStatus === 'verified' ? 'tag-success' : 'tag-warning'}">${esc(shop.kycStatus)}</span>
+        </div>
+      </div>
+      <div style="grid-column:1/-1;"><button type="submit" class="btn btn-dark">${state.lang === 'en' ? 'Save Store Settings' : 'সেটিংস সেভ করুন'}</button></div>
+    </form>
+  `;
+}
+
+function renderMerchantBilling(shop) {
+  const shopPayments = state.payments.filter(p => p.shopId === shop.id);
+  return `
+    <div class="grid-2" style="gap:24px; align-items:start;">
+      <div style="display:flex; flex-direction:column; gap:14px;">
+        <div style="padding:16px; border-radius:var(--radius-md); background:var(--bg-canvas); border:1px solid var(--border-hairline);">
+          <div style="font-size:13px;">${state.lang === 'en' ? 'Active Plan:' : 'বর্তমান প্যাকেজ:'} <strong style="color:var(--brand-primary); font-size:15px;">${esc(shop.plan)}</strong></div>
+          <div style="font-size:12.5px; color:var(--ink-secondary); margin-top:4px;">${state.lang === 'en' ? 'bKash / Nagad Personal (Send Money):' : 'বিকাশ/নগদ পার্সোনাল (Send Money):'} <strong class="font-mono">01718977479</strong></div>
+        </div>
+        <form onsubmit="submitBillingPayment(event, '${esc(shop.id)}')" style="display:flex; flex-direction:column; gap:12px;">
+          <div>
+            <label class="field-label">${state.lang === 'en' ? 'Select Plan' : 'প্যাকেজ নির্বাচন করুন'}</label>
+            <select id="b-plan" class="input-ctrl">
+              <option value="Starter|299">Starter — ৳299 / ${state.lang === 'en' ? 'mo' : 'মাস'}</option>
+              <option value="Business|599" selected>Business — ৳599 / ${state.lang === 'en' ? 'mo' : 'মাস'}</option>
+              <option value="Enterprise|999">Enterprise — ৳999 / ${state.lang === 'en' ? 'mo' : 'মাস'}</option>
+            </select>
+          </div>
+          <div class="grid-2">
+            <select id="b-method" class="input-ctrl">
+              <option value="bKash">bKash</option>
+              <option value="Nagad">Nagad</option>
+            </select>
+            <input id="b-trx" required placeholder="TrxID" class="input-ctrl font-mono" />
+          </div>
+          <button type="submit" class="btn btn-primary">${state.lang === 'en' ? 'Submit Payment Request' : 'সাবস্ক্রিপশন পেমেন্ট জমা দিন'}</button>
+        </form>
+      </div>
+      <div>
+        <div style="font-weight:700; font-size:14px; margin-bottom:10px;">${state.lang === 'en' ? 'Billing History' : 'পেমেন্ট হিস্ট্রি'}</div>
+        ${shopPayments.length ? shopPayments.map(p => `
+          <div style="padding:12px; border-radius:var(--radius-sm); border:1px solid var(--border-hairline); margin-bottom:8px; display:flex; justify-content:space-between; align-items:center; font-size:12.5px;">
+            <div>
+              <strong>${esc(p.plan)} (${formatBDT(p.amount)})</strong>
+              <div style="color:var(--ink-muted);">${esc(p.method)} • <span class="font-mono">${esc(p.trxId)}</span></div>
+            </div>
+            <span class="pill-tag ${p.status === 'approved' ? 'tag-success' : p.status === 'rejected' ? 'tag-danger' : 'tag-warning'}">${esc(p.status)}</span>
+          </div>
+        `).join('') : `<div style="font-size:13px; color:var(--ink-muted);">${state.lang === 'en' ? 'No payment submissions yet.' : 'এখনো কোনো পেমেন্ট হিস্ট্রি নেই।'}</div>`}
+      </div>
+    </div>
+  `;
+}
+
+/* ----------------- VIEW 5: SUPER ADMIN PANEL ----------------- */
+function renderSuperAdmin() {
+  const gmv = state.orders.filter(o => o.status !== 'Cancelled').reduce((s, o) => s + o.total, 0);
+  const pendingKyc = state.shops.filter(s => s.kycStatus === 'pending');
+  const pendingPay = state.payments.filter(p => p.status === 'pending');
+
+  return `
+    <header style="background:#0B1220; color:#FFFFFF; position:sticky; top:0; z-index:40;">
+      <div class="container flex-between" style="min-height:64px;">
+        <div style="font-weight:800; font-size:16px; display:flex; align-items:center; gap:9px;">
+          ${icon('shield')} <span>Smart Shop — Super Admin Console</span>
+        </div>
+        <button onclick="goMarketplace()" class="btn btn-sm" style="background:rgba(255,255,255,0.14); color:#FFFFFF;">${icon('arrowLeft')} ${t('backToMarket')}</button>
+      </div>
+    </header>
+
+    <main class="container section-block" style="flex:1; display:flex; flex-direction:column; gap:20px;">
+      <div class="kpi-grid" style="margin-bottom:0;">
+        <div class="kpi-card"><div class="kpi-label">Platform GMV</div><div class="kpi-value tabular-nums">${formatBDT(gmv)}</div></div>
+        <div class="kpi-card"><div class="kpi-label">Total Merchants</div><div class="kpi-value tabular-nums" style="color:var(--brand-primary);">${state.shops.length}</div></div>
+        <div class="kpi-card"><div class="kpi-label">Pending KYC</div><div class="kpi-value tabular-nums" style="color:var(--warning);">${pendingKyc.length}</div></div>
+        <div class="kpi-card"><div class="kpi-label">Pending Billing</div><div class="kpi-value tabular-nums" style="color:var(--danger);">${pendingPay.length}</div></div>
+      </div>
+
+      <div class="pill-group">
+        ${[
+          { id: 'shops', label: `Merchants (${state.shops.length})` },
+          { id: 'kyc', label: `KYC Queue (${pendingKyc.length})` },
+          { id: 'payments', label: `Billing Approvals (${pendingPay.length})` },
+          { id: 'backup', label: 'Backup & Security' }
+        ].map(tb => `
+          <button onclick="ui.adminTab='${tb.id}'; render();" class="filter-pill ${ui.adminTab === tb.id ? 'active' : ''}">${tb.label}</button>
+        `).join('')}
+      </div>
+
+      <div class="surface-card">
+        ${ui.adminTab === 'shops' ? `
+          <div style="display:flex; flex-direction:column; gap:10px;">
+            ${state.shops.map(s => `
+              <div style="padding:14px; border-radius:var(--radius-md); border:1px solid var(--border-hairline); display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px;">
+                <div>
+                  <div style="font-weight:700; font-size:14.5px;">${esc(s.name)} <span class="font-mono" style="color:var(--ink-muted); font-size:12px;">(/${esc(s.slug)})</span></div>
+                  <div style="font-size:12.5px; color:var(--ink-secondary);">Plan: <strong>${esc(s.plan)}</strong> • ${esc(s.district)} • Status: <strong>${esc(s.status)}</strong></div>
+                </div>
+                <div style="display:flex; gap:8px;">
+                  <button onclick="openStorefront('${esc(s.slug)}')" class="btn btn-outline btn-sm">Storefront</button>
+                  <button onclick="openMerchantPanel('${esc(s.id)}')" class="btn btn-soft btn-sm">Manage</button>
+                  <button onclick="toggleShopStatus('${esc(s.id)}')" class="btn btn-sm ${s.status === 'active' ? 'btn-danger-soft' : 'btn-success'}">
+                    ${s.status === 'active' ? 'Suspend' : 'Activate'}
+                  </button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        ` : ''}
+
+        ${ui.adminTab === 'kyc' ? `
+          <div style="display:flex; flex-direction:column; gap:10px;">
+            ${state.shops.map(s => `
+              <div style="padding:14px; border-radius:var(--radius-md); border:1px solid var(--border-hairline); display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px;">
+                <div>
+                  <div style="font-weight:700; font-size:14.5px;">${esc(s.name)}</div>
+                  <div style="font-size:12.5px; color:var(--ink-secondary);">NID: <span class="font-mono">${esc(s.nidNumber || 'Not submitted')}</span> • Status: <strong>${esc(s.kycStatus)}</strong></div>
+                </div>
+                <div style="display:flex; gap:8px;">
+                  <button onclick="setShopKyc('${esc(s.id)}','verified')" class="btn btn-success btn-sm">${icon('check')} Approve</button>
+                  <button onclick="setShopKyc('${esc(s.id)}','pending')" class="btn btn-outline btn-sm">Mark Pending</button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        ` : ''}
+
+        ${ui.adminTab === 'payments' ? `
+          <div style="display:flex; flex-direction:column; gap:10px;">
+            ${state.payments.map(p => `
+              <div style="padding:14px; border-radius:var(--radius-md); border:1px solid var(--border-hairline); display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px;">
+                <div>
+                  <div style="font-weight:700; font-size:14.5px;">${esc(p.shopName)} — ${esc(p.plan)} (${formatBDT(p.amount)})</div>
+                  <div style="font-size:12.5px; color:var(--ink-secondary);">${esc(p.method)} • TrxID: <strong class="font-mono">${esc(p.trxId)}</strong> • Status: ${esc(p.status)}</div>
+                </div>
+                ${p.status === 'pending' ? `
+                  <div style="display:flex; gap:8px;">
+                    <button onclick="approvePayment('${esc(p.id)}')" class="btn btn-success btn-sm">${icon('check')} Approve</button>
+                    <button onclick="rejectPayment('${esc(p.id)}')" class="btn btn-danger-soft btn-sm">Reject</button>
+                  </div>
+                ` : `<span class="pill-tag ${p.status === 'approved' ? 'tag-success' : 'tag-danger'}">${esc(p.status)}</span>`}
+              </div>
+            `).join('') || '<div style="color:var(--ink-muted); font-size:13.5px;">No billing submissions.</div>'}
+          </div>
+        ` : ''}
+
+        ${ui.adminTab === 'backup' ? `
+          <div style="display:flex; flex-direction:column; gap:18px; max-width:460px;">
+            <div style="display:flex; flex-wrap:wrap; gap:10px;">
+              <button onclick="exportBackup()" class="btn btn-primary btn-sm">Download JSON Backup</button>
+              <label class="btn btn-outline btn-sm" style="cursor:pointer;">
+                Import JSON Backup
+                <input type="file" accept="application/json" onchange="importBackup(event)" style="display:none;" />
+              </label>
+              <button onclick="resetDemoData()" class="btn btn-danger-soft btn-sm">Reset Demo Data</button>
+            </div>
+            <div style="padding:16px; border-radius:var(--radius-md); background:var(--bg-canvas); border:1px solid var(--border-hairline);">
+              <div style="font-weight:700; font-size:13.5px; margin-bottom:10px;">Change Admin PIN</div>
+              <div style="display:flex; gap:8px;">
+                <input id="new-admin-pin" placeholder="New 4+ digit PIN" class="input-ctrl" />
+                <button onclick="changeAdminPin()" class="btn btn-dark">Save</button>
+              </div>
+            </div>
+          </div>
+        ` : ''}
+      </div>
+    </main>
+  `;
+}
+
+/* =========================================================
+   CART, COUPON ENGINE & MODALS
+   ========================================================= */
+function addToCart(mode, productId, qty = 1) {
+  const product = state.products.find(p => p.id === productId);
+  if (!product) return;
+  const cart = mode === 'market' ? ui.marketCart : ui.storeCart;
+  const ex = cart.find(i => i.productId === productId);
+  if (ex) ex.qty += qty;
+  else cart.push({ shopId: product.shopId, productId: product.id, name: product.name, price: product.price, qty, img: product.img });
+  toast(state.lang === 'en' ? 'Added to cart' : 'কার্টে যোগ হয়েছে!', 'success');
+  render();
+}
+
+function calcCartTotals(cart, area = ui.cartArea) {
+  const subtotal = cart.reduce((s, i) => s + i.price * i.qty, 0);
+  let discount = 0;
+  const code = (ui.appliedCoupon || '').trim().toUpperCase();
+  const uniqueShopIds = new Set();
+  cart.forEach(item => {
+    uniqueShopIds.add(item.shopId);
+    if (code) {
+      const sh = state.shops.find(s => s.id === item.shopId);
+      if (sh && sh.couponCode && sh.couponCode.toUpperCase() === code && sh.couponPercent > 0) {
+        discount += Math.round((item.price * item.qty * sh.couponPercent) / 100);
+      }
+    }
+  });
+  let deliveryFee = 0;
+  uniqueShopIds.forEach(sid => {
+    const sh = state.shops.find(s => s.id === sid);
+    deliveryFee += area === 'dhaka' ? (sh?.dhakaFee || 60) : (sh?.outsideFee || 120);
+  });
+  const netSubtotal = Math.max(0, subtotal - discount);
+  return { subtotal, discount, deliveryFee, grandTotal: netSubtotal + deliveryFee };
+}
+
+function updateCartArea(mode, area) {
+  ui.cartArea = area;
+  const cart = mode === 'market' ? ui.marketCart : ui.storeCart;
+  const { subtotal, discount, deliveryFee, grandTotal } = calcCartTotals(cart, area);
+  const box = document.getElementById('cart-summary-box');
+  if (box) {
+    box.innerHTML = renderCartSummaryHTML(subtotal, discount, deliveryFee, grandTotal);
+  }
+}
+
+function renderCartSummaryHTML(subtotal, discount, deliveryFee, grandTotal) {
+  return `
+    <div class="flex-between"><span>${state.lang === 'en' ? 'Subtotal' : 'সাবটোটাল'}:</span><strong>${formatBDT(subtotal)}</strong></div>
+    ${discount > 0 ? `<div class="flex-between" style="color:var(--success);"><span>${state.lang === 'en' ? 'Coupon Discount' : 'কুপন ছাড়'}:</span><strong>-${formatBDT(discount)}</strong></div>` : ''}
+    <div class="flex-between"><span>${state.lang === 'en' ? 'Delivery Fee' : 'ডেলিভারি চার্জ'}:</span><strong>${formatBDT(deliveryFee)}</strong></div>
+    <div class="flex-between" style="font-size:15px; padding-top:6px; border-top:1px dashed var(--border-strong);"><strong>${state.lang === 'en' ? 'Total Payable:' : 'সর্বমোট পরিশোধযোগ্য:'}</strong><strong style="color:var(--brand-primary);">${formatBDT(grandTotal)}</strong></div>
+  `;
+}
+
+function applyCartCoupon(mode) {
+  const inp = document.getElementById('cart-coupon-input');
+  const code = (inp?.value || '').trim().toUpperCase();
+  ui.appliedCoupon = code;
+  const cart = mode === 'market' ? ui.marketCart : ui.storeCart;
+  const { discount } = calcCartTotals(cart, ui.cartArea);
+  if (!code) {
+    toast(state.lang === 'en' ? 'Coupon cleared' : 'কুপন সরানো হয়েছে', 'info');
+  } else if (discount > 0) {
+    toast((state.lang === 'en' ? 'Coupon applied! Saved ' : 'কুপন প্রয়োগ হয়েছে! ছাড়: ') + formatBDT(discount), 'success');
+  } else {
+    toast(state.lang === 'en' ? 'Invalid coupon for items in cart' : 'কার্টের পণ্যের জন্য কুপনটি প্রযোজ্য নয়', 'error');
+  }
+  openCartDrawer(mode);
+}
+
+function openCartDrawer(mode) {
+  const cart = mode === 'market' ? ui.marketCart : ui.storeCart;
+  const root = document.getElementById('cart-root');
+  root.classList.add('open');
+
+  const { subtotal, discount, deliveryFee, grandTotal } = calcCartTotals(cart, ui.cartArea);
+  const grouped = {};
+  cart.forEach(item => {
+    if (!grouped[item.shopId]) grouped[item.shopId] = [];
+    grouped[item.shopId].push(item);
+  });
+
+  root.innerHTML = `
+    <div class="drawer-overlay" onclick="closeCartDrawer()"></div>
+    <div class="drawer-panel">
+      <div style="padding:18px 20px; border-bottom:1px solid var(--border-hairline); display:flex; align-items:center; justify-content:space-between;">
+        <h3 style="margin:0; font-size:16px; font-weight:800;">${icon('cart')} ${state.lang === 'en' ? 'Shopping Cart' : 'আপনার শপিং কার্ট'} (${cart.reduce((a, b) => a + b.qty, 0)})</h3>
+        <button onclick="closeCartDrawer()" style="font-size:18px; color:var(--ink-muted); padding:4px 8px;">✕</button>
+      </div>
+      <div style="flex:1; overflow-y:auto; padding:18px 20px; display:flex; flex-direction:column; gap:14px;">
+        ${!cart.length ? `<div style="text-align:center; padding:56px 16px; color:var(--ink-muted); font-size:14px;">${state.lang === 'en' ? 'Your cart is empty.' : 'আপনার কার্ট খালি আছে।'}</div>` : Object.keys(grouped).map(sid => {
+          const sh = state.shops.find(s => s.id === sid);
+          return `
+            <div style="border:1px solid var(--border-hairline); border-radius:var(--radius-md); padding:12px; display:flex; flex-direction:column; gap:10px;">
+              <div style="font-size:12.5px; font-weight:700; color:var(--brand-primary);">${esc(sh ? sh.name : 'Shop')} ${sh?.couponCode ? `<span style="color:var(--ink-muted); font-weight:500;">(Coupon: ${esc(sh.couponCode)})</span>` : ''}</div>
+              ${grouped[sid].map(item => `
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; font-size:12.5px;">
+                  <img src="${esc(item.img)}" alt="" style="width:40px; height:40px; border-radius:8px; object-fit:cover; flex-shrink:0;" onerror="this.onerror=null;this.src='${FALLBACK_IMG}'" />
+                  <div style="flex:1; min-width:0; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${esc(item.name)}</div>
+                  <div style="display:flex; align-items:center; gap:6px;">
+                    <button onclick="changeCartQty('${mode}','${item.productId}',-1)" style="width:24px; height:24px; border-radius:6px; background:var(--bg-subtle); font-weight:700;">-</button>
+                    <span class="tabular-nums">${item.qty}</span>
+                    <button onclick="changeCartQty('${mode}','${item.productId}',1)" style="width:24px; height:24px; border-radius:6px; background:var(--bg-subtle); font-weight:700;">+</button>
+                  </div>
+                  <div class="tabular-nums" style="font-weight:700; min-width:64px; text-align:right;">${formatBDT(item.price * item.qty)}</div>
+                </div>
+              `).join('')}
+            </div>
+          `;
+        }).join('')}
+
+        ${cart.length ? `
+          <div style="display:flex; gap:8px;">
+            <input id="cart-coupon-input" value="${esc(ui.appliedCoupon)}" placeholder="${state.lang === 'en' ? 'Coupon code (e.g. WELCOME10)' : 'কুপন কোড (যেমন: WELCOME10)'}" class="input-ctrl font-mono" style="padding:8px 12px; font-size:12.5px;" />
+            <button type="button" onclick="applyCartCoupon('${mode}')" class="btn btn-outline btn-sm">${state.lang === 'en' ? 'Apply' : 'প্রয়োগ'}</button>
+          </div>
+
+          <form onsubmit="submitCartCheckout(event, '${mode}')" style="display:flex; flex-direction:column; gap:10px; padding-top:12px; border-top:1px solid var(--border-hairline);">
+            <div style="font-weight:800; font-size:14px;">${state.lang === 'en' ? 'Delivery & Payment Details' : 'ডেলিভারি ও পেমেন্ট তথ্য'}</div>
+            <input id="c-name" required placeholder="${state.lang === 'en' ? 'Your Name *' : 'আপনার নাম *'}" class="input-ctrl" />
+            <input id="c-phone" required placeholder="${state.lang === 'en' ? 'Mobile Number (017XXXXXXXX) *' : 'মোবাইল নম্বর (017XXXXXXXX) *'}" class="input-ctrl" />
+            <input id="c-address" required placeholder="${state.lang === 'en' ? 'Full Delivery Address *' : 'সম্পূর্ণ ঠিকানা *'}" class="input-ctrl" />
+            <div class="grid-2">
+              <select id="c-area" onchange="updateCartArea('${mode}', this.value)" class="input-ctrl">
+                <option value="dhaka" ${ui.cartArea === 'dhaka' ? 'selected' : ''}>${state.lang === 'en' ? 'Inside Dhaka' : 'ঢাকার ভেতরে'}</option>
+                <option value="outside" ${ui.cartArea === 'outside' ? 'selected' : ''}>${state.lang === 'en' ? 'Outside Dhaka' : 'ঢাকার বাইরে'}</option>
+              </select>
+              <select id="c-pay" onchange="document.getElementById('c-trx').classList.toggle('hidden', this.value==='COD')" class="input-ctrl">
+                <option value="COD">${state.lang === 'en' ? 'Cash on Delivery' : 'ক্যাশ অন ডেলিভারি'}</option>
+                <option value="bKash">bKash</option>
+                <option value="Nagad">Nagad</option>
+              </select>
+            </div>
+            <input id="c-trx" placeholder="bKash/Nagad TrxID" class="hidden input-ctrl font-mono" />
+            <div id="cart-summary-box" style="padding:12px; border-radius:var(--radius-sm); background:var(--bg-canvas); border:1px solid var(--border-hairline); font-size:13px; display:flex; flex-direction:column; gap:4px;">
+              ${renderCartSummaryHTML(subtotal, discount, deliveryFee, grandTotal)}
+            </div>
+            <button type="submit" class="btn btn-primary btn-lg" style="width:100%;">${icon('check')} ${state.lang === 'en' ? 'Confirm Order' : 'অর্ডার কনফার্ম করুন'}</button>
+          </form>
+        ` : ''}
+      </div>
+    </div>
+  `;
+}
+
+function closeCartDrawer() {
+  document.getElementById('cart-root').classList.remove('open');
+}
+
+function changeCartQty(mode, productId, delta) {
+  const cart = mode === 'market' ? ui.marketCart : ui.storeCart;
+  const idx = cart.findIndex(i => i.productId === productId);
+  if (idx === -1) return;
+  cart[idx].qty += delta;
+  if (cart[idx].qty <= 0) cart.splice(idx, 1);
+  render();
+  openCartDrawer(mode);
+}
+
+async function submitCartCheckout(e, mode) {
+  e.preventDefault();
+  const cart = mode === 'market' ? ui.marketCart : ui.storeCart;
+  if (!cart.length) return;
+  const name = document.getElementById('c-name').value.trim();
+  const phone = document.getElementById('c-phone').value.trim();
+  const address = document.getElementById('c-address').value.trim();
+  const area = document.getElementById('c-area').value;
+  const pay = document.getElementById('c-pay').value;
+  const trx = (document.getElementById('c-trx')?.value || '').trim();
+  const code = (ui.appliedCoupon || '').trim().toUpperCase();
+
+  const grouped = {};
+  cart.forEach(item => {
+    if (!grouped[item.shopId]) grouped[item.shopId] = [];
+    grouped[item.shopId].push(item);
+  });
+
+  let lastOrder = null, lastShop = null;
+  if (ui.apiConnected) {
+    try {
+      const payload = Object.keys(grouped).map(sid => ({
+        shopId: sid,
+        source: mode === 'market' ? 'marketplace' : 'direct_link',
+        customerName: name, phone, address, deliveryArea: area,
+        paymentMethod: pay, trxId: trx, couponCode: code,
+        items: grouped[sid].map(i => ({ productId: i.productId, name: i.name, price: i.price, qty: i.qty }))
+      }));
+      const res = await api('POST', '/api/orders', { orders: payload });
+      res.orders.forEach(o => {
+        state.orders.unshift(o);
+        lastOrder = o;
+        lastShop = state.shops.find(s => s.id === o.shopId);
+      });
+    } catch (err) {
+      return toast(err.message, 'error');
+    }
+  } else {
+    Object.keys(grouped).forEach(sid => {
+      const sh = state.shops.find(s => s.id === sid);
+      const fee = area === 'dhaka' ? (sh?.dhakaFee || 60) : (sh?.outsideFee || 120);
+      const items = grouped[sid];
+      const sub = items.reduce((s, i) => s + i.price * i.qty, 0);
+      const disc = (code && sh?.couponCode && sh.couponCode.toUpperCase() === code && sh.couponPercent > 0)
+        ? Math.round((sub * sh.couponPercent) / 100) : 0;
+
+      const order = {
+        id: 'SS-' + Math.floor(1000 + Math.random() * 9000),
+        shopId: sid,
+        source: mode === 'market' ? 'marketplace' : 'direct_link',
+        customerName: name, phone, address, deliveryArea: area, deliveryFee: fee,
+        discount: disc, couponUsed: disc > 0 ? code : '', paymentMethod: pay, trxId: trx,
+        items: items.map(i => ({ productId: i.productId, name: i.name, price: i.price, qty: i.qty })),
+        total: Math.max(0, sub - disc) + fee, status: 'Pending', courier: '', trackingCode: '',
+        createdAt: new Date().toISOString()
+      };
+      state.orders.unshift(order);
+      lastOrder = order;
+      lastShop = sh;
+    });
+  }
+
+  if (mode === 'market') ui.marketCart = [];
+  else ui.storeCart = [];
+  ui.appliedCoupon = '';
+  saveState();
+  closeCartDrawer();
+  render();
+  toast(state.lang === 'en' ? 'Order placed successfully!' : 'অর্ডার সফলভাবে সম্পন্ন হয়েছে!', 'success');
+  if (lastOrder && lastShop) openReceiptModal(lastOrder, lastShop);
+}
+
+/* ----------------- MODALS ----------------- */
+function showModal(html, wide = false) {
+  const root = document.getElementById('modal-root');
+  root.innerHTML = `<div class="modal-panel ${wide ? 'wide' : ''}">${html}</div>`;
+  root.classList.add('open');
+}
+function closeModal() {
+  document.getElementById('modal-root').classList.remove('open');
+}
+
+function openProductQuickView(productId, mode = 'market') {
+  const p = state.products.find(x => x.id === productId);
+  if (!p) return;
+  const sh = state.shops.find(s => s.id === p.shopId);
+  const disc = p.oldPrice > p.price ? Math.round((1 - p.price / p.oldPrice) * 100) : 0;
+  showModal(`
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+      <button onclick="closeModal(); openStorefront('${esc(sh.slug)}')" class="seller-link" style="margin:0; font-size:13px;">
+        ${icon('store')} <span>${esc(sh.name)}</span>
+        ${sh.kycStatus === 'verified' ? `<span class="verified-tick">${icon('check')}</span>` : ''}
+      </button>
+      <button onclick="closeModal()" style="font-size:18px; color:var(--ink-muted);">✕</button>
+    </div>
+    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:20px;">
+      <div style="position:relative; border-radius:var(--radius-md); overflow:hidden; background:#F1F5F9; min-height:220px;">
+        <img src="${esc(p.img)}" alt="${esc(p.name)}" style="width:100%; height:100%; object-fit:cover;" onerror="this.onerror=null;this.src='${FALLBACK_IMG}'" />
+        ${disc > 0 ? `<span class="badge-discount">-${disc}%</span>` : ''}
+      </div>
+      <div style="display:flex; flex-direction:column;">
+        <span style="font-size:12px; color:var(--ink-muted);">${esc(p.category)} • ★ ${esc(p.rating || '4.8')} • ${t('stockLabel')}: ${p.stock}</span>
+        <h3 style="font-size:18px; font-weight:800; margin:6px 0 10px;">${esc(p.name)}</h3>
+        <div style="display:flex; align-items:baseline; gap:8px; margin-bottom:14px;">
+          <span style="font-family:var(--font-display); font-size:24px; font-weight:800; color:var(--brand-primary);">${formatBDT(p.price)}</span>
+          ${p.oldPrice > p.price ? `<span class="price-old">${formatBDT(p.oldPrice)}</span>` : ''}
+        </div>
+        <ul class="plan-features" style="margin-bottom:18px;">
+          ${(p.funnelBenefits || ['১০০% অরিজিনাল পণ্য', 'ক্যাশ অন ডেলিভারি']).slice(0, 3).map(b => `<li>${icon('check')}<span>${esc(b)}</span></li>`).join('')}
+        </ul>
+        <div class="card-actions" style="margin-top:auto;">
+          <button onclick="addToCart('${mode}','${p.id}'); closeModal();" class="btn btn-outline">${icon('cart')} ${t('addToCart')}</button>
+          <button onclick="closeModal(); openFunnel('${p.id}')" class="btn btn-accent">${icon('zap')} ${t('onePageOrder')}</button>
+        </div>
+      </div>
+    </div>
+  `, true);
+}
+
+function openNewShopModal(defaultPlan = 'Business') {
+  showModal(`
+    <div class="flex-between" style="margin-bottom:16px;">
+      <h3 style="margin:0; font-size:18px; font-weight:800;">${state.lang === 'en' ? 'Launch Your Store in 2 Minutes' : '২ মিনিটে নতুন দোকান খুলুন'}</h3>
+      <button onclick="closeModal()" style="font-size:18px; color:var(--ink-muted);">✕</button>
+    </div>
+    <form onsubmit="createNewShop(event)" style="display:flex; flex-direction:column; gap:12px;">
+      <div>
+        <label class="field-label">${state.lang === 'en' ? 'Store Name *' : 'দোকানের নাম *'}</label>
+        <input id="ns-name" required oninput="document.getElementById('ns-slug').value=this.value.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'my-shop'" placeholder="e.g. Rahman Fashion" class="input-ctrl" />
+      </div>
+      <div>
+        <label class="field-label">${state.lang === 'en' ? 'Store URL Slug *' : 'পার্সোনাল লিংক (ইংরেজি Slug) *'}</label>
+        <input id="ns-slug" required placeholder="rahman-fashion" class="input-ctrl font-mono" />
+      </div>
+      <div class="grid-2">
+        <div><label class="field-label">${state.lang === 'en' ? 'Mobile / WhatsApp *' : 'মোবাইল / WhatsApp *'}</label><input id="ns-phone" required placeholder="017XXXXXXXX" class="input-ctrl" /></div>
+        <div><label class="field-label">${state.lang === 'en' ? 'District' : 'জেলা'}</label><input id="ns-dist" value="ঢাকা" class="input-ctrl" /></div>
+      </div>
+      <div class="grid-2">
+        <div>
+          <label class="field-label">${state.lang === 'en' ? 'Plan' : 'প্যাকেজ'}</label>
+          <select id="ns-plan" class="input-ctrl">
+            ${['Starter', 'Business', 'Enterprise'].map(p => `<option value="${p}" ${p === defaultPlan ? 'selected' : ''}>${p}</option>`).join('')}
+          </select>
+        </div>
+        <div><label class="field-label">${state.lang === 'en' ? 'Brand Color' : 'থিম কালার'}</label><input id="ns-color" type="color" value="#1D4ED8" class="input-ctrl" style="height:42px; padding:4px;" /></div>
+      </div>
+      <button type="submit" class="btn btn-primary btn-lg" style="width:100%; margin-top:4px;">${state.lang === 'en' ? 'Create Storefront' : 'দোকান তৈরি করুন'}</button>
+    </form>
+  `);
+}
+
+async function createNewShop(e) {
+  e.preventDefault();
+  const name = document.getElementById('ns-name').value.trim();
+  let slug = document.getElementById('ns-slug').value.trim().toLowerCase().replace(/[^a-z0-9-]/g, '');
+  if (!slug) slug = 'shop-' + Math.floor(100 + Math.random() * 900);
+  if (state.shops.some(s => s.slug === slug)) slug += '-' + Math.floor(10 + Math.random() * 90);
+
+  const phone = document.getElementById('ns-phone').value.trim();
+  const district = document.getElementById('ns-dist').value.trim() || 'ঢাকা';
+  const theme = document.getElementById('ns-color').value;
+  const plan = document.getElementById('ns-plan').value;
+
+  let newShop;
+  if (ui.apiConnected) {
+    try {
+      newShop = await api('POST', '/api/shops', { name, slug, district, theme, phone, plan });
+      state.shops.unshift(newShop);
+    } catch (err) {
+      return toast(err.message, 'error');
+    }
+  } else {
+    newShop = {
+      id: 'shop_' + Date.now(), name, slug, district, theme, phone, bkash: phone, nagad: phone,
+      dhakaFee: 60, outsideFee: 120, couponCode: 'WELCOME10', couponPercent: 10,
+      plan, status: 'active', kycStatus: 'pending', nidNumber: '', showInMarketplace: true, tagline: 'নতুন অনলাইন শপ'
+    };
+    state.shops.unshift(newShop);
+    saveState();
+  }
+  closeModal();
+  toast(`অভিনন্দন! "${name}" তৈরি হয়েছে!`, 'success');
+  openMerchantPanel(newShop.id);
+}
+
+function openOrderTrackerModal() {
+  showModal(`
+    <div class="flex-between" style="margin-bottom:14px;">
+      <h3 style="margin:0; font-size:17px; font-weight:800;">${icon('package')} ${t('trackOrder')}</h3>
+      <button onclick="closeModal()" style="font-size:18px; color:var(--ink-muted);">✕</button>
+    </div>
+    <div style="display:flex; gap:8px; margin-bottom:14px;">
+      <input id="trk-input" value="SS-1022" placeholder="SS-1021 / SS-1022" class="input-ctrl font-mono" onkeydown="if(event.key==='Enter')runOrderTrack()" />
+      <button onclick="runOrderTrack()" class="btn btn-primary">${state.lang === 'en' ? 'Track' : 'খুঁজুন'}</button>
+    </div>
+    <div id="trk-result" style="font-size:13px; color:var(--ink-secondary);">${state.lang === 'en' ? 'Enter an Order ID (e.g. SS-1021 or SS-1022) to check live status.' : 'অর্ডার নম্বর (যেমন: SS-1021 বা SS-1022) লিখে খুঁজুন।'}</div>
+  `);
+}
+
+function runOrderTrack() {
+  const q = document.getElementById('trk-input').value.trim().toUpperCase();
+  const o = state.orders.find(x => x.id.toUpperCase() === q);
+  const res = document.getElementById('trk-result');
+  if (!o) {
+    res.innerHTML = `<div style="color:var(--danger); font-weight:700;">${state.lang === 'en' ? 'No order found with this ID.' : 'এই নম্বরের কোনো অর্ডার পাওয়া যায়নি।'}</div>`;
+    return;
+  }
+  const sh = state.shops.find(s => s.id === o.shopId);
+  const orderFlow = ['Pending', 'Confirmed', 'Shipped', 'Delivered'];
+  const idx = orderFlow.indexOf(o.status);
+
+  res.innerHTML = `
+    <div style="padding:16px; border-radius:var(--radius-md); background:var(--bg-canvas); border:1px solid var(--border-hairline);">
+      <div class="flex-between" style="margin-bottom:6px;">
+        <strong class="font-mono" style="font-size:15px;">${esc(o.id)}</strong>
+        <span class="pill-tag ${o.status === 'Cancelled' ? 'tag-danger' : 'tag-info'}">${esc(o.status)}</span>
+      </div>
+      <div style="font-size:12.5px; color:var(--ink-secondary);">
+        ${esc(sh ? sh.name : '')} • ${esc(o.customerName)} • <strong>${formatBDT(o.total)}</strong>
+      </div>
+      ${o.status !== 'Cancelled' ? `
+        <div class="track-steps">
+          ${orderFlow.map((st, i) => `<div class="track-step ${i <= idx ? 'done' : ''}">${st}</div>`).join('')}
+        </div>
+      ` : ''}
+      ${o.courier ? `<div style="font-size:12.5px; margin-top:6px;">Courier: <strong>${esc(o.courier)}</strong> (<span class="font-mono">${esc(o.trackingCode)}</span>)</div>` : ''}
+    </div>
+  `;
+}
+
+function openReceiptModal(order, shop) {
+  const waMsg = `নতুন অর্ডার (${order.id})\nনাম: ${order.customerName}\nফোন: ${order.phone}\nঠিকানা: ${order.address}\nমোট: ${formatBDT(order.total)}`;
+  showModal(`
+    <div style="text-align:center; display:flex; flex-direction:column; gap:14px;">
+      <div style="width:52px; height:52px; border-radius:50%; background:var(--success-soft); color:var(--success); display:flex; align-items:center; justify-content:center; margin:0 auto;">${icon('check')}</div>
+      <h3 style="margin:0; font-size:19px; font-weight:800;">${state.lang === 'en' ? 'Order Confirmed!' : 'অর্ডার সফলভাবে গৃহীত হয়েছে!'}</h3>
+      <div style="font-size:13px; background:var(--bg-canvas); border:1px solid var(--border-hairline); border-radius:var(--radius-md); padding:14px; text-align:left; display:flex; flex-direction:column; gap:5px;">
+        <div>${state.lang === 'en' ? 'Order ID:' : 'অর্ডার নং:'} <strong class="font-mono">${esc(order.id)}</strong></div>
+        <div>${state.lang === 'en' ? 'Merchant:' : 'দোকান:'} <strong>${esc(shop.name)}</strong></div>
+        <div>${state.lang === 'en' ? 'Total Payable:' : 'মোট বিল:'} <strong>${formatBDT(order.total)}</strong> (${esc(order.paymentMethod)})</div>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:8px;">
+        <a href="https://wa.me/88${esc(shop.phone)}?text=${encodeURIComponent(waMsg)}" target="_blank" class="btn btn-success">${state.lang === 'en' ? 'Send Confirmation on WhatsApp' : 'WhatsApp-এ কনফার্মেশন পাঠান'}</a>
+        <button onclick="closeModal(); goMarketplace();" class="btn btn-outline">${t('backToMarket')}</button>
+      </div>
+    </div>
+  `);
+}
+
+function openAdminPinModal() {
+  showModal(`
+    <div class="flex-between" style="margin-bottom:14px;">
+      <h3 style="margin:0; font-size:17px; font-weight:800;">${icon('lock')} Super Admin Console</h3>
+      <button onclick="closeModal()" style="font-size:18px; color:var(--ink-muted);">✕</button>
+    </div>
+    <input id="adm-pin" type="password" placeholder="Admin PIN (Default: 1234)" class="input-ctrl" style="margin-bottom:12px;" onkeydown="if(event.key==='Enter')verifyAdminPin()" />
+    <button onclick="verifyAdminPin()" class="btn btn-dark" style="width:100%;">Unlock Console</button>
+  `);
+  setTimeout(() => document.getElementById('adm-pin')?.focus(), 50);
+}
+
+async function verifyAdminPin() {
+  const val = document.getElementById('adm-pin').value.trim();
+  if (ui.apiConnected) {
+    try {
+      await api('POST', '/api/admin/verify', { pin: val });
+      ui.verifiedAdminPin = val;
+      closeModal();
+      ui.view = 'admin';
+      render();
+    } catch (e) {
+      toast(state.lang === 'en' ? 'Invalid PIN' : 'ভুল পিন!', 'error');
+    }
+    return;
+  }
+  if (val === state.adminPin) {
+    closeModal();
+    ui.view = 'admin';
+    render();
+  } else {
+    toast(state.lang === 'en' ? 'Invalid PIN' : 'ভুল পিন!', 'error');
+  }
+}
+
+function openCourierModal(orderId) {
+  showModal(`
+    <div class="flex-between" style="margin-bottom:14px;">
+      <h3 style="margin:0; font-size:17px; font-weight:800;">${icon('truck')} Courier Dispatch (${esc(orderId)})</h3>
+      <button onclick="closeModal()" style="font-size:18px; color:var(--ink-muted);">✕</button>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:12px;">
+      <select id="cr-name" class="input-ctrl">
+        <option value="Steadfast">Steadfast Courier</option>
+        <option value="Pathao">Pathao Courier</option>
+        <option value="RedX">RedX Delivery</option>
+      </select>
+      <button onclick="confirmCourierBooking('${esc(orderId)}')" class="btn btn-primary" style="width:100%;">${state.lang === 'en' ? 'Book Parcel in 1-Click' : '১-ক্লিকে বুক করুন'}</button>
+    </div>
+  `);
+}
+
+async function confirmCourierBooking(orderId) {
+  const o = state.orders.find(x => x.id === orderId);
+  const courier = document.getElementById('cr-name').value;
+  if (!o) return;
+  if (ui.apiConnected) {
+    try {
+      const updated = await api('PATCH', `/api/orders/${orderId}`, { courier });
+      Object.assign(o, updated);
+    } catch (err) {
+      return toast(err.message, 'error');
+    }
+  } else {
+    o.courier = courier;
+    o.trackingCode = courier.slice(0, 2).toUpperCase() + '-' + Math.floor(100000 + Math.random() * 900000);
+    o.status = 'Shipped';
+    saveState();
+  }
+  closeModal();
+  toast(`${courier} বুকিং সফল! ট্র্যাকিং: ${o.trackingCode}`, 'success');
+  render();
+}
+
+function openProductFormModal(shopId, productId = null) {
+  const p = productId ? state.products.find(x => x.id === productId) : null;
+  showModal(`
+    <div class="flex-between" style="margin-bottom:14px;">
+      <h3 style="margin:0; font-size:17px; font-weight:800;">${p ? (state.lang === 'en' ? 'Edit Product' : 'পণ্য এডিট') : (state.lang === 'en' ? 'Add New Product' : '+ নতুন পণ্য যোগ')}</h3>
+      <button onclick="closeModal()" style="font-size:18px; color:var(--ink-muted);">✕</button>
+    </div>
+    <form onsubmit="saveProductForm(event, '${esc(shopId)}', '${esc(productId || '')}')" style="display:flex; flex-direction:column; gap:10px;">
+      <div>
+        <label class="field-label">${state.lang === 'en' ? 'Product Name *' : 'পণ্যের নাম *'}</label>
+        <input id="pf-name" required value="${p ? esc(p.name) : ''}" class="input-ctrl" />
+      </div>
+      <div class="grid-2">
+        <div><label class="field-label">${state.lang === 'en' ? 'Price (৳) *' : 'দাম (৳) *'}</label><input id="pf-price" type="number" required value="${p ? p.price : ''}" class="input-ctrl" /></div>
+        <div><label class="field-label">${state.lang === 'en' ? 'Stock *' : 'স্টক *'}</label><input id="pf-stock" type="number" required value="${p ? p.stock : 20}" class="input-ctrl" /></div>
+      </div>
+      <div>
+        <label class="field-label">${state.lang === 'en' ? 'Category' : 'ক্যাটাগরি'}</label>
+        <select id="pf-cat" class="input-ctrl">
+          ${['Electronics', 'Fashion', 'Organic', 'Variety'].map(c => `<option value="${c}" ${p && p.category === c ? 'selected' : ''}>${c}</option>`).join('')}
+        </select>
+      </div>
+      <div>
+        <label class="field-label">${state.lang === 'en' ? 'Image URL' : 'ছবির URL'}</label>
+        <input id="pf-img" value="${p ? esc(p.img) : 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=700&q=80'}" class="input-ctrl" />
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%; margin-top:4px;">${state.lang === 'en' ? 'Save Product' : 'সেভ করুন'}</button>
+    </form>
+  `);
+}
+
+async function saveProductForm(e, shopId, productId) {
+  e.preventDefault();
+  const data = {
+    shopId,
+    name: document.getElementById('pf-name').value.trim(),
+    price: Number(document.getElementById('pf-price').value),
+    oldPrice: Math.round(Number(document.getElementById('pf-price').value) * 1.2),
+    stock: Number(document.getElementById('pf-stock').value),
+    category: document.getElementById('pf-cat').value,
+    img: document.getElementById('pf-img').value.trim()
+  };
+  if (ui.apiConnected) {
+    try {
+      if (productId) {
+        const updated = await api('PUT', `/api/products/${productId}`, data);
+        const p = state.products.find(x => x.id === productId);
+        if (p) Object.assign(p, updated);
+      } else {
+        const created = await api('POST', '/api/products', data);
+        state.products.unshift(created);
+      }
+    } catch (err) {
+      return toast(err.message, 'error');
+    }
+  } else {
+    if (productId) {
+      const p = state.products.find(x => x.id === productId);
+      if (p) Object.assign(p, data);
+    } else {
+      state.products.unshift({
+        id: 'p' + Date.now(), ...data, sold: 1, rating: '4.9',
+        funnelHeadline: data.name + ' — সীমিত সময়ের বিশেষ অফার!',
+        funnelBenefits: ['১০০% অরিজিনাল পণ্য', 'ক্যাশ অন ডেলিভারি সুবিধা', 'সারাদেশে দ্রুত হোম ডেলিভারি'],
+        funnelMinutes: 40
+      });
+    }
+    saveState();
+  }
+  closeModal();
+  toast(state.lang === 'en' ? 'Product saved!' : 'পণ্য সেভ হয়েছে!', 'success');
+  render();
+}
+
+/* ----------------- MERCHANT & ADMIN ACTIONS ----------------- */
+async function toggleShopMarketplace(shopId, val) {
+  const s = state.shops.find(x => x.id === shopId);
+  if (!s) return;
+  if (ui.apiConnected) {
+    try {
+      const updated = await api('PATCH', `/api/shops/${shopId}`, { showInMarketplace: val });
+      Object.assign(s, updated);
+    } catch (err) { return toast(err.message, 'error'); }
+  } else {
+    s.showInMarketplace = val;
+    saveState();
+  }
+  toast(val ? 'মূল মার্কেটপ্লেসে চালু হয়েছে' : 'শুধু নিজস্ব লিংকে সীমাবদ্ধ করা হয়েছে');
+  render();
+}
+
+async function convertIncompleteToOrder(incId) {
+  const inc = state.incompleteOrders.find(i => i.id === incId);
+  if (!inc) return;
+  if (ui.apiConnected) {
+    try {
+      const order = await api('POST', `/api/incomplete/${incId}/convert`, {});
+      state.orders.unshift(order);
+      state.incompleteOrders = state.incompleteOrders.filter(i => i.id !== incId);
+    } catch (err) { return toast(err.message, 'error'); }
+  } else {
+    const shop = state.shops.find(s => s.id === inc.shopId);
+    const fee = shop?.outsideFee || 120;
+    state.orders.unshift({
+      id: 'SS-' + Math.floor(1000 + Math.random() * 9000),
+      shopId: inc.shopId, source: 'funnel',
+      customerName: inc.customerName, phone: inc.phone, address: inc.address,
+      deliveryArea: 'outside', deliveryFee: fee, discount: 0, couponUsed: '', paymentMethod: 'COD', trxId: '',
+      items: [{ productId: inc.productId, name: inc.productName, price: inc.price, qty: 1 }],
+      total: inc.price + fee, status: 'Confirmed', courier: '', trackingCode: '',
+      createdAt: new Date().toISOString()
+    });
+    state.incompleteOrders = state.incompleteOrders.filter(i => i.id !== incId);
+    saveState();
+  }
+  toast('ইনকমপ্লিট অর্ডার কনফার্মড অর্ডারে কনভার্ট হয়েছে!', 'success');
+  render();
+}
+
+async function deleteIncomplete(incId) {
+  if (ui.apiConnected) {
+    try { await api('DELETE', `/api/incomplete/${incId}`); }
+    catch (err) { return toast(err.message, 'error'); }
+  }
+  state.incompleteOrders = state.incompleteOrders.filter(i => i.id !== incId);
+  saveState();
+  render();
+}
+
+async function updateOrderStatus(orderId, status) {
+  const o = state.orders.find(x => x.id === orderId);
+  if (!o) return;
+  if (ui.apiConnected) {
+    try {
+      const updated = await api('PATCH', `/api/orders/${orderId}`, { status });
+      Object.assign(o, updated);
+    } catch (err) { return toast(err.message, 'error'); }
+  } else {
+    o.status = status;
+    saveState();
+  }
+  toast('স্ট্যাটাস আপডেট হয়েছে', 'success');
+  render();
+}
+
+async function deleteProduct(productId) {
+  if (ui.apiConnected) {
+    try { await api('DELETE', `/api/products/${productId}`); }
+    catch (err) { return toast(err.message, 'error'); }
+  }
+  state.products = state.products.filter(p => p.id !== productId);
+  saveState();
+  toast('পণ্য মুছে ফেলা হয়েছে');
+  render();
+}
+
+async function updateFunnelHeadline(productId, val) {
+  const p = state.products.find(x => x.id === productId);
+  if (!p) return;
+  if (ui.apiConnected) {
+    try {
+      const updated = await api('PUT', `/api/products/${productId}`, { funnelHeadline: val });
+      Object.assign(p, updated);
+    } catch (err) { return toast(err.message, 'error'); }
+  } else {
+    p.funnelHeadline = val;
+    saveState();
+  }
+  toast('হেডলাইন আপডেট হয়েছে!', 'success');
+}
+
+async function saveShopSettings(e, shopId) {
+  e.preventDefault();
+  const s = state.shops.find(x => x.id === shopId);
+  if (!s) return;
+  const payload = {
+    name: document.getElementById('s-name').value.trim(),
+    slug: document.getElementById('s-slug').value.trim().toLowerCase().replace(/[^a-z0-9-]/g, '') || s.slug,
+    tagline: document.getElementById('s-tagline').value.trim(),
+    district: document.getElementById('s-district').value.trim(),
+    theme: document.getElementById('s-theme').value,
+    phone: document.getElementById('s-phone').value.trim(),
+    bkash: document.getElementById('s-bkash').value.trim(),
+    nagad: document.getElementById('s-nagad').value.trim(),
+    dhakaFee: Number(document.getElementById('s-dfee').value),
+    outsideFee: Number(document.getElementById('s-ofee').value),
+    couponCode: document.getElementById('s-coupon').value.trim().toUpperCase(),
+    couponPercent: Number(document.getElementById('s-coupon-pct').value),
+    nidNumber: document.getElementById('s-nid').value.trim()
+  };
+  if (ui.apiConnected) {
+    try {
+      const updated = await api('PATCH', `/api/shops/${shopId}`, payload);
+      Object.assign(s, updated);
+    } catch (err) { return toast(err.message, 'error'); }
+  } else {
+    Object.assign(s, payload);
+    saveState();
+  }
+  toast('দোকানের সেটিংস সেভ হয়েছে!', 'success');
+  render();
+}
+
+async function submitBillingPayment(e, shopId) {
+  e.preventDefault();
+  const s = state.shops.find(x => x.id === shopId);
+  const [plan, amount] = document.getElementById('b-plan').value.split('|');
+  const method = document.getElementById('b-method').value;
+  const trxId = document.getElementById('b-trx').value.trim();
+
+  if (ui.apiConnected) {
+    try {
+      const pay = await api('POST', '/api/payments', { shopId, plan, amount: Number(amount), method, trxId });
+      state.payments.unshift(pay);
+    } catch (err) { return toast(err.message, 'error'); }
+  } else {
+    state.payments.unshift({
+      id: 'PAY-' + Math.floor(100 + Math.random() * 900),
+      shopId, shopName: s.name, plan, amount: Number(amount),
+      method, trxId, status: 'pending', createdAt: new Date().toISOString()
+    });
+    saveState();
+  }
+  toast('পেমেন্ট রিকোয়েস্ট পাঠানো হয়েছে! অ্যাডমিন অ্যাপ্রুভ করলে চালু হবে।', 'success');
+  e.target.reset();
+  render();
+}
+
+async function toggleShopStatus(shopId) {
+  const s = state.shops.find(x => x.id === shopId);
+  if (!s) return;
+  if (ui.apiConnected) {
+    try {
+      const updated = await api('PATCH', `/api/admin/shops/${shopId}/status`, {}, true);
+      Object.assign(s, updated);
+    } catch (err) { return toast(err.message, 'error'); }
+  } else {
+    s.status = s.status === 'active' ? 'suspended' : 'active';
+    saveState();
+  }
+  render();
+}
+
+async function setShopKyc(shopId, status) {
+  const s = state.shops.find(x => x.id === shopId);
+  if (!s) return;
+  if (ui.apiConnected) {
+    try {
+      const updated = await api('PATCH', `/api/admin/shops/${shopId}/kyc`, { kycStatus: status }, true);
+      Object.assign(s, updated);
+    } catch (err) { return toast(err.message, 'error'); }
+  } else {
+    s.kycStatus = status;
+    saveState();
+  }
+  toast('KYC status updated', 'success');
+  render();
+}
+
+async function approvePayment(payId) {
+  const p = state.payments.find(x => x.id === payId);
+  if (!p) return;
+  if (ui.apiConnected) {
+    try {
+      const updated = await api('PATCH', `/api/admin/payments/${payId}`, { status: 'approved' }, true);
+      Object.assign(p, updated);
+      const s = state.shops.find(x => x.id === p.shopId);
+      if (s) { s.plan = p.plan; s.status = 'active'; }
+    } catch (err) { return toast(err.message, 'error'); }
+  } else {
+    p.status = 'approved';
+    const s = state.shops.find(x => x.id === p.shopId);
+    if (s) { s.plan = p.plan; s.status = 'active'; }
+    saveState();
+  }
+  toast('Payment approved & plan upgraded!', 'success');
+  render();
+}
+
+async function rejectPayment(payId) {
+  const p = state.payments.find(x => x.id === payId);
+  if (!p) return;
+  if (ui.apiConnected) {
+    try {
+      const updated = await api('PATCH', `/api/admin/payments/${payId}`, { status: 'rejected' }, true);
+      Object.assign(p, updated);
+    } catch (err) { return toast(err.message, 'error'); }
+  } else {
+    p.status = 'rejected';
+    saveState();
+  }
+  render();
+}
+
+async function changeAdminPin() {
+  const pin = document.getElementById('new-admin-pin').value.trim();
+  if (pin.length < 4) return toast('Enter at least 4 digits', 'error');
+  if (ui.apiConnected) {
+    try {
+      await api('POST', '/api/admin/pin', { newPin: pin }, true);
+      ui.verifiedAdminPin = pin;
+    } catch (err) { return toast(err.message, 'error'); }
+  } else {
+    state.adminPin = pin;
+    saveState();
+  }
+  toast('Admin PIN updated!', 'success');
+}
+
+async function exportBackup() {
+  let payload = state;
+  if (ui.apiConnected) {
+    try {
+      payload = await api('GET', '/api/admin/backup', null, true);
+    } catch (err) { return toast(err.message, 'error'); }
+  }
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'smart_shop_backup.json';
+  a.click();
+}
+
+function importBackup(e) {
+  const file = e.target.files?.[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = async () => {
+    try {
+      const parsed = JSON.parse(reader.result);
+      if (parsed && Array.isArray(parsed.shops) && Array.isArray(parsed.products)) {
+        if (ui.apiConnected) {
+          state = await api('POST', '/api/admin/import', { data: parsed }, true);
+        } else {
+          state = parsed;
+          saveState();
+        }
+        toast('Backup imported successfully!', 'success');
+        render();
+      } else {
+        toast('Invalid backup format', 'error');
+      }
+    } catch (err) { toast(err.message || 'Failed to parse JSON', 'error'); }
+  };
+  reader.readAsText(file);
+}
+
+async function resetDemoData() {
+  if (!confirm('Reset all data back to initial demo seed?')) return;
+  if (ui.apiConnected) {
+    try {
+      state = await api('POST', '/api/admin/reset', {}, true);
+    } catch (err) { return toast(err.message, 'error'); }
+  } else {
+    try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+    state = defaultSeed();
+    saveState();
+  }
+  toast('Demo data reset!', 'success');
+  render();
+}
+
+function printInvoice(orderId, type) {
+  const o = state.orders.find(x => x.id === orderId);
+  const sh = state.shops.find(s => s.id === o.shopId);
+  const area = document.getElementById('print-area');
+  if (type === 'label') {
+    area.innerHTML = `
+      <div style="width:380px;border:2px solid #000;padding:16px;font-family:sans-serif;font-size:13px;">
+        <div style="display:flex;justify-content:space-between;border-bottom:2px solid #000;padding-bottom:8px;margin-bottom:10px;">
+          <strong>${esc(sh.name)}</strong><span>${esc(o.courier || 'COD PARCEL')}</span>
+        </div>
+        <div style="font-size:16px;font-weight:bold;margin-bottom:8px;">Order: ${esc(o.id)} ${o.trackingCode ? '| ' + esc(o.trackingCode) : ''}</div>
+        <div><strong>প্রাপক:</strong> ${esc(o.customerName)}</div>
+        <div><strong>ফোন:</strong> ${esc(o.phone)}</div>
+        <div><strong>ঠিকানা:</strong> ${esc(o.address)}</div>
+        <div style="margin-top:12px;border-top:1px dashed #000;padding-top:10px;font-size:17px;font-weight:bold;">
+          COD সংগ্রহ: ${formatBDT(o.total)}
+        </div>
+      </div>
+    `;
+  } else {
+    area.innerHTML = `
+      <div style="max-width:720px;margin:auto;font-family:sans-serif;padding:24px;border:1px solid #cbd5e1;">
+        <div style="display:flex;justify-content:space-between;border-bottom:2px solid #1D4ED8;padding-bottom:12px;margin-bottom:16px;">
+          <div><h2 style="margin:0;font-size:22px;">${esc(sh.name)}</h2><div style="font-size:12px;">হটলাইন: ${esc(sh.phone)} • ${esc(sh.district)}</div></div>
+          <div style="text-align:right;"><strong>INVOICE #${esc(o.id)}</strong><div style="font-size:12px;">${new Date(o.createdAt).toLocaleDateString('bn-BD')}</div></div>
+        </div>
+        <div style="margin-bottom:16px;font-size:13px;">
+          <strong>ক্রেতা:</strong> ${esc(o.customerName)} (${esc(o.phone)})<br/>
+          <strong>ঠিকানা:</strong> ${esc(o.address)}
+        </div>
+        <table style="width:100%;border-collapse:collapse;font-size:13px;margin-bottom:16px;">
+          <thead><tr style="background:#f1f5f9;"><th style="border:1px solid #cbd5e1;padding:8px;text-align:left;">পণ্য</th><th style="border:1px solid #cbd5e1;padding:8px;">পরিমাণ</th><th style="border:1px solid #cbd5e1;padding:8px;text-align:right;">মূল্য</th></tr></thead>
+          <tbody>
+            ${o.items.map(i => `<tr><td style="border:1px solid #cbd5e1;padding:8px;">${esc(i.name)}</td><td style="border:1px solid #cbd5e1;padding:8px;text-align:center;">${i.qty}</td><td style="border:1px solid #cbd5e1;padding:8px;text-align:right;">${formatBDT(i.price * i.qty)}</td></tr>`).join('')}
+          </tbody>
+        </table>
+        <div style="text-align:right;font-size:14px;">
+          ${o.discount > 0 ? `<div>কুপন ছাড়: -${formatBDT(o.discount)}</div>` : ''}
+          <div>ডেলিভারি চার্জ: ${formatBDT(o.deliveryFee)}</div>
+          <div style="font-size:18px;font-weight:bold;margin-top:6px;">সর্বমোট: ${formatBDT(o.total)}</div>
+        </div>
+      </div>
+    `;
+  }
+  window.print();
+}
+
+async function initApp() {
+  if (location.protocol.startsWith('http')) {
+    try {
+      const serverData = await api('GET', '/api/bootstrap');
+      if (serverData && Array.isArray(serverData.shops)) {
+        state = serverData;
+        ui.apiConnected = true;
+      }
+    } catch (e) {
+      // Fallback to localStorage when opened statically without Node backend
+    }
+  }
+  detectInitialRoute();
+  render();
+}
+
+initApp();
+</script>
+</body>
+</html>

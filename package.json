@@ -1,0 +1,16 @@
+{
+  "name": "smart-shop-hybrid-commerce",
+  "version": "2.0.0",
+  "description": "Smart Shop — Commercial Hybrid E-Commerce SaaS & Marketplace with SQLite persistence",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  }
+}
