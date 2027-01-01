@@ -1453,6 +1453,7 @@ const I18N = {
 };
 
 const DEMO_SHOP_IDS = new Set(['shop_saif', 'shop_nondini', 'shop_organic', 'shop_tech']);
+const RESELLER_ENABLED = false;
 
 const BUILTIN_PRODUCT_CATEGORIES = [
   'Mobile & Gadgets',
@@ -2800,7 +2801,7 @@ function renderProductCardsHTML(products, shopMap, mode) {
             <span class="price-now" style="color:${mode === 'store' ? esc(sh.theme) : 'var(--ink-primary)'}">${formatBDT(p.price)}</span>
             ${p.oldPrice > p.price ? `<span class="price-old">${formatBDT(p.oldPrice)}</span>` : ''}
           </div>
-          ${Number(p.resellerCommission || 0) > 0 ? `
+          ${RESELLER_ENABLED && Number(p.resellerCommission || 0) > 0 ? `
             <button type="button" onclick="openResellerModal('${esc(p.id)}')" style="align-self:flex-start; margin-bottom:10px; padding:3px 9px; border-radius:99px; background:#ECFDF5; border:1px solid #A7F3D0; color:#065F46; font-size:11px; font-weight:700; display:inline-flex; align-items:center; gap:4px;">
               🤝 ${state.lang === 'en' ? `Resell & Earn ${formatBDT(p.resellerCommission)}` : `রিসেল আয়: ${formatBDT(p.resellerCommission)}`}
             </button>
@@ -2965,13 +2966,23 @@ function renderMarketplace() {
               </div>
               <span class="pill-tag tag-success">${icon('shield')} Live Shield</span>
             </div>
-            <div class="preview-row">
-              <div>
-                <div class="preview-row-title">${state.lang === 'en' ? 'Zero-Investment Reseller Hub' : 'বিনা পুঁজিতে রিসেলার নেটওয়ার্ক'}</div>
-                <div class="preview-row-sub">${state.lang === 'en' ? 'Share any product & earn ৳100–৳150/sale' : 'যেকোনো পণ্য শেয়ার করে প্রতি সেলে ৳১০০–৳১৫০ আয়'}</div>
+            ${RESELLER_ENABLED ? `
+              <div class="preview-row">
+                <div>
+                  <div class="preview-row-title">${state.lang === 'en' ? 'Zero-Investment Reseller Hub' : 'বিনা পুঁজিতে রিসেলার নেটওয়ার্ক'}</div>
+                  <div class="preview-row-sub">${state.lang === 'en' ? 'Share any product & earn ৳100–৳150/sale' : 'যেকোনো পণ্য শেয়ার করে প্রতি সেলে ৳১০০–৳১৫০ আয়'}</div>
+                </div>
+                <button onclick="openResellerCatalogModal()" class="btn btn-success btn-sm">🤝 ${state.lang === 'en' ? 'Earn Now' : 'আয় করুন'}</button>
               </div>
-              <button onclick="openResellerCatalogModal()" class="btn btn-success btn-sm">🤝 ${state.lang === 'en' ? 'Earn Now' : 'আয় করুন'}</button>
-            </div>
+            ` : `
+              <div class="preview-row">
+                <div>
+                  <div class="preview-row-title">${state.lang === 'en' ? '0% Sales Commission & Own Payments' : '০% সেলস কমিশন ও সরাসরি পেমেন্ট'}</div>
+                  <div class="preview-row-sub">${state.lang === 'en' ? 'Receive bKash, Nagad & COD directly in your account' : 'বিকাশ, নগদ ও ক্যাশ অন ডেলিভারির টাকা সরাসরি আপনার অ্যাকাউন্টে'}</div>
+                </div>
+                <span class="pill-tag tag-info">0% Fee</span>
+              </div>
+            `}
             <div class="preview-row">
               <div>
                 <div class="preview-row-title">${state.lang === 'en' ? '1-Click Courier & A4 Invoice' : '১-ক্লিক কুরিয়ার ও ইনভয়েস'}</div>
@@ -3078,14 +3089,22 @@ function renderMarketplace() {
               <h2 class="section-title">${state.lang === 'en' ? 'Why Smart Shop Stands Alone' : 'কেন Smart Shop বাংলাদেশে অদ্বিতীয়?'}</h2>
               <p class="section-sub">${state.lang === 'en' ? '4 exclusive engines built specifically for Bangladeshi e-commerce growth' : 'অন্যান্য সাইটে নেই — এমন ৪টি অত্যাধুনিক ফিচার একই প্ল্যাটফর্মে'}</p>
             </div>
-            <button onclick="openResellerCatalogModal()" class="btn btn-success btn-sm">🤝 ${state.lang === 'en' ? 'Browse Reseller Products' : 'বিনা পুঁজিতে রিসেল করে আয় করুন'}</button>
+            ${RESELLER_ENABLED ? `<button onclick="openResellerCatalogModal()" class="btn btn-success btn-sm">🤝 ${state.lang === 'en' ? 'Browse Reseller Products' : 'বিনা পুঁজিতে রিসেল করে আয় করুন'}</button>` : ''}
           </div>
           <div class="moat-grid">
-            <div class="moat-card">
-              <div class="trust-icon emerald">🤝</div>
-              <div class="trust-title">${state.lang === 'en' ? 'Zero-Investment Reseller Network' : 'রিসেলার ইনকাম নেটওয়ার্ক'}</div>
-              <div class="trust-desc">${state.lang === 'en' ? 'Students & affiliates share any merchant product with personal links and earn instant commissions.' : 'দোকানদার কমিশন সেট করলেই হাজারো রিসেলার আপনার পণ্য শেয়ার করে বিক্রি বাড়িয়ে দেবে।'}</div>
-            </div>
+            ${RESELLER_ENABLED ? `
+              <div class="moat-card">
+                <div class="trust-icon emerald">🤝</div>
+                <div class="trust-title">${state.lang === 'en' ? 'Zero-Investment Reseller Network' : 'রিসেলার ইনকাম নেটওয়ার্ক'}</div>
+                <div class="trust-desc">${state.lang === 'en' ? 'Students & affiliates share any merchant product with personal links and earn instant commissions.' : 'দোকানদার কমিশন সেট করলেই হাজারো রিসেলার আপনার পণ্য শেয়ার করে বিক্রি বাড়িয়ে দেবে।'}</div>
+              </div>
+            ` : `
+              <div class="moat-card">
+                <div class="trust-icon emerald">${icon('creditCard')}</div>
+                <div class="trust-title">${state.lang === 'en' ? '0% Commission & Direct Payout' : '০% কমিশন ও নিজস্ব পেমেন্ট'}</div>
+                <div class="trust-desc">${state.lang === 'en' ? 'Receive 100% of your sales directly in your own bKash, Nagad, or COD without middlemen.' : 'বিক্রির পুরো টাকা সরাসরি দোকানদারের নিজের বিকাশ, নগদ বা ক্যাশ অন ডেলিভারিতে আসবে।'}</div>
+              </div>
+            `}
             <div class="moat-card">
               <div class="trust-icon rose">${icon('shield')}</div>
               <div class="trust-title">${state.lang === 'en' ? 'Cross-Shop Fraud Shield' : 'রিয়েল ক্রস-শপ ফ্রড শিল্ড'}</div>
@@ -3723,9 +3742,9 @@ async function submitFunnelOrder(e, productId) {
         status: 'Pending',
         courier: '',
         trackingCode: '',
-        resellerPhone: ui.activeRefPhone || '',
-        resellerName: ui.activeRefPhone ? (ui.activeRefName || 'Reseller') : '',
-        resellerCommission: (ui.activeRefPhone && Number(product.resellerCommission || 0) > 0) ? Number(product.resellerCommission) * qty : 0,
+        resellerPhone: RESELLER_ENABLED ? (ui.activeRefPhone || '') : '',
+        resellerName: (RESELLER_ENABLED && ui.activeRefPhone) ? (ui.activeRefName || 'Reseller') : '',
+        resellerCommission: (RESELLER_ENABLED && ui.activeRefPhone && Number(product.resellerCommission || 0) > 0) ? Number(product.resellerCommission) * qty : 0,
         createdAt: new Date().toISOString()
       };
       state.orders.unshift(order);
@@ -4082,7 +4101,7 @@ function renderMerchantOrdersListHTML(orders) {
                 ${srcBadge[o.source] || ''}
                 <span class="pill-tag ${fr.cls}">${icon('shield')} ${fr.label}</span>
                 ${o.courier ? `<span class="pill-tag tag-neutral">${icon('truck')} ${esc(o.courier)}: ${esc(o.trackingCode)}</span>` : ''}
-                ${o.resellerPhone ? `<span class="pill-tag tag-success">🤝 ${esc(o.resellerName || 'Reseller')} (${esc(o.resellerPhone)}) • ${formatBDT(o.resellerCommission || 0)}</span>` : ''}
+                ${RESELLER_ENABLED && o.resellerPhone ? `<span class="pill-tag tag-success">🤝 ${esc(o.resellerName || 'Reseller')} (${esc(o.resellerPhone)}) • ${formatBDT(o.resellerCommission || 0)}</span>` : ''}
                 ${o.returnStatus ? `<span class="pill-tag tag-warning">↩ Return: ${esc(o.returnStatus)}</span>` : ''}
               </div>
               <div style="font-size:13px; color:var(--ink-primary);"><strong>${esc(o.customerName)}</strong> • <span class="font-mono">${esc(o.phone)}</span> • ${esc(o.address)}</div>
@@ -4215,7 +4234,7 @@ function renderMerchantProducts(shop, products) {
               <div style="font-weight:700; font-size:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${esc(p.name)}</div>
               <div style="font-size:12.5px; color:var(--brand-primary); font-weight:700; margin-top:2px;">
                 ${formatBDT(p.price)} • ${t('stockLabel')}: ${p.stock}
-                ${Number(p.resellerCommission || 0) > 0 ? `<span style="color:#059669;"> • 🤝 ${formatBDT(p.resellerCommission)}</span>` : ''}
+                ${RESELLER_ENABLED && Number(p.resellerCommission || 0) > 0 ? `<span style="color:#059669;"> • 🤝 ${formatBDT(p.resellerCommission)}</span>` : ''}
               </div>
               <div style="display:flex; gap:6px; margin-top:8px; flex-wrap:wrap;">
                 <button onclick="openProductFormModal('${esc(shop.id)}','${esc(p.id)}')" class="btn btn-outline btn-sm" style="padding:4px 9px; font-size:11.5px;">${state.lang === 'en' ? 'Edit' : 'এডিট'}</button>
@@ -4267,7 +4286,7 @@ function renderMerchantAnalytics(shop, orders, products) {
   const prodStats = {};
   validOrders.forEach(o => {
     totalRev += Number(o.total || 0);
-    totalReseller += Number(o.resellerCommission || 0);
+    if (RESELLER_ENABLED) totalReseller += Number(o.resellerCommission || 0);
     (o.items || []).forEach(it => {
       const unitCost = it.costPrice !== undefined ? Number(it.costPrice) : Number(prodMap[it.productId]?.costPrice || Math.round(Number(it.price || 0) * 0.65));
       totalCost += unitCost * Number(it.qty || 1);
@@ -4304,7 +4323,7 @@ function renderMerchantAnalytics(shop, orders, products) {
           <div class="kpi-value tabular-nums">${formatBDT(totalRev - deliveryFees)}</div>
         </div>
         <div class="kpi-card">
-          <div class="kpi-label">${state.lang === 'en' ? 'Product Cost + Reseller' : 'ক্রয়মূল্য ও রিসেলার খরচ'}</div>
+          <div class="kpi-label">${RESELLER_ENABLED ? (state.lang === 'en' ? 'Product Cost + Reseller' : 'ক্রয়মূল্য ও রিসেলার খরচ') : (state.lang === 'en' ? 'Product Cost' : 'মোট ক্রয়মূল্য')}</div>
           <div class="kpi-value tabular-nums" style="color:var(--ink-secondary);">${formatBDT(totalCost + totalReseller)}</div>
         </div>
         <div class="kpi-card">
@@ -4581,7 +4600,7 @@ function renderSuperAdmin() {
           { id: 'products', label: `All Products (${state.products.length})` },
           { id: 'kyc', label: `KYC (${pendingKyc.length})` },
           { id: 'payments', label: `Billing (${pendingPay.length})` },
-          { id: 'withdrawals', label: `Reseller Payouts (${pendingWithdraws.length})` },
+          ...(RESELLER_ENABLED ? [{ id: 'withdrawals', label: `Reseller Payouts (${pendingWithdraws.length})` }] : []),
           { id: 'backup', label: state.lang === 'en' ? 'Security & Backup' : 'সিকিউরিটি ও PIN' }
         ].map(tb => `
           <button onclick="ui.adminTab='${tb.id}'; render();" class="filter-pill ${ui.adminTab === tb.id ? 'active' : ''}">${tb.label}</button>
@@ -5080,7 +5099,7 @@ async function submitCartCheckout(e, mode) {
         const sub = items.reduce((s, i) => s + i.price * i.qty, 0);
         const disc = (code && sh?.couponCode && sh.couponCode.toUpperCase() === code && sh.couponPercent > 0)
           ? Math.round((sub * sh.couponPercent) / 100) : 0;
-        const resComm = ui.activeRefPhone
+        const resComm = (RESELLER_ENABLED && ui.activeRefPhone)
           ? items.reduce((sum, i) => {
               const pr = state.products.find(p => p.id === i.productId);
               return sum + (Number(pr?.resellerCommission || 0) * i.qty);
@@ -5096,8 +5115,8 @@ async function submitCartCheckout(e, mode) {
           discount: disc, couponUsed: disc > 0 ? code : '', paymentMethod: pay, trxId: trx,
           items: items.map(i => ({ productId: i.productId, name: i.name, variant: i.variant || '', price: i.price, costPrice: Number(i.costPrice || 0), qty: i.qty })),
           total: Math.max(0, sub - disc) + fee, status: 'Pending', courier: '', trackingCode: '',
-          resellerPhone: ui.activeRefPhone || '',
-          resellerName: ui.activeRefPhone ? (ui.activeRefName || 'Reseller') : '',
+          resellerPhone: RESELLER_ENABLED ? (ui.activeRefPhone || '') : '',
+          resellerName: (RESELLER_ENABLED && ui.activeRefPhone) ? (ui.activeRefName || 'Reseller') : '',
           resellerCommission: resComm,
           createdAt: new Date().toISOString()
         };
@@ -5644,7 +5663,7 @@ function openProductQuickView(productId, mode = 'market') {
           <button type="button" onclick="openReviewModal('${esc(p.id)}')" class="btn btn-outline btn-sm" style="flex:1; justify-content:center;">★ ${state.lang === 'en' ? 'Write Review' : 'রিভিউ লিখুন'} (${rStats.count})</button>
           <button type="button" onclick="copyText(getFunnelLink('${esc(p.id)}'), '${state.lang === 'en' ? 'Funnel link copied!' : 'ফানেল লিংক কপি হয়েছে!'}')" class="btn btn-ghost btn-sm" style="flex:1; justify-content:center;">${icon('copy', 13)} ${state.lang === 'en' ? 'Copy Link' : 'ফানেল লিংক'}</button>
         </div>
-        ${Number(p.resellerCommission || 0) > 0 ? `
+        ${RESELLER_ENABLED && Number(p.resellerCommission || 0) > 0 ? `
           <button type="button" onclick="openResellerModal('${esc(p.id)}')" class="btn btn-success btn-sm" style="margin-top:8px; width:100%; justify-content:center;">🤝 ${state.lang === 'en' ? `Resell & Earn ${formatBDT(p.resellerCommission)}/Sale` : `বিনা পুঁজিতে রিসেল করে ${formatBDT(p.resellerCommission)} আয় করুন`}</button>
         ` : ''}
       </div>
@@ -5794,6 +5813,7 @@ async function submitResellerWithdraw(e, phone, maxAmt) {
 }
 
 function openResellerCatalogModal() {
+  if (!RESELLER_ENABLED) return toast(state.lang === 'en' ? 'Reseller feature is currently disabled.' : 'রিসেলার সুবিধাটি বর্তমানে বন্ধ আছে — পরে যুক্ত করা হবে।', 'info');
   const activeIds = new Set(getPublicActiveShops().map(s => s.id));
   const shopMap = Object.fromEntries(state.shops.map(s => [s.id, s]));
   const items = state.products.filter(p => activeIds.has(p.shopId) && Number(p.resellerCommission || 0) > 0);
@@ -6242,6 +6262,7 @@ function buildOrderWhatsAppUrl(o) {
 }
 
 function openResellerModal(productId) {
+  if (!RESELLER_ENABLED) return toast(state.lang === 'en' ? 'Reseller feature is currently disabled.' : 'রিসেলার সুবিধাটি বর্তমানে বন্ধ আছে — পরে যুক্ত করা হবে।', 'info');
   const p = state.products.find(x => x.id === productId);
   if (!p) return;
   const comm = Number(p.resellerCommission || 0);
@@ -6504,15 +6525,17 @@ function openProductFormModal(shopId, productId = null) {
               <input id="pf-colors" value="${esc(defaultCols)}" placeholder="যেমন: Black, Navy, Red" class="input-ctrl" />
             </div>
           </div>
-          <div class="grid-2">
+          <div class="${RESELLER_ENABLED ? 'grid-2' : ''}">
             <div>
               <label class="field-label">${state.lang === 'en' ? 'Offer Timer (min)' : 'অফার টাইমার (মিনিট)'}</label>
               <input id="pf-fmin" type="number" min="5" max="1440" value="${p ? (p.funnelMinutes || 45) : 45}" class="input-ctrl" />
             </div>
-            <div>
-              <label class="field-label">${state.lang === 'en' ? 'Reseller Comm. (৳)' : 'রিসেলার কমিশন (৳)'}</label>
-              <input id="pf-reseller" type="number" min="0" value="${p ? (p.resellerCommission || 0) : 0}" placeholder="0" class="input-ctrl" />
-            </div>
+            ${RESELLER_ENABLED ? `
+              <div>
+                <label class="field-label">${state.lang === 'en' ? 'Reseller Comm. (৳)' : 'রিসেলার কমিশন (৳)'}</label>
+                <input id="pf-reseller" type="number" min="0" value="${p ? (p.resellerCommission || 0) : 0}" placeholder="0" class="input-ctrl" />
+              </div>
+            ` : `<input id="pf-reseller" type="hidden" value="${p ? (p.resellerCommission || 0) : 0}" />`}
           </div>
           <div>
             <label class="btn btn-outline btn-sm" style="cursor:pointer; display:inline-flex; margin-bottom:6px;">
