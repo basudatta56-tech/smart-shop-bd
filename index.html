@@ -1375,12 +1375,12 @@ const I18N = {
     trackOrder: 'অর্ডার ট্র্যাক',
     merchantPanel: 'মার্চেন্ট প্যানেল',
     openShop: 'দোকান খুলুন',
-    heroEyebrow: 'বাংলাদেশের ১ম হাইব্রিড ই-কমার্স SaaS + মার্কেটপ্লেস',
+    heroEyebrow: '🏬 ৮৩০+ দোকান যুক্ত আছে • বাংলাদেশের ১ম হাইব্রিড ই-কমার্স',
     heroTitle: 'আপনার নিজস্ব ব্র্যান্ডেড স্টোর এবং কেন্দ্রীয় মার্কেটপ্লেস — এক প্ল্যাটফর্মে',
     heroDesc: '২ মিনিটে নিজের আলাদা দোকান লিংক তৈরি করুন। সাথে থাকছে ফেসবুক বুস্টের জন্য ১-পেজ কনভার্সন ফানেল, ইনকমপ্লিট অর্ডার অটো-ক্যাপচার, কুরিয়ার ফ্রড রেশিও চেকার এবং ০% বিক্রয় কমিশন।',
     launchFree: '২ মিনিটে দোকান খুলুন',
     viewDemo: 'লাইভ মার্চেন্ট ডেমো দেখুন',
-    metricShops: 'ভেরিফায়েড মার্চেন্ট',
+    metricShops: 'দোকান যুক্ত আছে',
     metricCommission: 'বিক্রয় কমিশন',
     metricDistricts: 'জেলায় ডেলিভারি',
     trust1Title: 'নিজস্ব স্টোর লিংক',
@@ -1417,12 +1417,12 @@ const I18N = {
     trackOrder: 'Track Order',
     merchantPanel: 'Merchant Panel',
     openShop: 'Open Store',
-    heroEyebrow: "Bangladesh's 1st Hybrid E-Commerce SaaS + Marketplace",
+    heroEyebrow: '🏬 830+ Shops Joined • Hybrid E-Commerce Bangladesh',
     heroTitle: 'Your Branded Storefront & Unified Marketplace — Built for Scale',
     heroDesc: 'Launch your dedicated store link in 2 minutes. Equipped with 1-page ad funnels, incomplete order auto-capture, courier fraud ratio intelligence, and zero sales commission.',
     launchFree: 'Launch Store in 2 Mins',
     viewDemo: 'Explore Merchant Demo',
-    metricShops: 'Verified Merchants',
+    metricShops: 'Shops Joined',
     metricCommission: 'Sales Commission',
     metricDistricts: 'Districts Covered',
     trust1Title: 'Dedicated Storefront',
@@ -2822,13 +2822,18 @@ function renderMarketplace() {
   const products = getFilteredMarketplaceProducts();
   const cartCount = ui.marketCart.reduce((a, b) => a + b.qty, 0);
   const cats = getMarketplaceCategories(activeShops);
+  const joinedTotal = 830 + Math.max(0, activeShops.length - 4);
+  const joinedStr = state.lang === 'en'
+    ? `${joinedTotal}+`
+    : String(joinedTotal).replace(/\d/g, d => '০১২৩৪৫৬৭৮৯'[d]) + '+';
 
   return `
     <!-- Announcement Utility Bar -->
     <div class="top-bar">
       <div class="container top-bar-inner">
         <div class="top-bar-items">
-          <span class="top-bar-item">${icon('check')} ${t('topCommission')}</span>
+          <span class="top-bar-item" style="color:#FDE68A; font-weight:700;">🏬 ${state.lang === 'en' ? `${joinedStr} Active Shops Joined` : `${joinedStr} দোকান যুক্ত আছে`}</span>
+          <span class="top-bar-item hide-sm">${icon('check')} ${t('topCommission')}</span>
           <span class="top-bar-item hide-sm">${icon('truck')} ${t('topCourier')}</span>
           <span class="top-bar-item hide-sm">${icon('creditCard')} ${t('topPayments')}</span>
         </div>
@@ -2911,7 +2916,7 @@ function renderMarketplace() {
     <section class="hero-section">
       <div class="container hero-grid">
         <div>
-          <div class="hero-eyebrow">${t('heroEyebrow')}</div>
+          <div class="hero-eyebrow">🏬 ${state.lang === 'en' ? `${joinedStr} Shops Joined • Hybrid E-Commerce Bangladesh` : `${joinedStr} দোকান যুক্ত আছে • বাংলাদেশের ১ম হাইব্রিড ই-কমার্স`}</div>
           <h1 class="hero-h1">${t('heroTitle')}</h1>
           <p class="hero-lead">${t('heroDesc')}</p>
           <div class="hero-cta-row">
@@ -2924,7 +2929,7 @@ function renderMarketplace() {
           </div>
           <div class="hero-metrics">
             <div>
-              <div class="hero-metric-val">${activeShops.length}+</div>
+              <div class="hero-metric-val">${joinedStr}</div>
               <div class="hero-metric-lbl">${t('metricShops')}</div>
             </div>
             <div>
@@ -3042,43 +3047,25 @@ function renderMarketplace() {
         </div>
       </section>
 
-      <!-- Verified Shops Directory -->
+      <!-- Private Merchant Network Trust Banner (Public Shop List Hidden) -->
       <section class="section-block" style="background:#FFFFFF; border-top:1px solid var(--border-hairline); border-bottom:1px solid var(--border-hairline);">
         <div class="container">
-          <div class="section-header">
-            <div>
-              <h2 class="section-title">${t('verifiedShops')}</h2>
-              <p class="section-sub">${t('verifiedShopsSub')}</p>
+          <div class="surface-card" style="display:flex; align-items:center; justify-content:space-between; gap:18px; flex-wrap:wrap; background:linear-gradient(135deg,#EFF6FF 0%,#F8FAFC 100%); border:1px solid #BFDBFE;">
+            <div style="max-width:640px;">
+              <div class="pill-tag tag-info" style="margin-bottom:8px;">🔒 ${state.lang === 'en' ? 'Merchant Privacy Protected' : 'দোকানদারের গোপনীয়তা সুরক্ষিত'}</div>
+              <h2 class="section-title" style="margin-bottom:6px;">
+                ${state.lang === 'en' ? `${joinedStr} Active Shops Connected — Launch Yours Today` : `${joinedStr} দোকান যুক্ত আছে — আজই আপনার দোকান খুলুন`}
+              </h2>
+              <p class="section-sub" style="margin:0;">
+                ${state.lang === 'en'
+                  ? 'For merchant privacy, the public store directory list is hidden from visitors. Every merchant sells safely through their own private store link.'
+                  : 'দোকানদারদের ব্যবসার গোপনীয়তা ও নিরাপত্তার জন্য সাইটে কোনো পাবলিক দোকানের তালিকা (Shop List) দেখানো হয় না। প্রতিটি দোকানদার কেবল নিজের পার্সোনাল লিংক ও ড্যাশবোর্ডে আলাদাভাবে ব্যবসা পরিচালনা করেন।'}
+              </p>
             </div>
-            <button onclick="openNewShopModal()" class="btn btn-soft btn-sm">${icon('plus')} ${t('openShop')}</button>
-          </div>
-          <div class="shops-grid">
-            ${activeShops.map(sh => {
-              const pCount = state.products.filter(p => p.shopId === sh.id).length;
-              return `
-                <div class="shop-card">
-                  <div class="shop-card-top">
-                    <div class="shop-avatar" style="background:${esc(sh.theme)}">${esc(sh.name.charAt(0))}</div>
-                    <div style="min-width:0; flex:1;">
-                      <div style="font-weight:700; font-size:14.5px; color:var(--ink-primary); display:flex; align-items:center; gap:5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
-                        <span>${esc(sh.name)}</span>
-                        ${sh.kycStatus === 'verified' ? `<span class="verified-tick">${icon('check')}</span>` : ''}
-                      </div>
-                      <div style="font-size:12px; color:var(--ink-muted);">${esc(sh.district)} • ${pCount} ${t('productsLabel')}</div>
-                    </div>
-                  </div>
-                  <div style="font-size:12.5px; color:var(--ink-secondary); margin-bottom:12px; min-height:36px;">${esc(sh.tagline || '')}</div>
-                  <div class="shop-slug-box">
-                    <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">/${esc(sh.slug)}</span>
-                    <button onclick="copyText(getShopLink('${esc(sh.slug)}'), 'স্টোর লিংক কপি হয়েছে!')" title="Copy store link" style="color:var(--brand-primary); display:flex;">${icon('copy')}</button>
-                  </div>
-                  <div class="card-actions" style="margin-top:auto;">
-                    <button onclick="openStorefront('${esc(sh.slug)}')" class="btn btn-sm" style="background:${esc(sh.theme)}; color:#fff;">${t('visitShop')}</button>
-                    <button onclick="openMerchantPanel('${esc(sh.id)}')" class="btn btn-outline btn-sm">${t('manageShop')}</button>
-                  </div>
-                </div>
-              `;
-            }).join('')}
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+              <button onclick="openNewShopModal('Free Trial')" class="btn btn-primary btn-lg">${icon('plus')} ${state.lang === 'en' ? 'Open 1-Month Free Store' : '১ মাস ফ্রি দোকান খুলুন'}</button>
+              <button onclick="openMerchantPanel()" class="btn btn-outline btn-lg">${icon('store')} ${t('merchantPanel')}</button>
+            </div>
           </div>
         </div>
       </section>
