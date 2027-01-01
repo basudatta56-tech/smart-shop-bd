@@ -1459,7 +1459,8 @@ function defaultSeed() {
         img: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=700&q=80',
         funnelHeadline: 'হাতেই থাকুক স্মার্ট কন্ট্রোল — ব্লুটুথ কলিং ও হেলথ ট্র্যাকার!',
         funnelBenefits: ['ব্লুটুথ কলিং ও নোটিফিকেশন সাপোর্ট', '৭ দিন পর্যন্ত লং ব্যাটারি ব্যাকআপ', 'ওয়াটার রেজিস্ট্যান্ট প্রিমিয়াম বডি', 'হাতে পেয়ে চেক করে টাকা পরিশোধের সুবিধা'],
-        funnelMinutes: 45
+        funnelMinutes: 45,
+        resellerCommission: 120
       },
       {
         id: 'p2', shopId: 'shop_saif', name: 'প্রিমিয়াম ওয়াটারপ্রুফ ল্যাপটপ ব্যাকপ্যাক',
@@ -1499,7 +1500,8 @@ function defaultSeed() {
         img: 'https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&w=700&q=80',
         funnelHeadline: 'উৎসব ও দাওয়াতে আভিজাত্যের ছোঁয়া — খাঁটি সুতি জামদানি শাড়ি!',
         funnelBenefits: ['১০০% আরামদায়ক সফট কটন ফেব্রিক', 'রঙ ওঠার কোনো ভয় নেই', 'ম্যাচিং ব্লাউজ পিস সাথে থাকছে', 'ডেলিভারি ম্যানের সামনে দেখে নেওয়ার সুযোগ'],
-        funnelMinutes: 35
+        funnelMinutes: 35,
+        resellerCommission: 150
       },
       {
         id: 'p7', shopId: 'shop_nandini', name: 'লাক্সারি থ্রি-পিস (এমব্রয়ডারি ওড়নাসহ)',
@@ -1523,7 +1525,8 @@ function defaultSeed() {
         img: 'assets/honey.jpg',
         funnelHeadline: 'ভেজালমুক্ত সুন্দরবনের ১০০% খাঁটি মধু — পরিবারের সুস্থতার নিশ্চয়তা!',
         funnelBenefits: ['সরাসরি সুন্দরবনের মৌয়ালদের কাছ থেকে সংগৃহীত', 'কোনো চিনি বা কেমিক্যাল মেশানো নেই', 'ল্যাব টেস্টেড ও ফুড-গ্রেড জারে প্যাকিং', 'খাঁটি প্রমাণ না হলে ১০০% টাকা ফেরত'],
-        funnelMinutes: 55
+        funnelMinutes: 55,
+        resellerCommission: 100
       },
       {
         id: 'p10', shopId: 'shop_organic', name: 'পাবনার খাঁটি দানাদার গাওয়া ঘি (৫০০ গ্রাম)',
@@ -1641,7 +1644,9 @@ let ui = {
   quickViewQty: 1,
   installPromptEvent: null,
   installBannerDismissed: false,
-  isStandaloneApp: Boolean((window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone)
+  isStandaloneApp: Boolean((window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone),
+  activeRefPhone: '',
+  activeRefName: ''
 };
 
 function isSuperAdmin() {
@@ -1820,7 +1825,9 @@ async function initFirebase() {
       await fbSyncSnapshotToFirestore(seed);
     } else {
       const shops = shopsSnap.docs.map(d => d.data());
-      const products = prodSnap.docs.map(d => d.data());
+      const defComm = { p1: 120, p6: 150, p9: 100 };
+      const hydrateProd = p => (p.resellerCommission === undefined && defComm[p.id] ? { ...p, resellerCommission: defComm[p.id] } : p);
+      const products = prodSnap.docs.map(d => hydrateProd(d.data()));
       const orders = sortByCreatedDesc(ordSnap.docs.map(d => d.data()));
       const incompleteOrders = sortByCreatedDesc(incSnap.docs.map(d => d.data()));
       const payments = sortByCreatedDesc(paySnap.docs.map(d => d.data()));
@@ -1844,7 +1851,11 @@ async function initFirebase() {
         if (list.length) { state.shops = list; safeRealtimeRender(); }
       }, noopErr),
       onSnapshot(collection(fbCtx.db, 'products'), snap => {
-        state.products = snap.docs.map(d => d.data());
+        const defComm = { p1: 120, p6: 150, p9: 100 };
+        state.products = snap.docs.map(d => {
+          const p = d.data();
+          return p.resellerCommission === undefined && defComm[p.id] ? { ...p, resellerCommission: defComm[p.id] } : p;
+        });
         safeRealtimeRender();
       }, noopErr),
       onSnapshot(collection(fbCtx.db, 'orders'), snap => {
@@ -1963,12 +1974,43 @@ function formatBDT(num) {
 }
 
 function getFraudScore(phone) {
-  const digits = String(phone || '').replace(/\D/g, '');
+  const digits = String(phone || '').replace(/\D/g, '').slice(-11);
   if (digits.length < 6) return { pct: 100, delivered: 0, returned: 0, label: state.lang === 'en' ? 'New Buyer' : 'নতুন ক্রেতা', cls: 'tag-neutral' };
-  const last = parseInt(digits.slice(-2), 10) || 50;
-  if (last % 7 === 0) return { pct: 28, delivered: 2, returned: 5, label: state.lang === 'en' ? 'High Risk (28%)' : 'হাই রিস্ক (28%)', cls: 'tag-danger' };
-  if (last % 4 === 0) return { pct: 64, delivered: 7, returned: 4, label: state.lang === 'en' ? 'Caution (64%)' : 'সতর্কতা (64%)', cls: 'tag-warning' };
-  return { pct: 94, delivered: 15, returned: 1, label: state.lang === 'en' ? 'Verified Safe (94%)' : 'নিরাপদ (94%)', cls: 'tag-success' };
+
+  const matchingOrders = (state.orders || []).filter(o => String(o.phone || '').replace(/\D/g, '').slice(-11) === digits);
+  const matchingInc = (state.incompleteOrders || []).filter(i => String(i.phone || '').replace(/\D/g, '').slice(-11) === digits);
+  const delivered = matchingOrders.filter(o => o.status === 'Delivered' || o.status === 'Confirmed' || o.status === 'Shipped').length;
+  const cancelled = matchingOrders.filter(o => o.status === 'Cancelled').length;
+  const totalFinished = delivered + cancelled;
+
+  if (cancelled >= 2 || (cancelled >= 1 && delivered === 0)) {
+    const pct = totalFinished ? Math.round((delivered / totalFinished) * 100) : 20;
+    return {
+      pct, delivered, returned: cancelled,
+      label: state.lang === 'en' ? `High Risk (${cancelled} Cancelled)` : `সতর্কতা: ${cancelled}টি ক্যান্সেল`,
+      cls: 'tag-danger'
+    };
+  }
+  if (delivered >= 1) {
+    const pct = totalFinished ? Math.round((delivered / totalFinished) * 100) : 100;
+    return {
+      pct, delivered, returned: cancelled,
+      label: state.lang === 'en' ? `Safe (${delivered} Verified, ${pct}%)` : `নিরাপদ (${delivered}টি সফল • ${pct}%)`,
+      cls: 'tag-success'
+    };
+  }
+  if (matchingInc.length >= 2) {
+    return {
+      pct: 55, delivered: 0, returned: 0,
+      label: state.lang === 'en' ? `Drop-off Alert (${matchingInc.length})` : `ইনকমপ্লিট ঝুঁকি (${matchingInc.length}টি)`,
+      cls: 'tag-warning'
+    };
+  }
+  return {
+    pct: 85, delivered: 0, returned: 0,
+    label: state.lang === 'en' ? 'New Buyer (No Cancel)' : 'নতুন ক্রেতা (নিরাপদ)',
+    cls: 'tag-neutral'
+  };
 }
 
 function normalizeDomain(raw) {
@@ -2049,6 +2091,12 @@ function detectInitialRoute() {
   const shopParam = params.get('shop') || (hash.startsWith('#shop=') ? hash.replace('#shop=', '') : null);
   const funnelParam = params.get('funnel') || (hash.startsWith('#funnel=') ? hash.replace('#funnel=', '') : null);
   const domainParam = normalizeDomain(params.get('domain') || '');
+  const refParam = (params.get('ref') || '').trim();
+  const rnameParam = (params.get('rname') || '').trim();
+  if (refParam) {
+    ui.activeRefPhone = refParam;
+    ui.activeRefName = rnameParam || 'Reseller';
+  }
 
   if (funnelParam && state.products.some(p => p.id === funnelParam)) {
     ui.view = 'funnel';
@@ -2287,6 +2335,11 @@ function renderProductCardsHTML(products, shopMap, mode) {
             <span class="price-now" style="color:${mode === 'store' ? esc(sh.theme) : 'var(--ink-primary)'}">${formatBDT(p.price)}</span>
             ${p.oldPrice > p.price ? `<span class="price-old">${formatBDT(p.oldPrice)}</span>` : ''}
           </div>
+          ${Number(p.resellerCommission || 0) > 0 ? `
+            <button type="button" onclick="openResellerModal('${esc(p.id)}')" style="align-self:flex-start; margin-bottom:10px; padding:3px 9px; border-radius:99px; background:#ECFDF5; border:1px solid #A7F3D0; color:#065F46; font-size:11px; font-weight:700; display:inline-flex; align-items:center; gap:4px;">
+              🤝 ${state.lang === 'en' ? `Resell & Earn ${formatBDT(p.resellerCommission)}` : `রিসেল আয়: ${formatBDT(p.resellerCommission)}`}
+            </button>
+          ` : ''}
           <div class="card-actions">
             <button ${outOfStock ? 'disabled style="opacity:0.5;cursor:not-allowed;"' : ''} onclick="addToCart('${mode}','${p.id}')" class="btn btn-outline btn-sm">${icon('cart')} ${t('addToCart')}</button>
             <button ${outOfStock ? 'disabled style="opacity:0.5;cursor:not-allowed;"' : ''} onclick="openFunnel('${p.id}')" class="btn btn-accent btn-sm">${icon('zap')} ${t('onePageOrder')}</button>
@@ -3103,6 +3156,9 @@ async function submitFunnelOrder(e, productId) {
         status: 'Pending',
         courier: '',
         trackingCode: '',
+        resellerPhone: ui.activeRefPhone || '',
+        resellerName: ui.activeRefPhone ? (ui.activeRefName || 'Reseller') : '',
+        resellerCommission: (ui.activeRefPhone && Number(product.resellerCommission || 0) > 0) ? Number(product.resellerCommission) * qty : 0,
         createdAt: new Date().toISOString()
       };
       state.orders.unshift(order);
@@ -3424,6 +3480,7 @@ function renderMerchantOrdersListHTML(orders) {
                 ${srcBadge[o.source] || ''}
                 <span class="pill-tag ${fr.cls}">${icon('shield')} ${fr.label}</span>
                 ${o.courier ? `<span class="pill-tag tag-neutral">${icon('truck')} ${esc(o.courier)}: ${esc(o.trackingCode)}</span>` : ''}
+                ${o.resellerPhone ? `<span class="pill-tag tag-success">🤝 ${esc(o.resellerName || 'Reseller')} (${esc(o.resellerPhone)}) • ${formatBDT(o.resellerCommission || 0)}</span>` : ''}
               </div>
               <div style="font-size:13px; color:var(--ink-primary);"><strong>${esc(o.customerName)}</strong> • <span class="font-mono">${esc(o.phone)}</span> • ${esc(o.address)}</div>
               <div style="font-size:12.5px; color:var(--ink-secondary);">
@@ -3434,6 +3491,7 @@ function renderMerchantOrdersListHTML(orders) {
               <select onchange="updateOrderStatus('${o.id}', this.value)" class="select-ctrl">
                 ${['Pending','Confirmed','Shipped','Delivered','Cancelled'].map(st => `<option value="${st}" ${o.status === st ? 'selected' : ''}>${st}</option>`).join('')}
               </select>
+              <a href="${esc(buildOrderWhatsAppUrl(o))}" target="_blank" rel="noopener" class="btn btn-success btn-sm">WhatsApp</a>
               <button onclick="openCourierModal('${o.id}')" class="btn btn-primary btn-sm">${icon('truck')} ${state.lang === 'en' ? 'Book Courier' : 'কুরিয়ার বুক'}</button>
               <button onclick="printInvoice('${o.id}','a4')" class="btn btn-outline btn-sm">${icon('printer')} ${state.lang === 'en' ? 'Invoice' : 'ইনভয়েস'}</button>
               <button onclick="printInvoice('${o.id}','label')" class="btn btn-outline btn-sm">${icon('tag')} ${state.lang === 'en' ? '4x6 Label' : '4x6 লেবেল'}</button>
@@ -3533,9 +3591,13 @@ function renderMerchantProducts(shop, products) {
           <img src="${esc(p.img)}" alt="${esc(p.name)}" style="width:68px; height:68px; border-radius:10px; object-fit:cover; background:#F1F5F9; flex-shrink:0;" onerror="this.onerror=null;this.src='${FALLBACK_IMG}'" />
           <div style="min-width:0; flex:1;">
             <div style="font-weight:700; font-size:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${esc(p.name)}</div>
-            <div style="font-size:12.5px; color:var(--brand-primary); font-weight:700; margin-top:2px;">${formatBDT(p.price)} • ${t('stockLabel')}: ${p.stock}</div>
-            <div style="display:flex; gap:6px; margin-top:8px;">
+            <div style="font-size:12.5px; color:var(--brand-primary); font-weight:700; margin-top:2px;">
+              ${formatBDT(p.price)} • ${t('stockLabel')}: ${p.stock}
+              ${Number(p.resellerCommission || 0) > 0 ? `<span style="color:#059669;"> • 🤝 ${formatBDT(p.resellerCommission)}</span>` : ''}
+            </div>
+            <div style="display:flex; gap:6px; margin-top:8px; flex-wrap:wrap;">
               <button onclick="openProductFormModal('${esc(shop.id)}','${esc(p.id)}')" class="btn btn-outline btn-sm" style="padding:4px 9px; font-size:11.5px;">${state.lang === 'en' ? 'Edit' : 'এডিট'}</button>
+              <button onclick="openAdCopyModal('${esc(p.id)}')" class="btn btn-soft btn-sm" style="padding:4px 9px; font-size:11.5px;">✨ ${state.lang === 'en' ? 'Ad Copy' : 'অ্যাড কপি'}</button>
               <button onclick="openFunnel('${esc(p.id)}')" class="btn btn-soft btn-sm" style="padding:4px 9px; font-size:11.5px;">${icon('zap')} ${state.lang === 'en' ? 'Funnel' : 'ফানেল'}</button>
               <button onclick="deleteProduct('${esc(p.id)}')" class="btn btn-danger-soft btn-sm" style="padding:4px 9px; font-size:11.5px;">${state.lang === 'en' ? 'Delete' : 'ডিলিট'}</button>
             </div>
@@ -3551,13 +3613,14 @@ function renderMerchantFunnel(shop, products) {
   return `
     <div style="display:flex; flex-direction:column; gap:14px;">
       <div style="font-size:13px; color:var(--ink-secondary);">
-        ${state.lang === 'en' ? 'Copy any 1-page funnel link for your Facebook/TikTok ad campaigns or customize the offer headline:' : 'ফেসবুক বুস্ট অ্যাডের জন্য যেকোনো পণ্যের ১-পেজ ল্যান্ডিং পেজ লিংক কপি করুন অথবা অফার হেডলাইন কাস্টমাইজ করুন:'}
+        ${state.lang === 'en' ? 'Copy any 1-page funnel link, generate ready Facebook ad copy, or customize the offer headline:' : 'ফেসবুক বুস্ট অ্যাডের জন্য ১-পেজ ফানেল লিংক কপি করুন, রেডি অ্যাড কপি বানান অথবা অফার হেডলাইন কাস্টমাইজ করুন:'}
       </div>
       ${products.map(p => `
         <div style="padding:16px; border-radius:var(--radius-md); border:1px solid var(--border-hairline); background:var(--bg-canvas); display:flex; flex-direction:column; gap:10px;">
-          <div class="flex-between">
+          <div class="flex-between" style="gap:8px; flex-wrap:wrap;">
             <div style="font-weight:700; font-size:14px;">${esc(p.name)} <span style="color:var(--brand-primary);">(${formatBDT(p.price)})</span></div>
-            <div style="display:flex; gap:8px;">
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button onclick="openAdCopyModal('${esc(p.id)}')" class="btn btn-soft btn-sm">✨ ${state.lang === 'en' ? 'Ad Copy' : 'ফেসবুক অ্যাড কপি'}</button>
               <button onclick="copyText(getFunnelLink('${esc(p.id)}'), '১-পেজ ল্যান্ডিং পেজ লিংক কপি হয়েছে!')" class="btn btn-primary btn-sm">${icon('copy')} ${state.lang === 'en' ? 'Copy Funnel Link' : 'ফানেল লিংক কপি'}</button>
               <button onclick="openFunnel('${esc(p.id)}')" class="btn btn-accent btn-sm">${icon('external')} ${state.lang === 'en' ? 'Preview' : 'প্রিভিউ'}</button>
             </div>
@@ -4541,6 +4604,9 @@ function openProductQuickView(productId, mode = 'market') {
           <button ${isOut ? 'disabled style="opacity:0.55; cursor:not-allowed;"' : ''} onclick="addToCart('${mode}','${p.id}', ui.quickViewQty); closeModal();" class="btn btn-outline">${icon('cart')} ${isOut ? (state.lang === 'en' ? 'Out of Stock' : 'স্টক শেষ') : t('addToCart')}</button>
           <button ${isOut ? 'disabled style="opacity:0.55; cursor:not-allowed;"' : ''} onclick="closeModal(); openFunnel('${p.id}')" class="btn btn-accent">${icon('zap')} ${t('onePageOrder')}</button>
         </div>
+        ${Number(p.resellerCommission || 0) > 0 ? `
+          <button type="button" onclick="openResellerModal('${esc(p.id)}')" class="btn btn-success btn-sm" style="margin-top:8px; width:100%; justify-content:center;">🤝 ${state.lang === 'en' ? `Resell & Earn ${formatBDT(p.resellerCommission)}/Sale` : `বিনা পুঁজিতে রিসেল করে ${formatBDT(p.resellerCommission)} আয় করুন`}</button>
+        ` : ''}
         <button type="button" onclick="copyText(getFunnelLink('${esc(p.id)}'), '${state.lang === 'en' ? 'Funnel link copied!' : 'ফানেল লিংক কপি হয়েছে!'}')" class="btn btn-ghost btn-sm" style="margin-top:8px; width:100%; justify-content:center;">${icon('copy', 13)} ${state.lang === 'en' ? 'Copy 1-Page Funnel Link' : '১-পেজ ফানেল লিংক কপি করুন'}</button>
       </div>
     </div>
@@ -4810,6 +4876,109 @@ async function confirmCourierBooking(orderId) {
   render();
 }
 
+function buildOrderWhatsAppUrl(o) {
+  const digits = String(o.phone || '').replace(/\D/g, '');
+  const waNum = digits.startsWith('88') ? digits : ('88' + digits);
+  const sh = state.shops.find(s => s.id === o.shopId);
+  const trackInfo = o.trackingCode ? ` কুরিয়ার: ${o.courier} (${o.trackingCode})` : '';
+  const msg = `আসসালামু আলাইকুম ${o.customerName}, আপনার ${sh?.name || 'Smart Shop'} অর্ডার #${o.id}-এর বর্তমান স্ট্যাটাস: *${o.status}*। মোট: ${formatBDT(o.total)}।${trackInfo} ধন্যবাদ!`;
+  return `https://wa.me/${waNum}?text=${encodeURIComponent(msg)}`;
+}
+
+function openResellerModal(productId) {
+  const p = state.products.find(x => x.id === productId);
+  if (!p) return;
+  const comm = Number(p.resellerCommission || 0);
+  showModal(`
+    <div class="flex-between" style="margin-bottom:14px;">
+      <h3 style="margin:0; font-size:18px; font-weight:800;">🤝 ${state.lang === 'en' ? 'Resell & Earn Without Investment' : 'বিনা পুঁজিতে বিক্রি করে আয় করুন'}</h3>
+      <button onclick="closeModal()" style="font-size:18px; color:var(--ink-muted);">✕</button>
+    </div>
+    <div style="padding:12px; border-radius:var(--radius-sm); background:#ECFDF5; border:1px solid #A7F3D0; margin-bottom:14px; font-size:13px; color:#065F46;">
+      <strong>${esc(p.name)}</strong> (${formatBDT(p.price)}) — ${state.lang === 'en' ? 'Commission per sale:' : 'প্রতি অর্ডারে আপনার কমিশন:'} <strong>${formatBDT(comm)}</strong>
+    </div>
+    <form onsubmit="generateResellerLink(event, '${esc(p.id)}')" style="display:flex; flex-direction:column; gap:10px;">
+      <div>
+        <label class="field-label">${state.lang === 'en' ? 'Your Name *' : 'আপনার নাম *'}</label>
+        <input id="rs-name" required placeholder="${state.lang === 'en' ? 'e.g. Karim Ahmed' : 'যেমন: করিম আহমেদ'}" class="input-ctrl" />
+      </div>
+      <div>
+        <label class="field-label">${state.lang === 'en' ? 'Your bKash / Nagad Number *' : 'আপনার বিকাশ / নগদ নম্বর *'}</label>
+        <input id="rs-phone" required placeholder="017XXXXXXXX" class="input-ctrl font-mono" />
+      </div>
+      <button type="submit" class="btn btn-primary">${state.lang === 'en' ? 'Generate My Reseller Link' : 'আমার রিসেলার লিংক তৈরি করুন'}</button>
+    </form>
+    <div id="rs-result" style="display:none; margin-top:14px; padding:12px; border-radius:var(--radius-sm); background:var(--bg-canvas); border:1px solid var(--border-hairline);">
+      <div style="font-size:12px; font-weight:700; margin-bottom:6px;">${state.lang === 'en' ? 'Share this link anywhere (Facebook / WhatsApp):' : 'এই লিংকটি ফেসবুক/হোয়াটসঅ্যাপে শেয়ার করুন:'}</div>
+      <input id="rs-link-out" readonly class="input-ctrl font-mono" style="font-size:12px; margin-bottom:8px;" />
+      <div style="display:flex; gap:8px;">
+        <button type="button" onclick="copyText(document.getElementById('rs-link-out').value, 'রিসেলার লিংক কপি হয়েছে!')" class="btn btn-dark btn-sm">${icon('copy', 13)} ${state.lang === 'en' ? 'Copy Link' : 'কপি করুন'}</button>
+        <a id="rs-wa-share" href="#" target="_blank" rel="noopener" class="btn btn-success btn-sm">WhatsApp-এ শেয়ার</a>
+      </div>
+    </div>
+  `);
+}
+
+function generateResellerLink(e, productId) {
+  e.preventDefault();
+  const rname = document.getElementById('rs-name').value.trim();
+  const rphone = document.getElementById('rs-phone').value.trim();
+  if (!rname || !isValidBDPhone(rphone)) {
+    return toast(state.lang === 'en' ? 'Enter your name and valid 11-digit BD mobile' : 'আপনার নাম ও সঠিক ১১ ডিজিটের বিকাশ/নগদ নম্বর দিন', 'error');
+  }
+  const baseFunnel = getFunnelLink(productId);
+  const joiner = baseFunnel.includes('?') ? '&' : '?';
+  const link = `${baseFunnel}${joiner}ref=${encodeURIComponent(rphone)}&rname=${encodeURIComponent(rname)}`;
+  const resBox = document.getElementById('rs-result');
+  const inp = document.getElementById('rs-link-out');
+  const wa = document.getElementById('rs-wa-share');
+  const prod = state.products.find(x => x.id === productId);
+  if (inp) inp.value = link;
+  if (wa) wa.href = `https://wa.me/?text=${encodeURIComponent(`🔥 ${prod?.name || 'অফার'} মাত্র ${formatBDT(prod?.price || 0)}! অর্ডার করতে লিংকে ক্লিক করুন: ${link}`)}`;
+  if (resBox) resBox.style.display = 'block';
+  copyText(link, state.lang === 'en' ? 'Reseller link copied!' : 'আপনার রিসেলার লিংক তৈরি ও কপি হয়েছে!');
+}
+
+function openAdCopyModal(productId) {
+  const p = state.products.find(x => x.id === productId);
+  if (!p) return;
+  const sh = state.shops.find(s => s.id === p.shopId);
+  const link = getFunnelLink(p.id);
+  const disc = p.oldPrice > p.price ? Math.round((1 - p.price / p.oldPrice) * 100) : 0;
+  const bullets = (p.funnelBenefits || ['১০০% অরিজিনাল পণ্য', 'ক্যাশ অন ডেলিভারি সুবিধা']).slice(0, 4).map(b => `✅ ${b}`).join('\n');
+  const copies = [
+    {
+      title: state.lang === 'en' ? '1. High-Converting Facebook Boost Copy' : '১. ফেসবুক বুস্টের জন্য আকর্ষণীয় অ্যাড কপি',
+      text: `🔥 ${disc ? `${disc}% বিশেষ ছাড়ে ` : ''}${p.name}!\n\n${p.funnelHeadline || ''}\n\n${bullets}\n\n💰 অফার মূল্য: মাত্র ${formatBDT(p.price)}${p.oldPrice > p.price ? ` (আগের দাম ${formatBDT(p.oldPrice)})` : ''}\n🚚 সারাদেশে হোম ডেলিভারি ও হাতে পেয়ে পেমেন্ট!\n\n👇 ১ মিনিটে অর্ডার করতে ক্লিক করুন:\n${link}\n📞 হটলাইন: ${sh?.phone || getPlatformPhone()}`
+    },
+    {
+      title: state.lang === 'en' ? '2. Urgent Flash Offer / Reels Caption' : '২. শর্ট আর্জেন্সি অফার / রিয়েলস ক্যাপশন',
+      text: `⚡ স্টক সীমিত — আজকের স্পেশাল ডিল!\n👉 ${p.name} এখন মাত্র ${formatBDT(p.price)}!\nসাবমিট করলেই দ্রুত ডেলিভারি (${sh?.name || 'Smart Shop'})।\nঅর্ডার লিংক: ${link}`
+    },
+    {
+      title: state.lang === 'en' ? '3. English International Ad Copy' : '৩. ইংরেজি অ্যাড কপি (Corporate / Youth)',
+      text: `✨ Upgrade your lifestyle with ${p.name}!\nOnly ${formatBDT(p.price)}${disc ? ` (${disc}% OFF Today)` : ''} • Cash on Delivery across all 64 districts of Bangladesh.\nOrder directly in 30 seconds: ${link}`
+    }
+  ];
+  showModal(`
+    <div class="flex-between" style="margin-bottom:14px;">
+      <h3 style="margin:0; font-size:18px; font-weight:800;">✨ ${state.lang === 'en' ? 'Smart Ad Copy Studio' : 'স্মার্ট ফেসবুক অ্যাড কপি জেনারেটর'}</h3>
+      <button onclick="closeModal()" style="font-size:18px; color:var(--ink-muted);">✕</button>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:12px; max-height:72vh; overflow-y:auto;">
+      ${copies.map((c, idx) => `
+        <div style="padding:12px; border-radius:var(--radius-sm); background:var(--bg-canvas); border:1px solid var(--border-hairline);">
+          <div class="flex-between" style="margin-bottom:6px;">
+            <strong style="font-size:13px;">${c.title}</strong>
+            <button type="button" onclick="copyText(document.getElementById('ad-copy-${idx}').value, 'অ্যাড কপি কপি হয়েছে!')" class="btn btn-primary btn-sm" style="padding:3px 10px; font-size:11.5px;">${icon('copy', 12)} কপি</button>
+          </div>
+          <textarea id="ad-copy-${idx}" rows="5" readonly class="input-ctrl" style="font-size:12px; line-height:1.5; resize:vertical;">${esc(c.text)}</textarea>
+        </div>
+      `).join('')}
+    </div>
+  `, true);
+}
+
 function openProductFormModal(shopId, productId = null) {
   if (!productId && !checkShopProductLimit(shopId)) return;
   const p = productId ? state.products.find(x => x.id === productId) : null;
@@ -4830,7 +4999,7 @@ function openProductFormModal(shopId, productId = null) {
         <div><label class="field-label">${state.lang === 'en' ? 'Old Price (৳)' : 'পূর্বের দাম (৳)'}</label><input id="pf-oldprice" type="number" min="0" value="${p ? (p.oldPrice || '') : ''}" placeholder="Optional" class="input-ctrl" /></div>
         <div><label class="field-label">${state.lang === 'en' ? 'Stock *' : 'স্টক *'}</label><input id="pf-stock" type="number" min="0" required value="${p ? p.stock : 20}" class="input-ctrl" /></div>
       </div>
-      <div class="grid-2">
+      <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px;">
         <div>
           <label class="field-label">${state.lang === 'en' ? 'Category' : 'ক্যাটাগরি'}</label>
           <select id="pf-cat" class="input-ctrl">
@@ -4840,6 +5009,10 @@ function openProductFormModal(shopId, productId = null) {
         <div>
           <label class="field-label">${state.lang === 'en' ? 'Offer Timer (min)' : 'অফার টাইমার (মিনিট)'}</label>
           <input id="pf-fmin" type="number" min="5" max="1440" value="${p ? (p.funnelMinutes || 45) : 45}" class="input-ctrl" />
+        </div>
+        <div>
+          <label class="field-label">${state.lang === 'en' ? 'Reseller Comm. (৳)' : 'রিসেলার কমিশন (৳)'}</label>
+          <input id="pf-reseller" type="number" min="0" value="${p ? (p.resellerCommission || 0) : 0}" placeholder="0" class="input-ctrl" />
         </div>
       </div>
       <div>
@@ -4919,6 +5092,7 @@ async function saveProductForm(e, shopId, productId) {
     img: document.getElementById('pf-img').value.trim() || FALLBACK_IMG,
     funnelHeadline: fHead || (name + ' — সীমিত সময়ের বিশেষ অফার!'),
     funnelMinutes: fMin,
+    resellerCommission: Math.max(0, Number(document.getElementById('pf-reseller')?.value || 0)),
     funnelBenefits: fBenRaw.length ? fBenRaw : ['১০০% অরিজিনাল পণ্য', 'ক্যাশ অন ডেলিভারি সুবিধা', 'সারাদেশে দ্রুত হোম ডেলিভারি']
   };
   if (ui.apiConnected) {
