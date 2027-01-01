@@ -1354,6 +1354,7 @@ const I18N = {
     verifiedShopsSub: 'প্রতিটি দোকানের নিজস্ব স্টোরফ্রন্ট লিংক ও কুপন সুবিধা রয়েছে',
     pricingTitle: 'মার্চেন্ট সাবস্ক্রিপশন প্ল্যান',
     pricingSub: 'কোনো হিডেন চার্জ বা সেলস কমিশন নেই — শুধু মাসিক ফিক্সড ফি।',
+    allDivisions: 'সব বিভাগ',
     allDistricts: 'সব জেলা',
     allCats: 'সব ক্যাটাগরি',
     addToCart: 'কার্টে যোগ',
@@ -1395,6 +1396,7 @@ const I18N = {
     verifiedShopsSub: 'Every merchant gets a standalone branded storefront and coupon engine',
     pricingTitle: 'Transparent Merchant Plans',
     pricingSub: 'Zero sales commission — keep 100% of your revenue with a flat monthly plan.',
+    allDivisions: 'All Divisions',
     allDistricts: 'All Districts',
     allCats: 'All Categories',
     addToCart: 'Add to Cart',
@@ -1665,6 +1667,7 @@ let ui = {
   search: '',
   storeSearch: '',
   category: 'ALL',
+  division: 'ALL',
   district: 'ALL',
   sortBy: 'popular',
   onlyWishlist: false,
@@ -1957,28 +1960,68 @@ async function initFirebase() {
   }
 }
 
-const BD_DISTRICTS = [
-  'ঢাকা', 'গাজীপুর', 'নারায়ণগঞ্জ', 'নরসিংদী', 'মুন্সিগঞ্জ', 'মানিকগঞ্জ', 'টাঙ্গাইল', 'কিশোরগঞ্জ', 'ফরিদপুর', 'গোপালগঞ্জ', 'মাদারীপুর', 'রাজবাড়ী', 'শরীয়তপুর',
-  'চট্টগ্রাম', 'কক্সবাজার', 'কুমিল্লা', 'ব্রাহ্মণবাড়িয়া', 'চাঁদপুর', 'ফেনী', 'লক্ষ্মীপুর', 'নোয়াখালী', 'রাঙ্গামাটি', 'খাগড়াছড়ি', 'বান্দরবান',
-  'রাজশাহী', 'বগুড়া', 'পাবনা', 'সিরাজগঞ্জ', 'নাটোর', 'নওগাঁ', 'চাঁপাইনবাবগঞ্জ', 'জয়পুরহাট',
-  'খুলনা', 'যশোর', 'সাতক্ষীরা', 'বাগেরহাট', 'কুষ্টিয়া', 'চুয়াডাঙ্গা', 'মেহেরপুর', 'ঝিনাইদহ', 'মাগুরা', 'নড়াইল',
-  'বরিশাল', 'ভোলা', 'পটুয়াখালী', 'পিরোজপুর', 'ঝালকাঠি', 'বরগুনা',
-  'সিলেট', 'মৌলভীবাজার', 'হবিগঞ্জ', 'সুনামগঞ্জ',
-  'রংপুর', 'দিনাজপুর', 'কুড়িগ্রাম', 'গাইবান্ধা', 'নীলফামারী', 'লালমনিরহাট', 'ঠাকুরগাঁও', 'পঞ্চগড়',
-  'ময়মনসিংহ', 'জামালপুর', 'শেরপুর', 'নেত্রকোনা'
-];
+const BD_DIVISIONS = {
+  'ঢাকা': ['ঢাকা', 'গাজীপুর', 'নারায়ণগঞ্জ', 'নরসিংদী', 'মুন্সিগঞ্জ', 'মানিকগঞ্জ', 'টাঙ্গাইল', 'কিশোরগঞ্জ', 'ফরিদপুর', 'গোপালগঞ্জ', 'মাদারীপুর', 'রাজবাড়ী', 'শরীয়তপুর'],
+  'চট্টগ্রাম': ['চট্টগ্রাম', 'কক্সবাজার', 'কুমিল্লা', 'ব্রাহ্মণবাড়িয়া', 'চাঁদপুর', 'ফেনী', 'লক্ষ্মীপুর', 'নোয়াখালী', 'রাঙ্গামাটি', 'খাগড়াছড়ি', 'বান্দরবান'],
+  'রাজশাহী': ['রাজশাহী', 'বগুড়া', 'পাবনা', 'সিরাজগঞ্জ', 'নাটোর', 'নওগাঁ', 'চাঁপাইনবাবগঞ্জ', 'জয়পুরহাট'],
+  'খুলনা': ['খুলনা', 'যশোর', 'সাতক্ষীরা', 'বাগেরহাট', 'কুষ্টিয়া', 'চুয়াডাঙ্গা', 'মেহেরপুর', 'ঝিনাইদহ', 'মাগুরা', 'নড়াইল'],
+  'বরিশাল': ['বরিশাল', 'ভোলা', 'পটুয়াখালী', 'পিরোজপুর', 'ঝালকাঠি', 'বরগুনা'],
+  'সিলেট': ['সিলেট', 'মৌলভীবাজার', 'হবিগঞ্জ', 'সুনামগঞ্জ'],
+  'রংপুর': ['রংপুর', 'দিনাজপুর', 'কুড়িগ্রাম', 'গাইবান্ধা', 'নীলফামারী', 'লালমনিরহাট', 'ঠাকুরগাঁও', 'পঞ্চগড়'],
+  'ময়মনসিংহ': ['ময়মনসিংহ', 'জামালপুর', 'শেরপুর', 'নেত্রকোনা']
+};
+const BD_DISTRICTS = Object.values(BD_DIVISIONS).flat();
 
-function renderDistrictOptions(selected = 'ঢাকা', includeAll = false, activeShops = []) {
+function getDivisionForDistrict(dist) {
+  if (!dist || dist === 'ALL') return 'ঢাকা';
+  for (const [div, dists] of Object.entries(BD_DIVISIONS)) {
+    if (dists.includes(dist)) return div;
+  }
+  return 'ঢাকা';
+}
+
+function renderDivisionOptions(selected = 'ঢাকা', includeAll = false, activeShops = []) {
+  const counts = {};
+  activeShops.forEach(s => {
+    const div = s.division || getDivisionForDistrict(s.district);
+    if (div) counts[div] = (counts[div] || 0) + 1;
+  });
+  let html = includeAll ? `<option value="ALL" ${selected === 'ALL' ? 'selected' : ''}>${t('allDivisions')}</option>` : '';
+  html += Object.keys(BD_DIVISIONS).map(div => {
+    const c = counts[div];
+    const base = includeAll ? (state.lang === 'en' ? `${div} Div` : `${div} বিভাগ`) : div;
+    const label = includeAll && c ? `${base} (${c})` : base;
+    return `<option value="${esc(div)}" ${selected === div ? 'selected' : ''}>${esc(label)}</option>`;
+  }).join('');
+  return html;
+}
+
+function renderDistrictOptions(selected = 'ঢাকা', includeAll = false, activeShops = [], division = '') {
   const counts = {};
   activeShops.forEach(s => { if (s.district) counts[s.district] = (counts[s.district] || 0) + 1; });
-  const merged = Array.from(new Set([...BD_DISTRICTS, ...Object.keys(counts)]));
+  let pool;
+  if (division && division !== 'ALL' && BD_DIVISIONS[division]) {
+    pool = [...BD_DIVISIONS[division]];
+  } else {
+    pool = Array.from(new Set([...BD_DISTRICTS, ...Object.keys(counts)]));
+  }
+  if (selected && selected !== 'ALL' && !pool.includes(selected)) pool.push(selected);
   let html = includeAll ? `<option value="ALL" ${selected === 'ALL' ? 'selected' : ''}>${t('allDistricts')}</option>` : '';
-  html += merged.map(d => {
+  html += pool.map(d => {
     const c = counts[d];
     const label = includeAll && c ? `${d} (${c})` : d;
     return `<option value="${esc(d)}" ${selected === d ? 'selected' : ''}>${esc(label)}</option>`;
   }).join('');
   return html;
+}
+
+function onDivisionSelectChange(division, districtSelectId, fallbackDistrict = '') {
+  const distEl = document.getElementById(districtSelectId);
+  if (!distEl) return;
+  const allowed = BD_DIVISIONS[division] || BD_DISTRICTS;
+  const nextDist = allowed.includes(fallbackDistrict) ? fallbackDistrict : (allowed[0] || 'ঢাকা');
+  distEl.innerHTML = renderDistrictOptions(nextDist, false, [], division);
+  distEl.value = nextDist;
 }
 
 function toggleWishlist(productId, evt) {
@@ -2353,6 +2396,8 @@ function getFilteredMarketplaceProducts() {
     if (!sh || !sh.showInMarketplace) return false;
     if (ui.onlyWishlist && !ui.wishlist.includes(p.id)) return false;
     if (ui.category !== 'ALL' && p.category !== ui.category) return false;
+    const shDiv = sh.division || getDivisionForDistrict(sh.district);
+    if (ui.division !== 'ALL' && shDiv !== ui.division) return false;
     if (ui.district !== 'ALL' && sh.district !== ui.district) return false;
     if (ui.search.trim()) {
       const q = ui.search.toLowerCase();
@@ -2631,8 +2676,11 @@ function renderMarketplace() {
                 <option value="price_asc" ${ui.sortBy === 'price_asc' ? 'selected' : ''}>${state.lang === 'en' ? 'Price: Low to High' : 'দাম: কম থেকে বেশি'}</option>
                 <option value="price_desc" ${ui.sortBy === 'price_desc' ? 'selected' : ''}>${state.lang === 'en' ? 'Price: High to Low' : 'দাম: বেশি থেকে কম'}</option>
               </select>
-              <select onchange="ui.district=this.value; render();" class="select-ctrl" aria-label="Filter by district">
-                ${renderDistrictOptions(ui.district, true, activeShops)}
+              <select onchange="ui.division=this.value; if(ui.division!=='ALL' && !(BD_DIVISIONS[ui.division]||[]).includes(ui.district)) ui.district='ALL'; render();" class="select-ctrl" aria-label="Filter by division">
+                ${renderDivisionOptions(ui.division, true, activeShops)}
+              </select>
+              <select onchange="ui.district=this.value; if(this.value!=='ALL' && ui.division==='ALL') ui.division=getDivisionForDistrict(this.value); render();" class="select-ctrl" aria-label="Filter by district">
+                ${renderDistrictOptions(ui.district, true, activeShops, ui.division)}
               </select>
               <button onclick="ui.onlyWishlist=!ui.onlyWishlist; render();" class="filter-pill ${ui.onlyWishlist ? 'active' : ''}" style="display:inline-flex; align-items:center; gap:5px;">
                 ${ui.onlyWishlist ? icon('heartFilled') : icon('heart')}
@@ -3787,7 +3835,8 @@ function renderMerchantSettings(shop) {
       <div><label class="field-label">${state.lang === 'en' ? 'Store Name' : 'দোকানের নাম'}</label><input id="s-name" value="${esc(shop.name)}" class="input-ctrl" required /></div>
       <div><label class="field-label">${state.lang === 'en' ? 'Store URL Slug' : 'পার্সোনাল লিংক (Slug)'}</label><input id="s-slug" value="${esc(shop.slug)}" class="input-ctrl font-mono" required /></div>
       <div><label class="field-label">${state.lang === 'en' ? 'Tagline' : 'ট্যাগলাইন'}</label><input id="s-tagline" value="${esc(shop.tagline || '')}" class="input-ctrl" /></div>
-      <div><label class="field-label">${state.lang === 'en' ? 'District' : 'জেলা'}</label><select id="s-district" class="input-ctrl">${renderDistrictOptions(shop.district)}</select></div>
+      <div><label class="field-label">${state.lang === 'en' ? 'Division' : 'বিভাগ'}</label><select id="s-division" onchange="onDivisionSelectChange(this.value, 's-district', '${esc(shop.district)}')" class="input-ctrl">${renderDivisionOptions(shop.division || getDivisionForDistrict(shop.district))}</select></div>
+      <div><label class="field-label">${state.lang === 'en' ? 'District' : 'জেলা'}</label><select id="s-district" class="input-ctrl">${renderDistrictOptions(shop.district, false, [], shop.division || getDivisionForDistrict(shop.district))}</select></div>
       <div><label class="field-label">${state.lang === 'en' ? 'Brand Color' : 'থিম কালার'}</label><input id="s-theme" type="color" value="${esc(shop.theme)}" class="input-ctrl" style="height:42px; padding:4px;" /></div>
       <div><label class="field-label">${state.lang === 'en' ? 'Hotline / WhatsApp' : 'WhatsApp / ফোন'}</label><input id="s-phone" value="${esc(shop.phone)}" class="input-ctrl" /></div>
       <div><label class="field-label">${state.lang === 'en' ? 'bKash Number' : 'বিকাশ নম্বর'}</label><input id="s-bkash" value="${esc(shop.bkash)}" class="input-ctrl" /></div>
@@ -4885,9 +4934,19 @@ function openNewShopModal(defaultPlan = null) {
         <label class="field-label">${state.lang === 'en' ? 'Store URL Slug *' : 'পার্সোনাল লিংক (ইংরেজি Slug) *'}</label>
         <input id="ns-slug" required placeholder="rahman-fashion" class="input-ctrl font-mono" />
       </div>
+      <div>
+        <label class="field-label">${state.lang === 'en' ? 'Mobile / WhatsApp *' : 'মোবাইল / WhatsApp *'}</label>
+        <input id="ns-phone" required placeholder="017XXXXXXXX" class="input-ctrl" />
+      </div>
       <div class="grid-2">
-        <div><label class="field-label">${state.lang === 'en' ? 'Mobile / WhatsApp *' : 'মোবাইল / WhatsApp *'}</label><input id="ns-phone" required placeholder="017XXXXXXXX" class="input-ctrl" /></div>
-        <div><label class="field-label">${state.lang === 'en' ? 'District' : 'জেলা'}</label><select id="ns-dist" class="input-ctrl">${renderDistrictOptions('ঢাকা')}</select></div>
+        <div>
+          <label class="field-label">${state.lang === 'en' ? 'Division *' : 'বিভাগ *'}</label>
+          <select id="ns-div" onchange="onDivisionSelectChange(this.value, 'ns-dist')" class="input-ctrl">${renderDivisionOptions('ঢাকা')}</select>
+        </div>
+        <div>
+          <label class="field-label">${state.lang === 'en' ? 'District *' : 'জেলা *'}</label>
+          <select id="ns-dist" class="input-ctrl">${renderDistrictOptions('ঢাকা', false, [], 'ঢাকা')}</select>
+        </div>
       </div>
       <div class="grid-2">
         <div>
@@ -4938,6 +4997,7 @@ async function createNewShop(e) {
   const phone = document.getElementById('ns-phone').value.trim();
   if (!isValidBDPhone(phone)) return toast(state.lang === 'en' ? 'Enter a valid 11-digit BD mobile (e.g. 017XXXXXXXX)' : 'সঠিক ১১ ডিজিটের মোবাইল নম্বর দিন (যেমন: 017XXXXXXXX)', 'error');
   const district = document.getElementById('ns-dist').value.trim() || 'ঢাকা';
+  const division = document.getElementById('ns-div')?.value.trim() || getDivisionForDistrict(district);
   const theme = document.getElementById('ns-color').value;
   const plan = document.getElementById('ns-plan').value;
   const planPrice = getPlanPrice(plan);
@@ -4952,7 +5012,7 @@ async function createNewShop(e) {
   let newShop;
   if (ui.apiConnected) {
     try {
-      newShop = await api('POST', '/api/shops', { name, slug, district, theme, phone, plan });
+      newShop = await api('POST', '/api/shops', { name, slug, division, district, theme, phone, plan });
       state.shops.unshift(newShop);
     } catch (err) {
       return toast(err.message, 'error');
@@ -4960,7 +5020,7 @@ async function createNewShop(e) {
   } else {
     const trialEndsAt = plan === 'Free Trial' ? new Date(Date.now() + 30 * 86400000).toISOString() : '';
     newShop = {
-      id: 'shop_' + Date.now(), name, slug, district, theme, phone, bkash: phone, nagad: phone,
+      id: 'shop_' + Date.now(), name, slug, division, district, theme, phone, bkash: phone, nagad: phone,
       dhakaFee: 60, outsideFee: 120, couponCode: 'WELCOME10', couponPercent: 10,
       plan,
       status: isPaid ? 'pending' : 'active',
@@ -5545,6 +5605,7 @@ async function saveShopSettings(e, shopId) {
     name: document.getElementById('s-name').value.trim(),
     slug: document.getElementById('s-slug').value.trim().toLowerCase().replace(/[^a-z0-9-]/g, '') || s.slug,
     tagline: document.getElementById('s-tagline').value.trim(),
+    division: document.getElementById('s-division')?.value.trim() || getDivisionForDistrict(document.getElementById('s-district').value.trim()),
     district: document.getElementById('s-district').value.trim(),
     theme: document.getElementById('s-theme').value,
     phone: document.getElementById('s-phone').value.trim(),
