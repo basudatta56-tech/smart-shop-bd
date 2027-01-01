@@ -6,6 +6,15 @@
   <title>Smart Shop — Hybrid E-Commerce SaaS &amp; Marketplace</title>
   <meta name="description" content="Launch your branded online store in 2 minutes with a dedicated store link, 1-page high-converting funnels, incomplete order recovery, and courier fraud protection." />
   <meta name="theme-color" content="#0A4DA2" />
+  <link rel="canonical" href="https://basudatta56-tech.github.io/smart-shop-bd/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="bn_BD" />
+  <meta property="og:title" content="Smart Shop — Hybrid E-Commerce SaaS &amp; Marketplace Bangladesh" />
+  <meta property="og:description" content="২ মিনিটে আপনার নিজের অনলাইন শপ খুলুন — ৬৪ জেলায় ডেলিভারি, ১-পেজ ফানেল, বিকাশ/নগদ ও কুরিয়ার ফ্রড প্রোটেকশন।" />
+  <meta property="og:url" content="https://basudatta56-tech.github.io/smart-shop-bd/" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Smart Shop — Hybrid E-Commerce SaaS &amp; Marketplace" />
+  <meta name="twitter:description" content="Launch your branded online store in 2 minutes across 64 districts of Bangladesh." />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230A4DA2'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%23fff' font-family='sans-serif' font-weight='800' font-size='28'%3ESS%3C/text%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -1347,9 +1356,14 @@ const I18N = {
   }
 };
 
+const DEMO_SHOP_IDS = new Set(['shop_saif', 'shop_nondini', 'shop_organic', 'shop_tech']);
+
 function defaultSeed() {
   return {
     adminPin: '1234',
+    ownerEmail: '',
+    platformPhone: '01718977479',
+    hideDemoData: false,
     lang: 'bn',
     shops: [
       {
@@ -1678,6 +1692,26 @@ async function fbDeleteDoc(col, id) {
   }
 }
 
+function getPlatformPhone() {
+  return state.platformPhone || '01718977479';
+}
+
+function getPublicActiveShops() {
+  return state.shops.filter(s => s.status === 'active' && (!state.hideDemoData || !DEMO_SHOP_IDS.has(s.id)));
+}
+
+function getAppConfigPayload(overrides = {}) {
+  return {
+    seeded: true,
+    adminPin: state.adminPin || '1234',
+    ownerEmail: state.ownerEmail || '',
+    platformPhone: getPlatformPhone(),
+    hideDemoData: Boolean(state.hideDemoData),
+    updatedAt: new Date().toISOString(),
+    ...overrides
+  };
+}
+
 async function fbSyncSnapshotToFirestore(snapshot) {
   if (!ui.firebaseConnected || !fbCtx.db || !fbCtx.modStore) return;
   const { writeBatch, doc } = fbCtx.modStore;
@@ -1687,7 +1721,14 @@ async function fbSyncSnapshotToFirestore(snapshot) {
   (snapshot.orders || []).forEach(o => ops.push(['orders', o.id, o]));
   (snapshot.incompleteOrders || []).forEach(i => ops.push(['incompleteOrders', i.id, i]));
   (snapshot.payments || []).forEach(p => ops.push(['payments', p.id, p]));
-  ops.push(['appConfig', 'settings', { seeded: true, adminPin: snapshot.adminPin || '1234', ownerEmail: snapshot.ownerEmail || '', updatedAt: new Date().toISOString() }]);
+  ops.push(['appConfig', 'settings', {
+    seeded: true,
+    adminPin: snapshot.adminPin || '1234',
+    ownerEmail: snapshot.ownerEmail || '',
+    platformPhone: snapshot.platformPhone || '01718977479',
+    hideDemoData: Boolean(snapshot.hideDemoData),
+    updatedAt: new Date().toISOString()
+  }]);
   for (let i = 0; i < ops.length; i += 400) {
     const batch = writeBatch(fbCtx.db);
     ops.slice(i, i + 400).forEach(([c, id, d]) => {
@@ -1780,7 +1821,9 @@ async function initFirebase() {
       if (incompleteOrders.length || ui.user) state.incompleteOrders = incompleteOrders;
       if (payments.length || ui.user) state.payments = payments;
       if (cfg.adminPin) state.adminPin = cfg.adminPin;
-      if (cfg.ownerEmail) state.ownerEmail = cfg.ownerEmail;
+      if (cfg.ownerEmail !== undefined) state.ownerEmail = cfg.ownerEmail;
+      if (cfg.platformPhone) state.platformPhone = cfg.platformPhone;
+      if (typeof cfg.hideDemoData === 'boolean') state.hideDemoData = cfg.hideDemoData;
     }
 
     const noopErr = () => {};
@@ -2113,7 +2156,7 @@ function renderMobileNav() {
 }
 
 function getFilteredMarketplaceProducts() {
-  const activeShops = state.shops.filter(s => s.status === 'active');
+  const activeShops = getPublicActiveShops();
   const activeShopMap = Object.fromEntries(activeShops.map(s => [s.id, s]));
   const list = state.products.filter(p => {
     const sh = activeShopMap[p.shopId];
@@ -2138,7 +2181,7 @@ function handleSearchInput(val) {
   const countEl = document.getElementById('marketplace-products-count');
   if (grid && countEl) {
     const products = getFilteredMarketplaceProducts();
-    const activeShopMap = Object.fromEntries(state.shops.filter(s => s.status === 'active').map(s => [s.id, s]));
+    const activeShopMap = Object.fromEntries(getPublicActiveShops().map(s => [s.id, s]));
     countEl.textContent = `(${products.length})`;
     grid.innerHTML = renderProductCardsHTML(products, activeShopMap, 'market');
   } else {
@@ -2194,7 +2237,7 @@ function renderProductCardsHTML(products, shopMap, mode) {
 
 /* ----------------- VIEW 1: HYBRID MARKETPLACE ----------------- */
 function renderMarketplace() {
-  const activeShops = state.shops.filter(s => s.status === 'active');
+  const activeShops = getPublicActiveShops();
   const activeShopMap = Object.fromEntries(activeShops.map(s => [s.id, s]));
   const products = getFilteredMarketplaceProducts();
   const cartCount = ui.marketCart.reduce((a, b) => a + b.qty, 0);
@@ -2524,11 +2567,14 @@ function renderMarketplace() {
             </ul>
           </div>
           <div>
-            <h4 class="footer-heading">${state.lang === 'en' ? 'Governance & Admin' : 'অ্যাডমিন ও সাপোর্ট'}</h4>
+            <h4 class="footer-heading">${state.lang === 'en' ? 'Policies & Support' : 'নীতিমালা ও সাপোর্ট'}</h4>
             <ul class="footer-links">
+              <li><button onclick="openPolicyModal('privacy')">${state.lang === 'en' ? 'Privacy Policy' : 'গোপনীয়তা নীতি (Privacy)'}</button></li>
+              <li><button onclick="openPolicyModal('terms')">${state.lang === 'en' ? 'Terms & Conditions' : 'ব্যবহারের শর্তাবলি (Terms)'}</button></li>
+              <li><button onclick="openPolicyModal('refund')">${state.lang === 'en' ? 'Return & Refund Policy' : 'রিটার্ন ও রিফান্ড নীতি'}</button></li>
               <li><button onclick="openAdminPinModal()">${icon('lock')} ${state.lang === 'en' ? 'Owner / Admin Console' : 'মালিক / অ্যাডমিন প্যানেল'}</button></li>
-              <li><button onclick="toggleLang()">${icon('globe')} ${state.lang === 'en' ? 'Switch to বাংলা' : 'Switch to English'}</button></li>
-              <li><span style="color:#64748B;">Hotline: 01718-977479</span></li>
+              <li><a href="tel:${esc(getPlatformPhone())}" style="color:#93C5FD; font-weight:600;">Hotline: ${esc(getPlatformPhone())}</a></li>
+              <li><a href="https://wa.me/88${esc(getPlatformPhone())}" target="_blank" rel="noopener" style="color:#6EE7B7; font-weight:600;">WhatsApp Support (${esc(getPlatformPhone())})</a></li>
             </ul>
           </div>
         </div>
@@ -2825,11 +2871,13 @@ function renderFunnelPage() {
             ${icon('check')} ${state.lang === 'en' ? 'Confirm Order Now' : 'অর্ডার কনফার্ম করুন'}
           </button>
 
-          <p style="font-size:11.5px; color:var(--ink-muted); text-align:center; margin:0;">
-            ${state.lang === 'en'
-              ? 'Demo tip: Enter a name and 6+ digit phone number without submitting and wait 1.5s — it auto-captures into the Merchant Panel Incomplete tab.'
-              : 'ডেমো টিপস: নাম ও ৬+ ডিজিটের মোবাইল নম্বর লিখে সাবমিট না করে ২ সেকেন্ড অপেক্ষা করুন — এটি মার্চেন্ট প্যানেলের ইনকমপ্লিট ট্যাবে অটো সেভ হবে!'}
-          </p>
+          ${!state.hideDemoData ? `
+            <p style="font-size:11.5px; color:var(--ink-muted); text-align:center; margin:0;">
+              ${state.lang === 'en'
+                ? 'Demo tip: Enter a name and 6+ digit phone number without submitting and wait 1.5s — it auto-captures into the Merchant Panel Incomplete tab.'
+                : 'ডেমো টিপস: নাম ও ৬+ ডিজিটের মোবাইল নম্বর লিখে সাবমিট না করে ২ সেকেন্ড অপেক্ষা করুন — এটি মার্চেন্ট প্যানেলের ইনকমপ্লিট ট্যাবে অটো সেভ হবে!'}
+            </p>
+          ` : ''}
         </form>
       </div>
     </main>
@@ -2932,7 +2980,7 @@ async function submitFunnelOrder(e, productId) {
 
   if (!name || !address) return toast(state.lang === 'en' ? 'Please fill in your name and full address' : 'অনুগ্রহ করে নাম ও সম্পূর্ণ ঠিকানা দিন', 'error');
   if (!isValidBDPhone(phone)) return toast(state.lang === 'en' ? 'Enter a valid 11-digit BD mobile (e.g. 017XXXXXXXX)' : 'সঠিক ১১ ডিজিটের মোবাইল নম্বর দিন (যেমন: 017XXXXXXXX)', 'error');
-  if (pay !== 'COD' && !trx) return toast(state.lang === 'en' ? `Please enter your ${pay} TrxID` : `অনুগ্রহ করে আপনার ${pay} TrxID লিখুন`, 'error');
+  if (pay !== 'COD' && trx.replace(/\s+/g, '').length < 6) return toast(state.lang === 'en' ? `Please enter a valid ${pay} TrxID (6+ characters)` : `অনুগ্রহ করে সঠিক ${pay} TrxID লিখুন (কমপক্ষে ৬ অক্ষর)`, 'error');
 
   const submitBtn = document.getElementById('f-submit-btn');
   if (submitBtn) {
@@ -3468,12 +3516,17 @@ function renderMerchantSettings(shop) {
 
 function renderMerchantBilling(shop) {
   const shopPayments = state.payments.filter(p => p.shopId === shop.id);
+  const payPhone = getPlatformPhone();
   return `
     <div class="grid-2" style="gap:24px; align-items:start;">
       <div style="display:flex; flex-direction:column; gap:14px;">
         <div style="padding:16px; border-radius:var(--radius-md); background:var(--bg-canvas); border:1px solid var(--border-hairline);">
           <div style="font-size:13px;">${state.lang === 'en' ? 'Active Plan:' : 'বর্তমান প্যাকেজ:'} <strong style="color:var(--brand-primary); font-size:15px;">${esc(shop.plan)}</strong></div>
-          <div style="font-size:12.5px; color:var(--ink-secondary); margin-top:4px;">${state.lang === 'en' ? 'bKash / Nagad Personal (Send Money):' : 'বিকাশ/নগদ পার্সোনাল (Send Money):'} <strong class="font-mono">01718977479</strong></div>
+          <div style="font-size:12.5px; color:var(--ink-secondary); margin-top:6px; display:flex; align-items:center; flex-wrap:wrap; gap:8px;">
+            <span>${state.lang === 'en' ? 'bKash / Nagad Personal (Send Money):' : 'বিকাশ/নগদ পার্সোনাল (Send Money):'} <strong class="font-mono">${esc(payPhone)}</strong></span>
+            <button type="button" onclick="copyText('${esc(payPhone)}')" class="btn btn-soft btn-sm" style="padding:3px 9px; font-size:11px;">${icon('copy', 12)} ${state.lang === 'en' ? 'Copy' : 'কপি'}</button>
+            <a href="https://wa.me/88${esc(payPhone)}" target="_blank" rel="noopener" class="btn btn-outline btn-sm" style="padding:3px 9px; font-size:11px; color:#059669; border-color:#A7F3D0;">WhatsApp</a>
+          </div>
         </div>
         <form onsubmit="submitBillingPayment(event, '${esc(shop.id)}')" style="display:flex; flex-direction:column; gap:12px;">
           <div>
@@ -3668,7 +3721,7 @@ function renderSuperAdmin() {
         ` : ''}
 
         ${ui.adminTab === 'backup' ? `
-          <div style="display:flex; flex-direction:column; gap:18px; max-width:520px;">
+          <div style="display:flex; flex-direction:column; gap:18px; max-width:560px;">
             <div style="padding:16px; border-radius:var(--radius-md); background:var(--brand-soft); border:1px solid var(--brand-soft-border);">
               <div style="font-weight:700; font-size:13.5px; margin-bottom:6px;">${state.lang === 'en' ? 'Master Owner Email (Full Control Account)' : 'মালিকের মাস্টার ইমেইল (ফুল কন্ট্রোল অ্যাকাউন্ট)'}</div>
               <p style="margin:0 0 10px; font-size:12px; color:var(--ink-secondary);">
@@ -3681,6 +3734,32 @@ function renderSuperAdmin() {
                 <button onclick="saveOwnerEmail()" class="btn btn-primary">${state.lang === 'en' ? 'Save' : 'সেভ'}</button>
               </div>
             </div>
+
+            <div style="padding:16px; border-radius:var(--radius-md); background:var(--bg-canvas); border:1px solid var(--border-hairline);">
+              <div style="font-weight:700; font-size:13.5px; margin-bottom:6px;">${state.lang === 'en' ? 'Platform Hotline, WhatsApp & Billing bKash/Nagad' : 'প্ল্যাটফর্ম হটলাইন, WhatsApp ও বিলিং বিকাশ/নগদ নম্বর'}</div>
+              <p style="margin:0 0 10px; font-size:12px; color:var(--ink-muted);">
+                ${state.lang === 'en' ? 'Shown in Footer Hotline/WhatsApp and Merchant Subscription Billing.' : 'ফুটারের হটলাইন, WhatsApp সাপোর্ট এবং মার্চেন্ট সাবস্ক্রিপশন পেমেন্টে এই নম্বরটি দেখাবে।'}
+              </p>
+              <div style="display:flex; gap:8px;">
+                <input id="platform-phone-input" value="${esc(getPlatformPhone())}" placeholder="01718977479" class="input-ctrl font-mono" />
+                <button onclick="savePlatformPhone()" class="btn btn-primary">${state.lang === 'en' ? 'Save' : 'সেভ'}</button>
+              </div>
+            </div>
+
+            <div style="padding:16px; border-radius:var(--radius-md); background:${state.hideDemoData ? 'var(--success-soft)' : 'var(--bg-canvas)'}; border:1px solid ${state.hideDemoData ? 'var(--success-border)' : 'var(--border-hairline)'}; display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap;">
+              <div>
+                <div style="font-weight:700; font-size:13.5px;">${state.lang === 'en' ? 'Live Production Mode (Hide Sample Shops)' : 'লাইভ প্রোডাকশন মোড (স্যাম্পল ডেমো দোকান লুকান)'}</div>
+                <div style="font-size:12px; color:var(--ink-secondary); margin-top:2px;">
+                  ${state.hideDemoData
+                    ? (state.lang === 'en' ? 'Active: Public marketplace shows ONLY real registered stores & products.' : 'চালু আছে: মার্কেটপ্লেসে এখন শুধু আসল রেজিস্টার্ড দোকান ও পণ্য দেখাচ্ছে।')
+                    : (state.lang === 'en' ? 'Demo Mode: Showing 4 sample showcase shops + real shops.' : 'ডেমো মোড: ৪টি স্যাম্পল ডেমো দোকান ও ১২টি নমুনা পণ্য দেখাচ্ছে।')}
+                </div>
+              </div>
+              <button onclick="toggleHideDemoData()" class="btn ${state.hideDemoData ? 'btn-success' : 'btn-dark'} btn-sm">
+                ${state.hideDemoData ? (state.lang === 'en' ? 'Live Mode ON' : 'লাইভ মোড চালু') : (state.lang === 'en' ? 'Enable Live Mode' : 'লাইভ মোড চালু করুন')}
+              </button>
+            </div>
+
             <div style="padding:16px; border-radius:var(--radius-md); background:var(--bg-canvas); border:1px solid var(--border-hairline);">
               <div style="font-weight:700; font-size:13.5px; margin-bottom:10px;">${state.lang === 'en' ? 'Change Super Admin PIN' : 'সুপার অ্যাডমিন PIN পরিবর্তন করুন'}</div>
               <div style="display:flex; gap:8px;">
@@ -3907,7 +3986,7 @@ async function submitCartCheckout(e, mode) {
 
   if (!name || !address) return toast(state.lang === 'en' ? 'Please enter your name and delivery address' : 'অনুগ্রহ করে নাম ও সম্পূর্ণ ঠিকানা দিন', 'error');
   if (!isValidBDPhone(phone)) return toast(state.lang === 'en' ? 'Enter a valid 11-digit BD mobile (e.g. 017XXXXXXXX)' : 'সঠিক ১১ ডিজিটের মোবাইল নম্বর দিন (যেমন: 017XXXXXXXX)', 'error');
-  if (pay !== 'COD' && !trx) return toast(state.lang === 'en' ? `Please enter your ${pay} TrxID` : `অনুগ্রহ করে আপনার ${pay} TrxID লিখুন`, 'error');
+  if (pay !== 'COD' && trx.replace(/\s+/g, '').length < 6) return toast(state.lang === 'en' ? `Please enter a valid ${pay} TrxID (6+ characters)` : `অনুগ্রহ করে সঠিক ${pay} TrxID লিখুন (কমপক্ষে ৬ অক্ষর)`, 'error');
 
   const submitBtn = document.getElementById('c-submit-btn');
   if (submitBtn) {
@@ -4670,12 +4749,17 @@ function handleProductImageUpload(evt) {
       const canvas = document.createElement('canvas');
       canvas.width = w; canvas.height = h;
       canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-      const dataUrl = canvas.toDataURL('image/jpeg', 0.78);
+      let quality = 0.78;
+      let dataUrl = canvas.toDataURL('image/jpeg', quality);
+      while (dataUrl.length > 260000 && quality > 0.35) {
+        quality -= 0.12;
+        dataUrl = canvas.toDataURL('image/jpeg', quality);
+      }
       const inp = document.getElementById('pf-img');
       const pv = document.getElementById('pf-img-preview');
       if (inp) inp.value = dataUrl;
       if (pv) pv.src = dataUrl;
-      toast(state.lang === 'en' ? 'Photo ready!' : 'ছবি যুক্ত হয়েছে!', 'success');
+      toast(state.lang === 'en' ? 'Photo optimized & ready!' : 'ছবি অপটিমাইজ হয়ে যুক্ত হয়েছে!', 'success');
     };
     img.src = reader.result;
   };
@@ -4890,6 +4974,7 @@ async function submitBillingPayment(e, shopId) {
   const [plan, amount] = document.getElementById('b-plan').value.split('|');
   const method = document.getElementById('b-method').value;
   const trxId = document.getElementById('b-trx').value.trim();
+  if (trxId.replace(/\s+/g, '').length < 6) return toast(state.lang === 'en' ? 'Enter a valid TrxID (6+ characters)' : 'সঠিক TrxID লিখুন (কমপক্ষে ৬ অক্ষর)', 'error');
 
   if (ui.apiConnected) {
     try {
@@ -4983,13 +5068,95 @@ async function rejectPayment(payId) {
 }
 
 async function saveOwnerEmail() {
+  if (!isSuperAdmin()) return;
   const email = (document.getElementById('master-owner-email')?.value || '').trim().toLowerCase();
   if (!email || !email.includes('@')) return toast(state.lang === 'en' ? 'Enter a valid email' : 'সঠিক ইমেইল দিন', 'error');
   state.ownerEmail = email;
   saveState();
-  await fbSaveDoc('appConfig', 'settings', { seeded: true, adminPin: state.adminPin || '1234', ownerEmail: email, updatedAt: new Date().toISOString() });
+  await fbSaveDoc('appConfig', 'settings', getAppConfigPayload({ ownerEmail: email }));
   toast(state.lang === 'en' ? 'Master Owner Email saved!' : 'মালিকের মাস্টার ইমেইল সেভ হয়েছে!', 'success');
   render();
+}
+
+async function savePlatformPhone() {
+  if (!isSuperAdmin()) return;
+  const phone = (document.getElementById('platform-phone-input')?.value || '').trim();
+  if (!isValidBDPhone(phone)) return toast(state.lang === 'en' ? 'Enter a valid 11-digit BD number (e.g. 01718977479)' : 'সঠিক ১১ ডিজিটের মোবাইল নম্বর দিন (যেমন: 01718977479)', 'error');
+  state.platformPhone = phone;
+  saveState();
+  await fbSaveDoc('appConfig', 'settings', getAppConfigPayload({ platformPhone: phone }));
+  toast(state.lang === 'en' ? 'Platform support & billing number saved!' : 'হটলাইন ও বিলিং নম্বর সেভ হয়েছে!', 'success');
+  render();
+}
+
+async function toggleHideDemoData() {
+  if (!isSuperAdmin()) return;
+  state.hideDemoData = !state.hideDemoData;
+  saveState();
+  await fbSaveDoc('appConfig', 'settings', getAppConfigPayload({ hideDemoData: state.hideDemoData }));
+  toast(
+    state.hideDemoData
+      ? (state.lang === 'en' ? 'Live Production Mode enabled — sample shops hidden' : 'লাইভ মোড চালু হয়েছে — স্যাম্পল দোকান লুকানো হয়েছে')
+      : (state.lang === 'en' ? 'Demo Showcase restored' : 'ডেমো প্রদর্শনী আবার চালু হয়েছে'),
+    'success'
+  );
+  render();
+}
+
+function openPolicyModal(kind = 'privacy') {
+  const supportPhone = getPlatformPhone();
+  const isEn = state.lang === 'en';
+  const policies = {
+    privacy: {
+      title: isEn ? 'Privacy Policy' : 'গোপনীয়তা নীতি (Privacy Policy)',
+      body: isEn
+        ? `<p><strong>Smart Shop</strong> collects only essential order and storefront details (Customer Name, Mobile Number, Delivery Address, and Merchant Email) needed to process orders and manage merchant shops.</p>
+           <p>1. Merchant passwords are protected via Firebase Authentication; Smart Shop never stores raw passwords.</p>
+           <p>2. Order phone numbers are used strictly for delivery dispatch, tracking, and fraud prevention.</p>
+           <p>3. For data deletion or support, contact <a href="tel:${esc(supportPhone)}" style="color:var(--brand-primary); font-weight:700;">${esc(supportPhone)}</a>.</p>`
+        : `<p><strong>Smart Shop</strong> কেবলমাত্র অর্ডার ডেলিভারি এবং মার্চেন্ট স্টোর পরিচালনার জন্য প্রয়োজনীয় তথ্য (নাম, মোবাইল নম্বর, ঠিকানা ও মার্চেন্ট ইমেইল) সংরক্ষণ করে।</p>
+           <p>১. দোকানদারদের পাসওয়ার্ড Firebase Authentication দ্বারা এনক্রিপ্টেড ও সুরক্ষিত থাকে; সাইট কোনো পাসওয়ার্ড আলাদাভাবে সংরক্ষণ করে না।</p>
+           <p>২. ক্রেতার মোবাইল নম্বর ও ঠিকানা কেবল ডেলিভারি, অর্ডার ট্র্যাকিং ও ফেক অর্ডার প্রতিরোধে ব্যবহৃত হয়।</p>
+           <p>৩. যেকোনো তথ্য সংশোধন বা মুছে ফেলার জন্য যোগাযোগ করুন: <a href="tel:${esc(supportPhone)}" style="color:var(--brand-primary); font-weight:700;">${esc(supportPhone)}</a></p>`
+    },
+    terms: {
+      title: isEn ? 'Terms & Conditions' : 'ব্যবহারের শর্তাবলি (Terms & Conditions)',
+      body: isEn
+        ? `<p>By launching a shop or placing an order on <strong>Smart Shop</strong>, you agree to provide accurate contact and product information.</p>
+           <p>1. Merchants are responsible for product authenticity, pricing, stock, and timely parcel handover to couriers.</p>
+           <p>2. Fake stores, prohibited goods, or misleading claims may be suspended by the platform Super Admin.</p>
+           <p>3. Support Hotline & WhatsApp: <a href="https://wa.me/88${esc(supportPhone)}" target="_blank" rel="noopener" style="color:var(--brand-primary); font-weight:700;">${esc(supportPhone)}</a></p>`
+        : `<p><strong>Smart Shop</strong>-এ দোকান খোলা বা অর্ডার করার মাধ্যমে আপনি সঠিক তথ্য প্রদানের শর্তে সম্মত হচ্ছেন।</p>
+           <p>১. প্রতিটি দোকানদার নিজ দোকানের পণ্যের গুণগত মান, সঠিক দাম ও দ্রুত ডেলিভারির জন্য দায়বদ্ধ থাকবেন।</p>
+           <p>২. ভুয়া দোকান, নিষিদ্ধ পণ্য বা প্রতারণামূলক কার্যক্রম পাওয়া গেলে প্ল্যাটফর্ম অ্যাডমিন সেই দোকান স্থগিত (Suspend) করতে পারবেন।</p>
+           <p>৩. সার্বিক সহযোগিতার জন্য হটলাইন ও WhatsApp: <a href="https://wa.me/88${esc(supportPhone)}" target="_blank" rel="noopener" style="color:var(--brand-primary); font-weight:700;">${esc(supportPhone)}</a></p>`
+    },
+    refund: {
+      title: isEn ? 'Return & Refund Policy' : 'রিটার্ন ও রিফান্ড নীতিমালা',
+      body: isEn
+        ? `<p>Customers can inspect parcels at delivery time or report damaged/wrong products within <strong>48 hours</strong> using their Order ID.</p>
+           <p>1. Eligible wrong or damaged items qualify for free replacement or full refund via bKash/Nagad within 3–5 business days.</p>
+           <p>2. Advance bKash/Nagad payments require a valid TrxID during checkout.</p>
+           <p>3. Escalate unresolved store issues to Platform Support: <a href="tel:${esc(supportPhone)}" style="color:var(--brand-primary); font-weight:700;">${esc(supportPhone)}</a></p>`
+        : `<p>ক্রেতারা ডেলিভারি ম্যানের সামনে পণ্য চেক করে নিতে পারবেন এবং ভুল বা ত্রুটিপূর্ণ পণ্য পেলে অর্ডার আইডি সহ <strong>৪৮ ঘণ্টার মধ্যে</strong> জানাতে পারবেন।</p>
+           <p>১. প্রমাণ সাপেক্ষে ৩–৫ কর্মদিবসের মধ্যে বিকাশ/নগদে রিফান্ড বা ফ্রি রিপ্লেসমেন্ট করা হবে।</p>
+           <p>২. অগ্রিম বিকাশ/নগদ পেমেন্টের ক্ষেত্রে চেকআউটে সঠিক TrxID দেওয়া বাধ্যতামূলক।</p>
+           <p>৩. কোনো দোকানের সাথে সমস্যা হলে সরাসরি হটলাইনে জানান: <a href="tel:${esc(supportPhone)}" style="color:var(--brand-primary); font-weight:700;">${esc(supportPhone)}</a></p>`
+    }
+  };
+  const item = policies[kind] || policies.privacy;
+  showModal(`
+    <div class="flex-between" style="margin-bottom:14px;">
+      <h3 style="margin:0; font-size:18px; font-weight:800;">${item.title}</h3>
+      <button onclick="closeModal()" style="font-size:18px; color:var(--ink-muted);">✕</button>
+    </div>
+    <div style="font-size:13.5px; line-height:1.7; color:var(--ink-secondary); display:flex; flex-direction:column; gap:10px;">
+      ${item.body}
+    </div>
+    <div style="margin-top:16px; text-align:right;">
+      <button onclick="closeModal()" class="btn btn-primary btn-sm">${isEn ? 'Close' : 'বন্ধ করুন'}</button>
+    </div>
+  `);
 }
 
 async function deleteShopAdmin(shopId) {
@@ -5020,6 +5187,7 @@ async function deleteOrderAdmin(orderId) {
 }
 
 async function changeAdminPin() {
+  if (!isSuperAdmin()) return;
   const pin = document.getElementById('new-admin-pin').value.trim();
   if (pin.length < 4) return toast('Enter at least 4 digits', 'error');
   if (ui.apiConnected) {
@@ -5031,7 +5199,7 @@ async function changeAdminPin() {
     state.adminPin = pin;
     ui.verifiedAdminPin = pin;
     saveState();
-    await fbSaveDoc('appConfig', 'settings', { seeded: true, adminPin: pin, ownerEmail: state.ownerEmail || '', updatedAt: new Date().toISOString() });
+    await fbSaveDoc('appConfig', 'settings', getAppConfigPayload({ adminPin: pin }));
   }
   document.getElementById('new-admin-pin').value = '';
   toast('Admin PIN updated!', 'success');

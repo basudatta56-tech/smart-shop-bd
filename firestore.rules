@@ -4,10 +4,17 @@ service cloud.firestore {
     function isMasterOwner() {
       return request.auth != null
         && exists(/databases/$(database)/documents/appConfig/settings)
+        && get(/databases/$(database)/documents/appConfig/settings).data.ownerEmail != ''
         && get(/databases/$(database)/documents/appConfig/settings).data.ownerEmail == request.auth.token.email;
     }
 
-    // Public storefronts & marketplace catalog; owner or Master Owner can edit/delete
+    function ownsShop(shopId) {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/shops/$(shopId))
+        && get(/databases/$(database)/documents/shops/$(shopId)).data.ownerUid == request.auth.uid;
+    }
+
+    // Public storefronts & marketplace catalog; only verified shop owner or Master Owner can edit/delete
     match /shops/{shopId} {
       allow read: if true;
       allow create: if request.auth != null
@@ -21,40 +28,46 @@ service cloud.firestore {
 
     match /products/{productId} {
       allow read: if true;
-      allow create, delete: if isMasterOwner() || request.auth != null;
+      allow create: if isMasterOwner() || ownsShop(request.resource.data.shopId);
+      allow delete: if isMasterOwner() || ownsShop(resource.data.shopId);
       allow update: if isMasterOwner()
-        || request.auth != null
+        || ownsShop(resource.data.shopId)
         || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['stock', 'sold'])
             && request.resource.data.stock >= 0);
     }
 
-    // Buyers can create orders & track a known Order ID; signed-in merchants & Master Owner can manage
+    // Buyers can create orders & track a known Order ID; only that shop's owner or Master Owner can update
     match /orders/{orderId} {
       allow get: if true;
-      allow list, update: if isMasterOwner() || request.auth != null;
+      allow list: if isMasterOwner() || request.auth != null;
       allow create: if request.resource.data.customerName is string
         && request.resource.data.phone is string
         && request.resource.data.total is number
         && request.resource.data.total > 0;
+      allow update: if isMasterOwner() || ownsShop(resource.data.shopId);
       allow delete: if isMasterOwner();
     }
 
     match /incompleteOrders/{incId} {
-      allow read, delete: if isMasterOwner() || request.auth != null;
+      allow read: if isMasterOwner() || request.auth != null;
       allow create, update: if request.resource.data.phone is string
         && request.resource.data.productId is string;
+      allow delete: if isMasterOwner() || ownsShop(resource.data.shopId);
     }
 
     match /payments/{payId} {
-      allow read, create: if isMasterOwner() || request.auth != null;
+      allow read: if isMasterOwner() || request.auth != null;
+      allow create: if request.auth != null && ownsShop(request.resource.data.shopId);
       allow update, delete: if isMasterOwner();
     }
 
+    // Only Master Owner can update settings once ownerEmail is configured
     match /appConfig/{docId} {
       allow read: if true;
-      allow write: if !exists(/databases/$(database)/documents/appConfig/settings)
-        || isMasterOwner()
-        || request.auth != null;
+      allow write: if isMasterOwner()
+        || (request.auth != null
+            && (!exists(/databases/$(database)/documents/appConfig/settings)
+                || get(/databases/$(database)/documents/appConfig/settings).data.ownerEmail == ''));
     }
   }
 }
