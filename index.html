@@ -1823,11 +1823,13 @@ async function fbSaveDoc(col, id, data) {
 }
 
 async function fbDeleteDoc(col, id) {
-  if (!ui.firebaseConnected || !fbCtx.db || !fbCtx.modStore) return;
+  if (!ui.firebaseConnected || !fbCtx.db || !fbCtx.modStore) return { ok: true, localOnly: true };
   try {
     await fbCtx.modStore.deleteDoc(fbCtx.modStore.doc(fbCtx.db, col, String(id)));
+    return { ok: true };
   } catch (e) {
     console.warn('Firestore delete warning:', col, id, e?.message || e);
+    return { ok: false, error: e?.code || e?.message || 'Firestore delete failed' };
   }
 }
 
@@ -4386,6 +4388,24 @@ function renderSuperAdmin() {
         <div class="kpi-card"><div class="kpi-label">Pending KYC / Billing</div><div class="kpi-value tabular-nums" style="color:var(--danger);">${pendingKyc.length} / ${pendingPay.length}</div></div>
       </div>
 
+      ${ui.firebaseConnected && (!ui.user || !state.ownerEmail || ui.user.email.toLowerCase() !== String(state.ownerEmail).toLowerCase()) ? `
+        <div style="padding:12px 16px; border-radius:var(--radius-md); background:#FEF3C7; border:1px solid #F59E0B; display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; font-size:12.5px; color:#92400E;">
+          <span>
+            <strong>⚠️ ${state.lang === 'en' ? 'Firebase Permission Notice:' : 'ডিলিট ও সেভ করার জন্য প্রয়োজন:'}</strong>
+            ${!ui.user
+              ? (state.lang === 'en' ? 'You entered via PIN. Sign in with your Master Owner Gmail to delete/edit stores in Firebase.' : 'আপনি PIN দিয়ে ঢুকেছেন। দোকান Delete বা Approve করতে মালিকের Gmail দিয়ে লগইন করুন।')
+              : !state.ownerEmail
+                ? (state.lang === 'en' ? 'Set your Master Owner Email under Security & PIN tab first.' : 'সিকিউরিটি ও PIN ট্যাবে গিয়ে আপনার মাস্টার মালিক Gmail সেভ করুন।')
+                : (state.lang === 'en' ? `Signed in as ${esc(ui.user.email)}, but Master Owner is ${esc(state.ownerEmail)}. Sign in with Master Owner email for full delete access.` : `আপনি এখন ${esc(ui.user.email)}-এ লগইন আছেন, কিন্তু মাস্টার মালিক ইমেইল হলো ${esc(state.ownerEmail)}। সব দোকান Delete করতে মাস্টার ইমেইলে লগইন করুন।`)}
+          </span>
+          <div style="display:flex; gap:8px;">
+            ${!ui.user || (state.ownerEmail && ui.user.email.toLowerCase() !== String(state.ownerEmail).toLowerCase())
+              ? `<button onclick="openAuthModal('login')" class="btn btn-dark btn-sm">${state.lang === 'en' ? 'Sign In Owner Gmail' : 'মালিক Gmail লগইন'}</button>`
+              : `<button onclick="ui.adminTab='backup'; render();" class="btn btn-dark btn-sm">${state.lang === 'en' ? 'Set Owner Email' : 'ইমেইল সেভ করুন'}</button>`}
+          </div>
+        </div>
+      ` : ''}
+
       <div class="pill-group" style="flex-wrap:wrap;">
         ${[
           { id: 'shops', label: `Merchants (${state.shops.length})` },
@@ -6309,18 +6329,23 @@ async function deleteProduct(productId) {
   const prod = state.products.find(p => p.id === productId);
   if (!prod || !requireShopAccess(prod.shopId)) return;
   const msg = state.lang === 'en'
-    ? `Delete "${prod?.name || 'this product'}"?`
-    : `"${prod?.name || 'এই পণ্যটি'}" ডিলিট করতে চান?`;
-  if (!confirm(msg)) return;
-  if (ui.apiConnected) {
-    try { await api('DELETE', `/api/products/${productId}`); }
-    catch (err) { return toast(err.message, 'error'); }
-  }
-  state.products = state.products.filter(p => p.id !== productId);
-  saveState();
-  await fbDeleteDoc('products', productId);
-  toast(state.lang === 'en' ? 'Product deleted' : 'পণ্য মুছে ফেলা হয়েছে');
-  render();
+    ? `Delete "${prod?.name || 'this product'}" permanently?`
+    : `"${prod?.name || 'এই পণ্যটি'}" স্থায়ীভাবে ডিলিট করতে চান?`;
+  openConfirmModal(state.lang === 'en' ? 'Delete Product' : 'পণ্য ডিলিট', msg, async () => {
+    if (ui.apiConnected) {
+      try { await api('DELETE', `/api/products/${productId}`); }
+      catch (err) { return toast(err.message, 'error'); }
+    } else {
+      const res = await fbDeleteDoc('products', productId);
+      if (!res.ok) {
+        return toast((state.lang === 'en' ? 'Delete blocked by Firebase: ' : 'Firebase-এ ডিলিট হয়নি (মালিক Gmail লগইন করুন): ') + res.error, 'error');
+      }
+    }
+    state.products = state.products.filter(p => p.id !== productId);
+    saveState();
+    toast(state.lang === 'en' ? 'Product deleted' : 'পণ্য মুছে ফেলা হয়েছে', 'info');
+    render();
+  });
 }
 
 async function updateFunnelHeadline(productId, val) {
@@ -6633,31 +6658,80 @@ function openPolicyModal(kind = 'privacy') {
   `);
 }
 
+function openConfirmModal(title, message, onConfirm) {
+  window._pendingConfirmFn = onConfirm;
+  showModal(`
+    <div class="flex-between" style="margin-bottom:10px;">
+      <h3 style="margin:0; font-size:17px; font-weight:800; color:var(--danger);">${esc(title)}</h3>
+      <button onclick="closeModal()" style="font-size:18px; color:var(--ink-muted);">✕</button>
+    </div>
+    <p style="margin:0 0 18px; font-size:13.5px; color:var(--ink-secondary); line-height:1.55;">${esc(message)}</p>
+    <div style="display:flex; justify-content:flex-end; gap:10px;">
+      <button type="button" onclick="closeModal()" class="btn btn-outline btn-sm">${state.lang === 'en' ? 'Cancel' : 'বাতিল'}</button>
+      <button type="button" onclick="const fn=window._pendingConfirmFn; window._pendingConfirmFn=null; closeModal(); if(fn) fn();" class="btn btn-danger-soft btn-sm" style="background:var(--danger); color:#fff; border-color:var(--danger);">${state.lang === 'en' ? 'Yes, Delete' : 'হ্যাঁ, ডিলিট করুন'}</button>
+    </div>
+  `);
+}
+
+function handleFirebaseDeleteError(res) {
+  if (!ui.user) {
+    toast(state.lang === 'en' ? 'Sign in with Master Owner Gmail first to delete in Firebase!' : 'Firebase থেকে ডিলিট করতে আগে আপনার মালিকের Gmail দিয়ে লগইন করুন!', 'error');
+    openAuthModal('login');
+  } else if (!state.ownerEmail) {
+    toast(state.lang === 'en' ? 'Set Master Owner Email in Security & PIN tab first!' : 'আগে "সিকিউরিটি ও PIN" ট্যাবে আপনার মাস্টার মালিক Gmail সেভ করুন!', 'error');
+    ui.adminTab = 'backup';
+    render();
+  } else if (ui.user.email.toLowerCase() !== String(state.ownerEmail).toLowerCase()) {
+    toast(
+      state.lang === 'en'
+        ? `Permission denied: Sign in as Master Owner (${state.ownerEmail}) instead of ${ui.user.email}`
+        : `ডিলিট হয়নি! আপনি ${ui.user.email}-এ লগইন আছেন। সব দোকান ডিলিট করতে মাস্টার মালিক (${state.ownerEmail})-এ লগইন করুন।`,
+      'error'
+    );
+  } else {
+    toast((state.lang === 'en' ? 'Firebase delete failed: ' : 'Firebase-এ ডিলিট হয়নি: ') + (res?.error || 'Permission denied'), 'error');
+  }
+}
+
 async function deleteShopAdmin(shopId) {
   if (!isSuperAdmin()) return;
   const sh = state.shops.find(s => s.id === shopId);
   if (!sh) return;
-  if (!confirm(`Delete shop "${sh.name}" and its products?`)) return;
-  const prods = state.products.filter(p => p.shopId === shopId);
-  state.shops = state.shops.filter(s => s.id !== shopId);
-  state.products = state.products.filter(p => p.shopId !== shopId);
-  saveState();
-  await Promise.all([
-    fbDeleteDoc('shops', shopId),
-    ...prods.map(p => fbDeleteDoc('products', p.id))
-  ]);
-  toast(state.lang === 'en' ? 'Shop deleted' : 'দোকান মুছে ফেলা হয়েছে', 'info');
-  render();
+  const msg = state.lang === 'en'
+    ? `Delete shop "${sh.name}" and all its products permanently?`
+    : `"${sh.name}" দোকানটি এবং এর সব পণ্য স্থায়ীভাবে ডিলিট করতে চান?`;
+  openConfirmModal(state.lang === 'en' ? 'Delete Store' : 'দোকান ডিলিট', msg, async () => {
+    const prods = state.products.filter(p => p.shopId === shopId);
+    const res = await fbDeleteDoc('shops', shopId);
+    if (!res.ok) {
+      handleFirebaseDeleteError(res);
+      return;
+    }
+    await Promise.all(prods.map(p => fbDeleteDoc('products', p.id)));
+    state.shops = state.shops.filter(s => s.id !== shopId);
+    state.products = state.products.filter(p => p.shopId !== shopId);
+    saveState();
+    toast(state.lang === 'en' ? 'Shop deleted permanently!' : `"${sh.name}" স্থায়ীভাবে ডিলিট হয়েছে!`, 'success');
+    render();
+  });
 }
 
 async function deleteOrderAdmin(orderId) {
   if (!isSuperAdmin()) return;
-  if (!confirm(`Delete order ${orderId}?`)) return;
-  state.orders = state.orders.filter(o => o.id !== orderId);
-  saveState();
-  await fbDeleteDoc('orders', orderId);
-  toast(state.lang === 'en' ? 'Order deleted' : 'অর্ডার মুছে ফেলা হয়েছে', 'info');
-  render();
+  const msg = state.lang === 'en'
+    ? `Delete order ${orderId} permanently?`
+    : `অর্ডার ${orderId} স্থায়ীভাবে ডিলিট করতে চান?`;
+  openConfirmModal(state.lang === 'en' ? 'Delete Order' : 'অর্ডার ডিলিট', msg, async () => {
+    const res = await fbDeleteDoc('orders', orderId);
+    if (!res.ok) {
+      handleFirebaseDeleteError(res);
+      return;
+    }
+    state.orders = state.orders.filter(o => o.id !== orderId);
+    saveState();
+    toast(state.lang === 'en' ? 'Order deleted' : 'অর্ডার মুছে ফেলা হয়েছে', 'info');
+    render();
+  });
 }
 
 async function changeAdminPin() {
