@@ -1916,8 +1916,18 @@ function getPlatformPhone() {
   return state.platformPhone || '01718977479';
 }
 
+function isShopTrialExpired(shop) {
+  if (!shop || shop.plan !== 'Free Trial' || !shop.trialEndsAt) return false;
+  const endMs = new Date(shop.trialEndsAt).getTime();
+  return Number.isFinite(endMs) && endMs <= Date.now();
+}
+
+function isShopPubliclyActive(shop) {
+  return Boolean(shop && shop.status === 'active' && !isShopTrialExpired(shop));
+}
+
 function getPublicActiveShops() {
-  return state.shops.filter(s => s.status === 'active' && (!state.hideDemoData || !DEMO_SHOP_IDS.has(s.id)));
+  return state.shops.filter(s => isShopPubliclyActive(s) && (!state.hideDemoData || !DEMO_SHOP_IDS.has(s.id)));
 }
 
 function getAppConfigPayload(overrides = {}) {
@@ -2454,6 +2464,24 @@ function getShopProductLimit(shop) {
 
 function checkShopProductLimit(shopId) {
   const shop = state.shops.find(s => s.id === shopId);
+  if (isShopTrialExpired(shop) && !isSuperAdmin()) {
+    showModal(`
+      <div class="flex-between" style="margin-bottom:14px;">
+        <h3 style="margin:0; font-size:18px; font-weight:800; color:var(--danger);">⏰ ${state.lang === 'en' ? 'Free Trial Expired' : '১ মাসের ফ্রি ট্রায়াল মেয়াদ শেষ!'}</h3>
+        <button onclick="closeModal()" style="font-size:18px; color:var(--ink-muted);">✕</button>
+      </div>
+      <div style="font-size:13.5px; line-height:1.65; color:var(--ink-secondary); margin-bottom:16px;">
+        ${state.lang === 'en'
+          ? 'Your 1-month Free Trial has ended. Upgrade to Starter (৳299/mo), Business (৳599/mo), or Enterprise (৳999/mo) to reactivate your store and add products.'
+          : 'আপনার ১ মাসের ফ্রি ট্রায়ালের মেয়াদ শেষ হয়ে গেছে! দোকান ও পণ্য যোগ আবার চালু রাখতে <strong>Starter (৳২৯৯/মাস)</strong>, <strong>Business (৳৫৯৯/মাস)</strong> বা <strong>Enterprise (৳৯৯৯/মাস)</strong> প্যাকেজে আপগ্রেড করুন।'}
+      </div>
+      <div style="display:flex; gap:10px; justify-content:flex-end;">
+        <button onclick="closeModal()" class="btn btn-outline btn-sm">${state.lang === 'en' ? 'Close' : 'বন্ধ করুন'}</button>
+        <button onclick="closeModal(); ui.merchantTab='billing'; render();" class="btn btn-primary btn-sm">${state.lang === 'en' ? 'Upgrade Now' : 'এখনই আপগ্রেড করুন'}</button>
+      </div>
+    `);
+    return false;
+  }
   const limit = getShopProductLimit(shop);
   const count = state.products.filter(p => p.shopId === shopId).length;
   if (!isSuperAdmin() && count >= limit) {
@@ -3223,7 +3251,7 @@ function renderMarketplace() {
 /* ----------------- VIEW 2: STANDALONE STOREFRONT ----------------- */
 function renderStorefront() {
   const shop = state.shops.find(s => s.slug === ui.activeShopSlug);
-  if (!shop || shop.status !== 'active') {
+  if (!shop || !isShopPubliclyActive(shop)) {
     return `
       <div style="min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:24px; text-align:center;">
         <div style="width:60px; height:60px; border-radius:16px; background:var(--danger-soft); color:var(--danger); display:flex; align-items:center; justify-content:center; margin-bottom:16px;">${icon('lock')}</div>
@@ -3902,12 +3930,17 @@ function renderMerchantDashboard() {
           <a href="https://wa.me/88${esc(getPlatformPhone())}" target="_blank" rel="noopener" class="btn btn-dark btn-sm">WhatsApp (${esc(getPlatformPhone())})</a>
         </div>
       ` : ''}
-      ${shop.plan === 'Free Trial' && shop.trialEndsAt ? `
+      ${shop.plan === 'Free Trial' && shop.trialEndsAt ? (isShopTrialExpired(shop) ? `
+        <div style="margin-top:16px; padding:14px 16px; border-radius:var(--radius-md); background:#FEE2E2; border:1px solid #FCA5A5; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; font-size:13px; color:#991B1B;">
+          <span>⏰ <strong>${state.lang === 'en' ? '1-Month Free Trial Expired:' : '১ মাসের ফ্রি ট্রায়ালের মেয়াদ শেষ:'}</strong> ${state.lang === 'en' ? 'Your store is temporarily paused until you upgrade to a paid plan.' : 'আপনার দোকান সাময়িকভাবে বন্ধ আছে। পুনরায় চালু করতে নিচের বাটন থেকে পেইড প্যাকেজ নিন।'}</span>
+          <button onclick="ui.merchantTab='billing'; render();" class="btn btn-dark btn-sm">${state.lang === 'en' ? 'Upgrade Now' : 'এখনই আপগ্রেড করুন'}</button>
+        </div>
+      ` : `
         <div style="margin-top:16px; padding:12px 16px; border-radius:var(--radius-md); background:var(--success-soft); border:1px solid var(--success-border); display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; font-size:13px; color:#065F46;">
           <span>🎁 <strong>${state.lang === 'en' ? '1-Month Free Trial Active:' : '১ মাসের ফ্রি ট্রায়াল চালু আছে:'}</strong> ${Math.max(0, Math.ceil((new Date(shop.trialEndsAt) - Date.now()) / 86400000))} ${state.lang === 'en' ? 'days left' : 'দিন বাকি'} ${shop.kycStatus !== 'verified' ? `• <button type="button" onclick="openNidKycModal('${esc(shop.id)}')" style="text-decoration:underline; font-weight:700; color:#065F46;">NID পরে বা এখনই যোগ করুন</button>` : ''}</span>
           <button onclick="ui.merchantTab='billing'; render();" class="btn btn-primary btn-sm">${state.lang === 'en' ? 'Upgrade Package' : 'পেইড প্যাকেজ নিন'}</button>
         </div>
-      ` : ''}
+      `) : ''}
       ${!ui.user && !isAdmin && ui.merchantDemoMode ? `
         <div style="margin-top:16px; padding:12px 16px; border-radius:var(--radius-md); background:var(--warning-soft); border:1px solid var(--warning-border); display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; font-size:13px;">
           <span><strong>${state.lang === 'en' ? 'Demo Preview Mode:' : 'ডেমো প্রিভিউ মোড:'}</strong> ${state.lang === 'en' ? 'Viewing sample demo store only. Sign in with your own ID & password to create and manage your own shop privately.' : 'এখানে শুধু স্যাম্পল ডেমো দোকান দেখানো হচ্ছে। আপনার নিজের দোকানের জন্য আলাদা আইডি-পাসওয়ার্ড দিয়ে লগইন করুন।'}</span>
@@ -5968,16 +6001,26 @@ async function createNewShop(e) {
       ownerEmail: ui.user?.email || '',
       createdAt: new Date().toISOString()
     };
+    const shopRes = await fbSaveDoc('shops', newShop.id, newShop);
+    if (!shopRes.ok) {
+      return toast(
+        (state.lang === 'en' ? 'Could not save store to Firebase. Sign in and verify email first: ' : 'দোকান Firebase-এ সেভ হয়নি! আগে লগইন ও ইমেইল ভেরিফাই করে আবার চেষ্টা করুন: ') + (shopRes.error || ''),
+        'error'
+      );
+    }
     state.shops.unshift(newShop);
-    await fbSaveDoc('shops', newShop.id, newShop);
     if (isPaid) {
       const pay = {
         id: 'PAY-' + Math.floor(100 + Math.random() * 900),
         shopId: newShop.id, shopName: name, plan, amount: planPrice,
         method: payMethod, trxId, status: 'pending', createdAt: new Date().toISOString()
       };
-      state.payments.unshift(pay);
-      await fbSaveDoc('payments', pay.id, pay);
+      const payRes = await fbSaveDoc('payments', pay.id, pay);
+      if (!payRes.ok) {
+        toast(state.lang === 'en' ? 'Store created, but payment submission failed: ' + (payRes.error || '') : 'দোকান তৈরি হয়েছে, তবে পেমেন্ট রিকোয়েস্ট সেভ হয়নি—বিলিং ট্যাব থেকে আবার দিন।', 'warn');
+      } else {
+        state.payments.unshift(pay);
+      }
     }
     saveState();
   }
@@ -6961,9 +7004,15 @@ async function submitBillingPayment(e, shopId) {
       shopId, shopName: s.name, plan, amount: Number(amount),
       method, trxId, status: 'pending', createdAt: new Date().toISOString()
     };
+    const res = await fbSaveDoc('payments', pay.id, pay);
+    if (!res.ok) {
+      return toast(
+        (state.lang === 'en' ? 'Payment submission failed. Sign in as store owner first: ' : 'পেমেন্ট রিকোয়েস্ট পাঠানো যায়নি! দোকানের মালিকের Gmail দিয়ে লগইন করুন: ') + (res.error || ''),
+        'error'
+      );
+    }
     state.payments.unshift(pay);
     saveState();
-    await fbSaveDoc('payments', pay.id, pay);
   }
   toast('পেমেন্ট রিকোয়েস্ট পাঠানো হয়েছে! অ্যাডমিন অ্যাপ্রুভ করলে চালু হবে।', 'success');
   e.target.reset();
