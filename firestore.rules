@@ -36,7 +36,7 @@ service cloud.firestore {
             && request.resource.data.stock >= 0);
     }
 
-    // Buyers can create orders & track a known Order ID; only that shop's owner or Master Owner can update
+    // Buyers can create orders, track a known Order ID & request returns; only store owner or Master Owner can update status
     match /orders/{orderId} {
       allow get: if true;
       allow list: if isMasterOwner() || request.auth != null;
@@ -44,7 +44,9 @@ service cloud.firestore {
         && request.resource.data.phone is string
         && request.resource.data.total is number
         && request.resource.data.total > 0;
-      allow update: if isMasterOwner() || ownsShop(resource.data.shopId);
+      allow update: if isMasterOwner()
+        || ownsShop(resource.data.shopId)
+        || request.resource.data.diff(resource.data).affectedKeys().hasOnly(['returnStatus']);
       allow delete: if isMasterOwner();
     }
 
@@ -58,6 +60,23 @@ service cloud.firestore {
     match /payments/{payId} {
       allow read: if isMasterOwner() || request.auth != null;
       allow create: if request.auth != null && ownsShop(request.resource.data.shopId);
+      allow update, delete: if isMasterOwner();
+    }
+
+    match /reviews/{revId} {
+      allow read: if true;
+      allow create: if request.resource.data.productId is string
+        && request.resource.data.rating is number
+        && request.resource.data.rating >= 1
+        && request.resource.data.rating <= 5;
+      allow update, delete: if isMasterOwner();
+    }
+
+    match /withdrawRequests/{wdId} {
+      allow read: if isMasterOwner() || request.auth != null;
+      allow create: if request.resource.data.phone is string
+        && request.resource.data.amount is number
+        && request.resource.data.amount >= 100;
       allow update, delete: if isMasterOwner();
     }
 
