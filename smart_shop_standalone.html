@@ -1773,6 +1773,30 @@ async function initFirebase() {
   }
 }
 
+const BD_DISTRICTS = [
+  'ঢাকা', 'গাজীপুর', 'নারায়ণগঞ্জ', 'নরসিংদী', 'মুন্সিগঞ্জ', 'মানিকগঞ্জ', 'টাঙ্গাইল', 'কিশোরগঞ্জ', 'ফরিদপুর', 'গোপালগঞ্জ', 'মাদারীপুর', 'রাজবাড়ী', 'শরীয়তপুর',
+  'চট্টগ্রাম', 'কক্সবাজার', 'কুমিল্লা', 'ব্রাহ্মণবাড়িয়া', 'চাঁদপুর', 'ফেনী', 'লক্ষ্মীপুর', 'নোয়াখালী', 'রাঙ্গামাটি', 'খাগড়াছড়ি', 'বান্দরবান',
+  'রাজশাহী', 'বগুড়া', 'পাবনা', 'সিরাজগঞ্জ', 'নাটোর', 'নওগাঁ', 'চাঁপাইনবাবগঞ্জ', 'জয়পুরহাট',
+  'খুলনা', 'যশোর', 'সাতক্ষীরা', 'বাগেরহাট', 'কুষ্টিয়া', 'চুয়াডাঙ্গা', 'মেহেরপুর', 'ঝিনাইদহ', 'মাগুরা', 'নড়াইল',
+  'বরিশাল', 'ভোলা', 'পটুয়াখালী', 'পিরোজপুর', 'ঝালকাঠি', 'বরগুনা',
+  'সিলেট', 'মৌলভীবাজার', 'হবিগঞ্জ', 'সুনামগঞ্জ',
+  'রংপুর', 'দিনাজপুর', 'কুড়িগ্রাম', 'গাইবান্ধা', 'নীলফামারী', 'লালমনিরহাট', 'ঠাকুরগাঁও', 'পঞ্চগড়',
+  'ময়মনসিংহ', 'জামালপুর', 'শেরপুর', 'নেত্রকোনা'
+];
+
+function renderDistrictOptions(selected = 'ঢাকা', includeAll = false, activeShops = []) {
+  const counts = {};
+  activeShops.forEach(s => { if (s.district) counts[s.district] = (counts[s.district] || 0) + 1; });
+  const merged = Array.from(new Set([...BD_DISTRICTS, ...Object.keys(counts)]));
+  let html = includeAll ? `<option value="ALL" ${selected === 'ALL' ? 'selected' : ''}>${t('allDistricts')}</option>` : '';
+  html += merged.map(d => {
+    const c = counts[d];
+    const label = includeAll && c ? `${d} (${c})` : d;
+    return `<option value="${esc(d)}" ${selected === d ? 'selected' : ''}>${esc(label)}</option>`;
+  }).join('');
+  return html;
+}
+
 function toggleWishlist(productId, evt) {
   if (evt) evt.stopPropagation();
   const idx = ui.wishlist.indexOf(productId);
@@ -2131,7 +2155,6 @@ function renderMarketplace() {
   const products = getFilteredMarketplaceProducts();
   const cartCount = ui.marketCart.reduce((a, b) => a + b.qty, 0);
   const cats = ['ALL', 'Electronics', 'Fashion', 'Organic', 'Variety'];
-  const districts = ['ALL', ...Array.from(new Set(activeShops.map(s => s.district)))];
 
   return `
     <!-- Announcement Utility Bar -->
@@ -2298,7 +2321,7 @@ function renderMarketplace() {
                 <option value="price_desc" ${ui.sortBy === 'price_desc' ? 'selected' : ''}>${state.lang === 'en' ? 'Price: High to Low' : 'দাম: বেশি থেকে কম'}</option>
               </select>
               <select onchange="ui.district=this.value; render();" class="select-ctrl" aria-label="Filter by district">
-                ${districts.map(d => `<option value="${esc(d)}" ${ui.district === d ? 'selected' : ''}>${d === 'ALL' ? t('allDistricts') : d}</option>`).join('')}
+                ${renderDistrictOptions(ui.district, true, activeShops)}
               </select>
               <button onclick="ui.onlyWishlist=!ui.onlyWishlist; render();" class="filter-pill ${ui.onlyWishlist ? 'active' : ''}" style="display:inline-flex; align-items:center; gap:5px;">
                 ${ui.onlyWishlist ? icon('heartFilled') : icon('heart')}
@@ -3003,6 +3026,7 @@ function renderMerchantDashboard() {
                 </div>
               </div>
               <div style="display:flex; flex-wrap:wrap; gap:8px;">
+                <button onclick="openProductFormModal('${esc(shop.id)}')" class="btn btn-accent btn-sm">${icon('plus')} ${state.lang === 'en' ? 'Add Product' : 'পণ্য যোগ করুন'}</button>
                 <button onclick="copyText(getShopLink('${esc(shop.slug)}'), 'পার্সোনাল স্টোর লিংক কপি হয়েছে!')" class="btn btn-primary btn-sm">${icon('copy')} ${state.lang === 'en' ? 'Copy Link' : 'লিংক কপি'}</button>
                 <button onclick="openStorefront('${esc(shop.slug)}')" class="btn btn-dark btn-sm">${icon('external')} ${state.lang === 'en' ? 'View Store' : 'স্টোর দেখুন'}</button>
                 <a href="https://wa.me/?text=${encodeURIComponent(shop.name + ' - অনলাইনে অর্ডার করুন: ' + getShopLink(shop.slug))}" target="_blank" class="btn btn-success btn-sm">WhatsApp</a>
@@ -3262,7 +3286,7 @@ function renderMerchantSettings(shop) {
       <div><label class="field-label">${state.lang === 'en' ? 'Store Name' : 'দোকানের নাম'}</label><input id="s-name" value="${esc(shop.name)}" class="input-ctrl" required /></div>
       <div><label class="field-label">${state.lang === 'en' ? 'Store URL Slug' : 'পার্সোনাল লিংক (Slug)'}</label><input id="s-slug" value="${esc(shop.slug)}" class="input-ctrl font-mono" required /></div>
       <div><label class="field-label">${state.lang === 'en' ? 'Tagline' : 'ট্যাগলাইন'}</label><input id="s-tagline" value="${esc(shop.tagline || '')}" class="input-ctrl" /></div>
-      <div><label class="field-label">${state.lang === 'en' ? 'District' : 'জেলা'}</label><input id="s-district" value="${esc(shop.district)}" class="input-ctrl" /></div>
+      <div><label class="field-label">${state.lang === 'en' ? 'District' : 'জেলা'}</label><select id="s-district" class="input-ctrl">${renderDistrictOptions(shop.district)}</select></div>
       <div><label class="field-label">${state.lang === 'en' ? 'Brand Color' : 'থিম কালার'}</label><input id="s-theme" type="color" value="${esc(shop.theme)}" class="input-ctrl" style="height:42px; padding:4px;" /></div>
       <div><label class="field-label">${state.lang === 'en' ? 'Hotline / WhatsApp' : 'WhatsApp / ফোন'}</label><input id="s-phone" value="${esc(shop.phone)}" class="input-ctrl" /></div>
       <div><label class="field-label">${state.lang === 'en' ? 'bKash Number' : 'বিকাশ নম্বর'}</label><input id="s-bkash" value="${esc(shop.bkash)}" class="input-ctrl" /></div>
@@ -3898,7 +3922,7 @@ function openNewShopModal(defaultPlan = 'Business') {
       </div>
       <div class="grid-2">
         <div><label class="field-label">${state.lang === 'en' ? 'Mobile / WhatsApp *' : 'মোবাইল / WhatsApp *'}</label><input id="ns-phone" required placeholder="017XXXXXXXX" class="input-ctrl" /></div>
-        <div><label class="field-label">${state.lang === 'en' ? 'District' : 'জেলা'}</label><input id="ns-dist" value="ঢাকা" class="input-ctrl" /></div>
+        <div><label class="field-label">${state.lang === 'en' ? 'District' : 'জেলা'}</label><select id="ns-dist" class="input-ctrl">${renderDistrictOptions('ঢাকা')}</select></div>
       </div>
       <div class="grid-2">
         <div>
@@ -4141,11 +4165,15 @@ function openProductFormModal(shopId, productId = null) {
         </div>
       </div>
       <div>
-        <label class="field-label">${state.lang === 'en' ? 'Image URL' : 'ছবির URL'}</label>
-        <div style="display:flex; align-items:center; gap:10px;">
+        <label class="field-label">${state.lang === 'en' ? 'Product Image (Upload or URL)' : 'পণ্যের ছবি (গ্যালারি থেকে আপলোড অথবা URL)'}</label>
+        <div style="display:flex; align-items:center; gap:8px;">
           <input id="pf-img" value="${esc(defaultImg)}" oninput="const pv=document.getElementById('pf-img-preview'); if(pv) pv.src=this.value || '${FALLBACK_IMG}';" class="input-ctrl" />
           <img id="pf-img-preview" src="${esc(defaultImg)}" alt="Preview" style="width:44px; height:44px; border-radius:8px; object-fit:cover; border:1px solid var(--border-hairline); flex-shrink:0; background:#F1F5F9;" onerror="this.onerror=null;this.src='${FALLBACK_IMG}'" />
         </div>
+        <label class="btn btn-soft btn-sm" style="margin-top:6px; cursor:pointer; display:inline-flex;">
+          ${icon('plus')} ${state.lang === 'en' ? 'Upload Photo from Phone / PC' : 'ফোন বা কম্পিউটার থেকে ছবি আপলোড করুন'}
+          <input type="file" accept="image/*" onchange="handleProductImageUpload(event)" style="display:none;" />
+        </label>
       </div>
       <div>
         <label class="field-label">${state.lang === 'en' ? '1-Page Funnel Headline' : '১-পেজ ফানেল হেডলাইন'}</label>
@@ -4158,6 +4186,34 @@ function openProductFormModal(shopId, productId = null) {
       <button type="submit" class="btn btn-primary" style="width:100%; margin-top:4px;">${state.lang === 'en' ? 'Save Product' : 'সেভ করুন'}</button>
     </form>
   `);
+}
+
+function handleProductImageUpload(evt) {
+  const file = evt.target.files?.[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    const img = new Image();
+    img.onload = () => {
+      const maxDim = 640;
+      let w = img.width, h = img.height;
+      if (w > maxDim || h > maxDim) {
+        if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+        else { w = Math.round((w * maxDim) / h); h = maxDim; }
+      }
+      const canvas = document.createElement('canvas');
+      canvas.width = w; canvas.height = h;
+      canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+      const dataUrl = canvas.toDataURL('image/jpeg', 0.78);
+      const inp = document.getElementById('pf-img');
+      const pv = document.getElementById('pf-img-preview');
+      if (inp) inp.value = dataUrl;
+      if (pv) pv.src = dataUrl;
+      toast(state.lang === 'en' ? 'Photo ready!' : 'ছবি যুক্ত হয়েছে!', 'success');
+    };
+    img.src = reader.result;
+  };
+  reader.readAsDataURL(file);
 }
 
 async function saveProductForm(e, shopId, productId) {
