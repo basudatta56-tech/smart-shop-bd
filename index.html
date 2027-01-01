@@ -1740,6 +1740,7 @@ async function initFirebase() {
       ui.user = user ? {
         uid: user.uid,
         email: user.email || '',
+        emailVerified: Boolean(user.emailVerified),
         displayName: user.displayName || (user.email ? user.email.split('@')[0] : 'Merchant')
       } : null;
       if (ui.user) {
@@ -3058,15 +3059,30 @@ function renderMerchantDashboard() {
         <div class="surface-card" style="max-width:480px; width:100%; text-align:center; padding:32px 26px;">
           <div style="width:56px; height:56px; border-radius:16px; background:var(--brand-soft); color:var(--brand-primary); display:flex; align-items:center; justify-content:center; margin:0 auto 14px;">${icon('store')}</div>
           <h2 style="margin:0 0 8px; font-size:21px; font-weight:800;">${state.lang === 'en' ? `Welcome, ${esc(ui.user.displayName)}!` : `স্বাগতম, ${esc(ui.user.displayName)}!`}</h2>
-          <p style="margin:0 0 22px; font-size:13.5px; color:var(--ink-secondary); line-height:1.6;">
+          <p style="margin:0 0 18px; font-size:13.5px; color:var(--ink-secondary); line-height:1.6;">
             ${state.lang === 'en'
               ? 'You have no store under this account yet. Create your own branded store in 2 minutes.'
               : `আপনার অ্যাকাউন্টের (${esc(ui.user.email || ui.user.displayName)}) অধীনে এখনো কোনো দোকান খোলা হয়নি।`}
           </p>
+          ${!ui.user.emailVerified && ui.firebaseConnected ? `
+            <div style="margin-bottom:16px; padding:12px; border-radius:var(--radius-sm); background:var(--warning-soft); border:1px solid var(--warning-border); font-size:12.5px; text-align:left;">
+              <strong>${state.lang === 'en' ? 'Verify your email first:' : 'দোকান খুলতে প্রথমে ইমেইল ভেরিফাই করুন:'}</strong><br/>
+              ${state.lang === 'en' ? 'Check your Inbox or Spam folder and click the verification link.' : 'আপনার ইমেইলের Inbox বা Spam ফোল্ডারে পাঠানো লিংকে ক্লিক করুন।'}
+            </div>
+          ` : ''}
           <div style="display:flex; flex-direction:column; gap:10px;">
-            <button onclick="openNewShopModal()" class="btn btn-primary btn-lg" style="width:100%;">
-              ${icon('plus')} ${state.lang === 'en' ? 'Create My First Store' : 'আমার প্রথম দোকান খুলুন'}
-            </button>
+            ${!ui.user.emailVerified && ui.firebaseConnected ? `
+              <button onclick="checkEmailVerifiedNow()" class="btn btn-primary btn-lg" style="width:100%;">
+                ${icon('check')} ${state.lang === 'en' ? 'I Verified My Email — Continue' : 'ইমেইল ভেরিফাই করেছি — এগিয়ে যান'}
+              </button>
+              <button onclick="resendVerificationEmail()" class="btn btn-outline btn-sm" style="width:100%;">
+                ${state.lang === 'en' ? 'Resend Verification Email' : 'ভেরিফিকেশন লিংক আবার পাঠান'}
+              </button>
+            ` : `
+              <button onclick="openNewShopModal()" class="btn btn-primary btn-lg" style="width:100%;">
+                ${icon('plus')} ${state.lang === 'en' ? 'Create My First Store' : 'আমার প্রথম দোকান খুলুন'}
+              </button>
+            `}
             <button onclick="openMerchantPanel('shop_saif', true)" class="btn btn-ghost btn-sm" style="justify-content:center;">
               ${icon('external')} ${state.lang === 'en' ? 'View Demo Store Instead' : 'ডেমো দোকান প্রিভিউ দেখুন'}
             </button>
@@ -4117,8 +4133,69 @@ async function sendResetToCurrentUser() {
   }
 }
 
+function openVerifyEmailModal(nextAction = null) {
+  if (nextAction) ui.pendingAfterAuth = nextAction;
+  showModal(`
+    <div class="flex-between" style="margin-bottom:14px;">
+      <h3 style="margin:0; font-size:18px; font-weight:800;">
+        ${icon('check')} ${state.lang === 'en' ? 'Verify Your Email Address' : 'আপনার ইমেইল ভেরিফাই করুন'}
+      </h3>
+      <button onclick="closeModal()" style="font-size:18px; color:var(--ink-muted);">✕</button>
+    </div>
+    <div style="padding:12px 14px; border-radius:var(--radius-md); background:var(--brand-soft); border:1px solid var(--brand-soft-border); font-size:13px; margin-bottom:14px; line-height:1.6;">
+      ${state.lang === 'en'
+        ? `We sent a free verification link to <strong>${esc(ui.user?.email || '')}</strong>. Open your Inbox (or Spam folder) and click the link before creating your store.`
+        : `<strong>${esc(ui.user?.email || '')}</strong> ঠিকানায় একটি ফ্রি ভেরিফিকেশন লিংক পাঠানো হয়েছে। দোকান খোলার আগে আপনার Inbox বা Spam ফোল্ডার থেকে লিংকটিতে ক্লিক করে ভেরিফাই করুন।`}
+    </div>
+    <div style="display:flex; flex-direction:column; gap:10px;">
+      <button type="button" onclick="checkEmailVerifiedNow()" class="btn btn-primary btn-lg" style="width:100%;">
+        ${icon('check')} ${state.lang === 'en' ? 'I Verified My Email — Continue' : 'ভেরিফাই করেছি — দোকান খুলুন'}
+      </button>
+      <button type="button" onclick="resendVerificationEmail()" class="btn btn-outline btn-sm" style="width:100%;">
+        ${state.lang === 'en' ? 'Resend Verification Link' : 'ভেরিফিকেশন লিংক আবার পাঠান'}
+      </button>
+    </div>
+  `);
+}
+
+async function checkEmailVerifiedNow() {
+  if (!fbCtx.auth || !fbCtx.auth.currentUser) return toast(state.lang === 'en' ? 'Please sign in first' : 'অনুগ্রহ করে আগে লগইন করুন', 'error');
+  try {
+    await fbCtx.auth.currentUser.reload();
+    const u = fbCtx.auth.currentUser;
+    ui.user = {
+      uid: u.uid,
+      email: u.email || '',
+      emailVerified: Boolean(u.emailVerified),
+      displayName: u.displayName || (u.email ? u.email.split('@')[0] : 'Merchant')
+    };
+    if (!u.emailVerified) {
+      return toast(state.lang === 'en' ? 'Email not verified yet! Click the link in your inbox first.' : 'ইমেইল এখনো ভেরিফাই হয়নি! আগে ইনবক্সের লিংকে ক্লিক করুন।', 'warn');
+    }
+    closeModal();
+    toast(state.lang === 'en' ? 'Email verified successfully!' : 'ইমেইল সফলভাবে ভেরিফাই হয়েছে!', 'success');
+    handlePostAuthRedirect();
+  } catch (err) {
+    toast(formatAuthErr(err), 'error');
+  }
+}
+
+async function resendVerificationEmail() {
+  if (!fbCtx.auth || !fbCtx.auth.currentUser || !fbCtx.modAuth) return;
+  try {
+    await fbCtx.modAuth.sendEmailVerification(fbCtx.auth.currentUser);
+    toast(state.lang === 'en' ? `Verification email resent to ${ui.user?.email || ''}` : 'ভেরিফিকেশন লিংক আবার পাঠানো হয়েছে!', 'success');
+  } catch (err) {
+    toast(formatAuthErr(err), 'error');
+  }
+}
+
 function handlePostAuthRedirect() {
   const next = ui.pendingAfterAuth;
+  if (ui.user && !ui.user.emailVerified && ui.firebaseConnected && !isSuperAdmin()) {
+    openVerifyEmailModal(next || 'newShop');
+    return;
+  }
   ui.pendingAfterAuth = null;
   ui.merchantDemoMode = false;
   if (next === 'newShop') {
@@ -4135,6 +4212,7 @@ function formatAuthErr(err) {
   if (code === 'auth/email-already-in-use') return state.lang === 'en' ? 'This email is already registered.' : 'এই ইমেইলটি আগে থেকেই রেজিস্টার্ড!';
   if (code === 'auth/invalid-credential' || code === 'auth/wrong-password' || code === 'auth/user-not-found') return state.lang === 'en' ? 'Invalid email or password.' : 'ইমেইল বা পাসওয়ার্ড সঠিক নয়!';
   if (code === 'auth/weak-password') return state.lang === 'en' ? 'Password must be at least 6 characters.' : 'পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।';
+  if (code === 'auth/too-many-requests') return state.lang === 'en' ? 'Too many attempts. Please wait a minute.' : 'অনেকবার চেষ্টা হয়েছে — অনুগ্রহ করে ১ মিনিট পর চেষ্টা করুন।';
   if (code === 'auth/popup-blocked') return state.lang === 'en' ? 'Popup was blocked. Allow popups or use Email login.' : 'পপআপ ব্লক হয়েছে — অনুগ্রহ করে Allow করুন বা ইমেইল দিয়ে লগইন করুন।';
   if (code === 'auth/unauthorized-domain') return state.lang === 'en' ? 'Domain not authorized in Auth Settings yet.' : 'Firebase Auth Settings-এ এই ডোমেইনটি যোগ করা হয়নি।';
   return err?.message || 'Authentication failed';
@@ -4149,6 +4227,7 @@ async function loginWithGoogle() {
       ui.user = {
         uid: cred.user.uid,
         email: cred.user.email || '',
+        emailVerified: Boolean(cred.user.emailVerified),
         displayName: cred.user.displayName || (cred.user.email ? cred.user.email.split('@')[0] : 'Merchant')
       };
     }
@@ -4172,14 +4251,23 @@ async function submitEmailAuth(e, isSignup) {
       ? await fbCtx.modAuth.createUserWithEmailAndPassword(fbCtx.auth, email, pass)
       : await fbCtx.modAuth.signInWithEmailAndPassword(fbCtx.auth, email, pass);
     if (cred?.user) {
+      if (isSignup && !cred.user.emailVerified) {
+        try { await fbCtx.modAuth.sendEmailVerification(cred.user); } catch (ve) {}
+      }
       ui.user = {
         uid: cred.user.uid,
         email: cred.user.email || '',
+        emailVerified: Boolean(cred.user.emailVerified),
         displayName: cred.user.displayName || (cred.user.email ? cred.user.email.split('@')[0] : 'Merchant')
       };
     }
     closeModal();
-    toast(isSignup ? (state.lang === 'en' ? 'Account created!' : 'অ্যাকাউন্ট তৈরি ও লগইন সফল!') : (state.lang === 'en' ? 'Signed in!' : 'লগইন সফল হয়েছে!'), 'success');
+    toast(
+      isSignup
+        ? (state.lang === 'en' ? 'Account created! Verification link sent to email.' : 'অ্যাকাউন্ট তৈরি হয়েছে! ইমেইলে ভেরিফিকেশন লিংক পাঠানো হয়েছে।')
+        : (state.lang === 'en' ? 'Signed in!' : 'লগইন সফল হয়েছে!'),
+      'success'
+    );
     handlePostAuthRedirect();
   } catch (err) {
     if (btn) btn.disabled = false;
@@ -4252,6 +4340,11 @@ function openNewShopModal(defaultPlan = 'Business') {
   if (ui.firebaseConnected && !ui.user && !isSuperAdmin()) {
     toast(state.lang === 'en' ? 'Please sign in or create an account first to launch your shop' : 'নতুন দোকান খুলতে প্রথমে আপনার ইমেইল-পাসওয়ার্ড বা Google দিয়ে লগইন করুন', 'info');
     openAuthModal('signup', 'newShop');
+    return;
+  }
+  if (ui.firebaseConnected && ui.user && !ui.user.emailVerified && !isSuperAdmin()) {
+    toast(state.lang === 'en' ? 'Please verify your email first' : 'দোকান খুলতে অনুগ্রহ করে আগে ইমেইল ভেরিফাই করুন', 'warn');
+    openVerifyEmailModal('newShop');
     return;
   }
   showModal(`
