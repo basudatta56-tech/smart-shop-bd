@@ -1941,6 +1941,16 @@ async function initFirebase() {
       }
     };
 
+    try {
+      const redir = await modAuth.getRedirectResult(fbCtx.auth);
+      if (redir?.user) {
+        await syncVerifiedStateAndMaybeContinue(redir.user);
+        toast(state.lang === 'en' ? 'Signed in with Google!' : 'Google দিয়ে লগইন সফল হয়েছে!', 'success');
+      }
+    } catch (redirErr) {
+      console.warn('Redirect sign-in note:', redirErr?.code || redirErr);
+    }
+
     modAuth.onAuthStateChanged(fbCtx.auth, async (user) => {
       if (user) {
         await syncVerifiedStateAndMaybeContinue(user);
@@ -5059,8 +5069,12 @@ function openAuthModal(mode = ui.authMode || 'login', nextAction = undefined, pr
           <label class="field-label" style="margin:0;">${state.lang === 'en' ? 'Password (min 6 chars) *' : 'পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর) *'}</label>
           ${!isSignup ? `<button type="button" onclick="openAuthModal('reset')" style="font-size:12px; font-weight:700; color:var(--brand-primary);">${state.lang === 'en' ? 'Forgot password?' : 'পাসওয়ার্ড ভুলে গেছেন?'}</button>` : ''}
         </div>
-        <input id="auth-pass" type="password" minlength="6" required placeholder="••••••" class="input-ctrl" />
+        <div style="position:relative;">
+          <input id="auth-pass" type="password" minlength="6" required placeholder="••••••" class="input-ctrl" style="padding-right:52px;" />
+          <button type="button" onclick="togglePassVisibility('auth-pass', this)" style="position:absolute; right:8px; top:50%; transform:translateY(-50%); font-size:12px; font-weight:700; color:var(--ink-secondary); padding:4px 6px;">${state.lang === 'en' ? 'Show' : 'দেখুন'}</button>
+        </div>
       </div>
+      <div id="auth-status-msg"></div>
       <button id="auth-submit-btn" type="submit" class="btn btn-primary btn-lg" style="width:100%; margin-top:4px;">
         ${isSignup ? (state.lang === 'en' ? 'Create Account' : 'অ্যাকাউন্ট তৈরি করুন') : (state.lang === 'en' ? 'Sign In' : 'লগইন করুন')}
       </button>
@@ -5260,20 +5274,34 @@ function handlePostAuthRedirect() {
   }
 }
 
+function togglePassVisibility(inputId, btn) {
+  const inp = document.getElementById(inputId);
+  if (!inp) return;
+  const show = inp.type === 'password';
+  inp.type = show ? 'text' : 'password';
+  if (btn) btn.textContent = show ? (state.lang === 'en' ? 'Hide' : 'লুকান') : (state.lang === 'en' ? 'Show' : 'দেখুন');
+}
+
 function formatAuthErr(err) {
   const code = err?.code || '';
   if (code === 'auth/email-already-in-use') return state.lang === 'en' ? 'This email is already registered.' : 'এই ইমেইলটি আগে থেকেই রেজিস্টার্ড!';
-  if (code === 'auth/invalid-credential' || code === 'auth/wrong-password' || code === 'auth/user-not-found') return state.lang === 'en' ? 'Invalid email or password.' : 'ইমেইল বা পাসওয়ার্ড সঠিক নয়!';
+  if (code === 'auth/invalid-credential' || code === 'auth/wrong-password' || code === 'auth/user-not-found') return state.lang === 'en' ? 'Incorrect email or password. If you signed up with Google, click Continue with Google or Reset Password.' : 'ইমেইল বা পাসওয়ার্ড মিলছে না! আগে Google দিয়ে ঢুকে থাকলে "Google দিয়ে লগইন করুন" চাপুন, অথবা নিচ থেকে রিসেট লিংক নিন।';
+  if (code === 'auth/invalid-email') return state.lang === 'en' ? 'Please enter a valid email address.' : 'সঠিক ইমেইল ঠিকানা লিখুন।';
   if (code === 'auth/weak-password') return state.lang === 'en' ? 'Password must be at least 6 characters.' : 'পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।';
   if (code === 'auth/operation-not-allowed') return state.lang === 'en' ? 'This sign-in provider is disabled in Firebase Console.' : 'Firebase Console → Sign-in method-এ এই লগইন অপশনটি Enable করা হয়নি।';
-  if (code === 'auth/too-many-requests') return state.lang === 'en' ? 'Too many attempts. Please wait a minute.' : 'অনেকবার চেষ্টা হয়েছে — অনুগ্রহ করে ১ মিনিট পর চেষ্টা করুন।';
-  if (code === 'auth/popup-blocked') return state.lang === 'en' ? 'Popup was blocked. Allow popups or use Email login.' : 'পপআপ ব্লক হয়েছে — অনুগ্রহ করে Allow করুন বা ইমেইল দিয়ে লগইন করুন।';
+  if (code === 'auth/too-many-requests') return state.lang === 'en' ? 'Too many attempts. Please wait a minute or reset your password.' : 'অনেকবার ভুল চেষ্টা হয়েছে — ১ মিনিট অপেক্ষা করুন অথবা পাসওয়ার্ড রিসেট লিংক নিন।';
+  if (code === 'auth/popup-blocked') return state.lang === 'en' ? 'Popup was blocked. Allow popups or use Email login.' : 'পপআপ ব্লক হয়েছে — অনুগ্রহ করে Allow করুন অথবা ইমেইল দিয়ে লগইন করুন।';
+  if (code === 'auth/popup-closed-by-user') return state.lang === 'en' ? 'Google sign-in popup was closed before finishing.' : 'Google লগইন সম্পন্ন করার আগেই উইন্ডো বন্ধ হয়েছে — আবার চেষ্টা করুন।';
+  if (code === 'auth/network-request-failed') return state.lang === 'en' ? 'Network error. Please check your internet connection.' : 'ইন্টারনেট সংযোগ পাওয়া যায়নি — নেটওয়ার্ক চেক করে আবার চেষ্টা করুন।';
+  if (code === 'auth/account-exists-with-different-credential') return state.lang === 'en' ? 'Account exists with another sign-in method.' : 'এই ইমেইলটি অন্য লগইন পদ্ধতিতে খোলা আছে — Google বা পাসওয়ার্ড বদলে দেখুন।';
+  if (code === 'auth/user-disabled') return state.lang === 'en' ? 'This account has been disabled.' : 'এই অ্যাকাউন্টটি নিষ্ক্রিয় করা হয়েছে।';
   if (code === 'auth/unauthorized-domain') return state.lang === 'en' ? 'Domain not authorized in Auth Settings yet.' : 'Firebase Auth Settings-এ এই ডোমেইনটি যোগ করা হয়নি।';
   return err?.message || 'Authentication failed';
 }
 
 async function loginWithGoogle() {
   if (!fbCtx.auth || !fbCtx.modAuth) return toast(state.lang === 'en' ? 'Cloud login unavailable offline' : 'অফলাইনে ক্লাউড লগইন পাওয়া যায়নি', 'error');
+  const box = document.getElementById('auth-status-msg');
   try {
     const provider = new fbCtx.modAuth.GoogleAuthProvider();
     const cred = await fbCtx.modAuth.signInWithPopup(fbCtx.auth, provider);
@@ -5289,7 +5317,19 @@ async function loginWithGoogle() {
     toast(state.lang === 'en' ? 'Signed in with Google!' : 'Google দিয়ে লগইন সফল হয়েছে!', 'success');
     handlePostAuthRedirect();
   } catch (err) {
-    toast(formatAuthErr(err), 'error');
+    const code = err?.code || '';
+    if ((code === 'auth/popup-blocked' || code === 'auth/operation-not-supported-in-this-environment') && fbCtx.modAuth.signInWithRedirect) {
+      try {
+        const provider = new fbCtx.modAuth.GoogleAuthProvider();
+        await fbCtx.modAuth.signInWithRedirect(fbCtx.auth, provider);
+        return;
+      } catch (rErr) {
+        err = rErr;
+      }
+    }
+    const errTxt = formatAuthErr(err);
+    if (box) box.innerHTML = `<div style="padding:10px 12px; border-radius:var(--radius-sm); background:#FEE2E2; border:1px solid #FCA5A5; color:#991B1B; font-size:12.5px; font-weight:600; line-height:1.5;">${esc(errTxt)}</div>`;
+    toast(errTxt, 'error');
   }
 }
 
@@ -5299,6 +5339,8 @@ async function submitEmailAuth(e, isSignup) {
   const email = document.getElementById('auth-email').value.trim();
   const pass = document.getElementById('auth-pass').value;
   const btn = document.getElementById('auth-submit-btn');
+  const box = document.getElementById('auth-status-msg');
+  if (box) box.innerHTML = '';
   if (btn) btn.disabled = true;
   let verifySendErr = null;
   try {
@@ -5340,7 +5382,17 @@ async function submitEmailAuth(e, isSignup) {
     handlePostAuthRedirect();
   } catch (err) {
     if (btn) btn.disabled = false;
-    toast(formatAuthErr(err), 'error');
+    const errTxt = formatAuthErr(err);
+    const showResetBtn = !isSignup && ['auth/invalid-credential', 'auth/wrong-password', 'auth/user-not-found', 'auth/too-many-requests'].includes(err?.code || '');
+    if (box) {
+      box.innerHTML = `
+        <div style="padding:10px 12px; border-radius:var(--radius-sm); background:#FEE2E2; border:1px solid #FCA5A5; color:#991B1B; font-size:12.5px; font-weight:600; line-height:1.55;">
+          <div>${esc(errTxt)}</div>
+          ${showResetBtn ? `<button type="button" onclick="openAuthModal('reset', undefined, '${esc(email)}')" class="btn btn-soft btn-sm" style="margin-top:8px; width:100%; justify-content:center;">🔑 ${state.lang === 'en' ? 'Send Password Reset Link to this Email' : 'এই ইমেইলে রিসেট লিংক পাঠান'}</button>` : ''}
+        </div>
+      `;
+    }
+    toast(errTxt, 'error');
   }
 }
 
@@ -5935,14 +5987,29 @@ function openAdminPinModal() {
       <h3 style="margin:0; font-size:17px; font-weight:800;">${icon('lock')} ${state.lang === 'en' ? 'Owner / Super Admin Console' : 'মালিক / সুপার অ্যাডমিন কনসোল'}</h3>
       <button onclick="closeModal()" style="font-size:18px; color:var(--ink-muted);">✕</button>
     </div>
-    <input id="adm-pin" type="password" placeholder="${state.lang === 'en' ? 'Enter Super Admin PIN' : 'সুপার অ্যাডমিন PIN লিখুন'}" class="input-ctrl" style="margin-bottom:12px;" onkeydown="if(event.key==='Enter')verifyAdminPin()" />
-    <button onclick="verifyAdminPin()" class="btn btn-dark" style="width:100%;">${state.lang === 'en' ? 'Unlock Console' : 'কনসোল আনলক করুন'}</button>
+    <div style="position:relative; margin-bottom:10px;">
+      <input id="adm-pin" type="password" placeholder="${state.lang === 'en' ? 'Enter Super Admin PIN' : 'সুপার অ্যাডমিন PIN লিখুন'}" class="input-ctrl" style="padding-right:52px;" onkeydown="if(event.key==='Enter')verifyAdminPin()" />
+      <button type="button" onclick="togglePassVisibility('adm-pin', this)" style="position:absolute; right:8px; top:50%; transform:translateY(-50%); font-size:12px; font-weight:700; color:var(--ink-secondary); padding:4px 6px;">${state.lang === 'en' ? 'Show' : 'দেখুন'}</button>
+    </div>
+    <div id="adm-pin-status" style="margin-bottom:10px;"></div>
+    <button onclick="verifyAdminPin()" class="btn btn-dark" style="width:100%; margin-bottom:10px;">${state.lang === 'en' ? 'Unlock Console' : 'কনসোল আনলক করুন'}</button>
+    <button type="button" onclick="openAuthModal('login')" class="btn btn-outline btn-sm" style="width:100%; justify-content:center; white-space:normal; text-align:center; line-height:1.4; height:auto;">
+      🔑 ${state.lang === 'en' ? 'Forgot PIN? Sign in with Master Owner Gmail' : 'PIN ভুলে গেছেন? মাস্টার মালিক Gmail দিয়ে আনলক করুন'}
+    </button>
   `);
   setTimeout(() => document.getElementById('adm-pin')?.focus(), 50);
 }
 
 async function verifyAdminPin() {
   const val = document.getElementById('adm-pin').value.trim();
+  const box = document.getElementById('adm-pin-status');
+  const showBadPin = () => {
+    const msg = state.lang === 'en'
+      ? 'Incorrect PIN. Check your saved Admin PIN or unlock with Master Owner Gmail below.'
+      : 'ভুল পিন! আপনার সেভ করা সঠিক অ্যাডমিন PIN দিন অথবা নিচে "মাস্টার মালিক Gmail দিয়ে আনলক করুন" বাটনে চাপ দিন।';
+    if (box) box.innerHTML = `<div style="padding:9px 11px; border-radius:var(--radius-sm); background:#FEE2E2; border:1px solid #FCA5A5; color:#991B1B; font-size:12px; font-weight:600; line-height:1.5;">${esc(msg)}</div>`;
+    toast(state.lang === 'en' ? 'Invalid PIN' : 'ভুল পিন!', 'error');
+  };
   if (ui.apiConnected) {
     try {
       await api('POST', '/api/admin/verify', { pin: val });
@@ -5951,7 +6018,7 @@ async function verifyAdminPin() {
       ui.view = 'admin';
       render();
     } catch (e) {
-      toast(state.lang === 'en' ? 'Invalid PIN' : 'ভুল পিন!', 'error');
+      showBadPin();
     }
     return;
   }
@@ -5961,7 +6028,7 @@ async function verifyAdminPin() {
     ui.view = 'admin';
     render();
   } else {
-    toast(state.lang === 'en' ? 'Invalid PIN' : 'ভুল পিন!', 'error');
+    showBadPin();
   }
 }
 
