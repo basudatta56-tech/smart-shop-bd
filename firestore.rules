@@ -32,7 +32,7 @@ service cloud.firestore {
         || (request.auth != null
             && ('ownerUid' in resource.data)
             && resource.data.ownerUid == request.auth.uid
-            && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['plan', 'status', 'paymentStatus', 'trialEndsAt', 'kycStatus', 'ownerUid', 'ownerEmail']));
+            && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['plan', 'status', 'paymentStatus', 'trialEndsAt', 'premiumEndsAt', 'referralCount', 'referralRewardStatus', 'kycStatus', 'ownerUid', 'ownerEmail']));
       allow delete: if isMasterOwner()
         || (request.auth != null && ('ownerUid' in resource.data) && resource.data.ownerUid == request.auth.uid);
     }

@@ -1850,6 +1850,7 @@ let ui = {
   lastSeenPendingOrdersCount: null,
   soundAlertsEnabled: true,
   resellerWalletPhone: '',
+  shopReferrerRef: '',
   buyerPortalPhone: ''
 };
 
@@ -1917,8 +1918,19 @@ function getPlatformPhone() {
   return state.platformPhone || '01718977479';
 }
 
+function hasActiveReferralPremium(shop) {
+  if (!shop || !shop.premiumEndsAt) return false;
+  const endMs = new Date(shop.premiumEndsAt).getTime();
+  return Number.isFinite(endMs) && endMs > Date.now();
+}
+
+function getShopReferralLink(shop) {
+  const base = window.location.href.split('?')[0].split('#')[0];
+  return `${base}?sref=${encodeURIComponent(shop?.slug || shop?.id || '')}`;
+}
+
 function isShopTrialExpired(shop) {
-  if (!shop || shop.plan !== 'Free Trial' || !shop.trialEndsAt) return false;
+  if (!shop || hasActiveReferralPremium(shop) || shop.plan !== 'Free Trial' || !shop.trialEndsAt) return false;
   const endMs = new Date(shop.trialEndsAt).getTime();
   return Number.isFinite(endMs) && endMs <= Date.now();
 }
@@ -2459,7 +2471,9 @@ function normalizeDomain(raw) {
 }
 
 function getShopProductLimit(shop) {
-  if (!shop || shop.plan === 'Starter' || shop.plan === 'Free Trial') return 50;
+  if (!shop) return 50;
+  if (hasActiveReferralPremium(shop)) return Infinity;
+  if (shop.plan === 'Starter' || shop.plan === 'Free Trial') return 50;
   return Infinity;
 }
 
@@ -2545,8 +2559,12 @@ function detectInitialRoute() {
   const domainParam = normalizeDomain(params.get('domain') || '');
   const refParam = (params.get('ref') || '').trim();
   const rnameParam = (params.get('rname') || '').trim();
+  const srefParam = (params.get('sref') || '').trim();
   if (params.get('verified') === '1') {
     ui.pendingAfterAuth = 'newShop';
+  }
+  if (srefParam) {
+    ui.shopReferrerRef = srefParam;
   }
   if (refParam) {
     ui.activeRefPhone = refParam;
@@ -3918,6 +3936,9 @@ function renderMerchantDashboard() {
             <button onclick="openAuthModal('login', 'merchant')" class="btn btn-primary btn-sm">${icon('lock')} ${state.lang === 'en' ? 'Merchant Sign In' : 'মার্চেন্ট লগইন'}</button>
           `}
           <button onclick="toggleLang()" class="btn btn-outline btn-sm">${state.lang === 'bn' ? 'EN' : 'বাংলা'}</button>
+          <button type="button" onclick="openShopReferralModal('${esc(shop.id)}')" class="btn btn-success btn-sm">
+            🎁 ${state.lang === 'en' ? 'Refer = 1 Mo Premium' : 'রেফার = ১ মাস প্রিমিয়াম'}
+          </button>
           <button type="button" onclick="openMerchantSecurityModal()" class="btn btn-outline btn-sm" style="border-color:var(--brand-soft-border); color:var(--brand-primary);">
             ${icon('lock')} ${state.lang === 'en' ? 'PIN / Password' : 'পিন / পাসওয়ার্ড'}
           </button>
@@ -3930,13 +3951,19 @@ function renderMerchantDashboard() {
     </header>
 
     <div class="container" style="flex:1;">
+      ${hasActiveReferralPremium(shop) ? `
+        <div style="margin-top:16px; padding:12px 16px; border-radius:var(--radius-md); background:#ECFDF5; border:1px solid #6EE7B7; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; font-size:13px; color:#065F46;">
+          <span>🎉 <strong>${state.lang === 'en' ? '1-Month Referral Premium Active (Business Features):' : 'রেফারেল ১ মাস প্রিমিয়াম চালু আছে (Business সুবিধা):'}</strong> ${Math.max(1, Math.ceil((new Date(shop.premiumEndsAt) - Date.now()) / 86400000))} ${state.lang === 'en' ? 'days left' : 'দিন বাকি'} • ${state.lang === 'en' ? 'Referrals:' : 'সফল রেফারেল:'} <strong>${Number(shop.referralCount || 0)}</strong></span>
+          <button type="button" onclick="openShopReferralModal('${esc(shop.id)}')" class="btn btn-success btn-sm">🎁 ${state.lang === 'en' ? 'Refer Another Store' : 'আরও রেফার করুন'}</button>
+        </div>
+      ` : ''}
       ${shop.status === 'pending' ? `
         <div style="margin-top:16px; padding:14px 16px; border-radius:var(--radius-md); background:#FEF3C7; border:1px solid #F59E0B; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; font-size:13px; color:#92400E;">
           <span><strong>${state.lang === 'en' ? 'Payment Verification Pending:' : 'পেমেন্ট যাচাই চলছে:'}</strong> ${state.lang === 'en' ? `Your ${esc(shop.plan)} store payment is awaiting Admin approval. Once approved, your store goes live automatically!` : `আপনার ${esc(shop.plan)} প্যাকেজের পেমেন্ট অ্যাডমিন যাচাই করছেন। অনুমোদন পেলেই দোকানটি মার্কেটপ্লেসে লাইভ হবে!`}</span>
           <a href="https://wa.me/88${esc(getPlatformPhone())}" target="_blank" rel="noopener" class="btn btn-dark btn-sm">WhatsApp (${esc(getPlatformPhone())})</a>
         </div>
       ` : ''}
-      ${shop.plan === 'Free Trial' && shop.trialEndsAt ? (isShopTrialExpired(shop) ? `
+      ${shop.plan === 'Free Trial' && shop.trialEndsAt && !hasActiveReferralPremium(shop) ? (isShopTrialExpired(shop) ? `
         <div style="margin-top:16px; padding:14px 16px; border-radius:var(--radius-md); background:#FEE2E2; border:1px solid #FCA5A5; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; font-size:13px; color:#991B1B;">
           <span>⏰ <strong>${state.lang === 'en' ? '1-Month Free Trial Expired:' : '১ মাসের ফ্রি ট্রায়ালের মেয়াদ শেষ:'}</strong> ${state.lang === 'en' ? 'Your store is temporarily paused until you upgrade to a paid plan.' : 'আপনার দোকান সাময়িকভাবে বন্ধ আছে। পুনরায় চালু করতে নিচের বাটন থেকে পেইড প্যাকেজ নিন।'}</span>
           <button onclick="ui.merchantTab='billing'; render();" class="btn btn-dark btn-sm">${state.lang === 'en' ? 'Upgrade Now' : 'এখনই আপগ্রেড করুন'}</button>
@@ -4499,7 +4526,25 @@ function renderMerchantSettings(shop) {
 function renderMerchantBilling(shop) {
   const shopPayments = state.payments.filter(p => p.shopId === shop.id);
   const payPhone = getPlatformPhone();
+  const refLink = getShopReferralLink(shop);
+  const refPremium = hasActiveReferralPremium(shop);
   return `
+    <div style="margin-bottom:18px; padding:16px; border-radius:var(--radius-md); background:linear-gradient(135deg,#ECFDF5 0%,#EFF6FF 100%); border:1px solid #6EE7B7; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:14px;">
+      <div style="max-width:540px;">
+        <div style="font-weight:800; font-size:14.5px; color:#065F46; margin-bottom:4px;">
+          🎁 ${state.lang === 'en' ? 'Refer a Shopkeeper → Get 1-Month Business Premium Free!' : 'নতুন দোকানদার রেফার করলেই পাবেন ১ মাসের প্রিমিয়াম সুবিধা (Business) ফ্রি!'}
+        </div>
+        <div style="font-size:12.5px; color:var(--ink-secondary); line-height:1.55;">
+          ${state.lang === 'en'
+            ? `Your referral code: <strong class="font-mono">${esc(shop.slug)}</strong> • Successful referrals: <strong>${Number(shop.referralCount || 0)}</strong>${refPremium ? ` • Premium active until <strong>${new Date(shop.premiumEndsAt).toLocaleDateString('en-GB')}</strong>` : ''}`
+            : `আপনার রেফারেল কোড: <strong class="font-mono">${esc(shop.slug)}</strong> • সফল রেফারেল: <strong>${Number(shop.referralCount || 0)}</strong>টি${refPremium ? ` • প্রিমিয়াম চালু আছে: <strong>${new Date(shop.premiumEndsAt).toLocaleDateString('en-GB')}</strong> পর্যন্ত` : ''}`}
+        </div>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button type="button" onclick="copyText('${esc(refLink)}', 'রেফারেল লিংক কপি হয়েছে!')" class="btn btn-primary btn-sm">${icon('copy', 13)} ${state.lang === 'en' ? 'Copy Referral Link' : 'রেফারেল লিংক কপি'}</button>
+        <a href="https://wa.me/?text=${encodeURIComponent('Smart Shop BD-তে আপনার অনলাইন দোকান খুলুন ১ মাস ফ্রিতে: ' + refLink)}" target="_blank" rel="noopener" class="btn btn-success btn-sm">WhatsApp শেয়ার</a>
+      </div>
+    </div>
     <div class="grid-2" style="gap:24px; align-items:start;">
       <div style="display:flex; flex-direction:column; gap:14px;">
         <div style="padding:16px; border-radius:var(--radius-md); background:var(--bg-canvas); border:1px solid var(--border-hairline);">
@@ -4550,6 +4595,7 @@ function renderSuperAdmin() {
   const gmv = state.orders.filter(o => o.status !== 'Cancelled').reduce((s, o) => s + o.total, 0);
   const pendingKyc = state.shops.filter(s => s.kycStatus === 'pending');
   const pendingPay = state.payments.filter(p => p.status === 'pending');
+  const pendingReferrals = state.shops.filter(s => s.referredByShopId && s.referralRewardStatus === 'pending');
   const pendingWithdraws = (state.withdrawRequests || []).filter(w => w.status === 'pending');
   const shopMap = Object.fromEntries(state.shops.map(s => [s.id, s]));
   const adminOrders = state.orders.filter(o => ui.adminOrderShop === 'ALL' || o.shopId === ui.adminOrderShop);
@@ -4600,6 +4646,7 @@ function renderSuperAdmin() {
           { id: 'products', label: `All Products (${state.products.length})` },
           { id: 'kyc', label: `KYC (${pendingKyc.length})` },
           { id: 'payments', label: `Billing (${pendingPay.length})` },
+          { id: 'referrals', label: `🎁 Referrals (${pendingReferrals.length})` },
           ...(RESELLER_ENABLED ? [{ id: 'withdrawals', label: `Reseller Payouts (${pendingWithdraws.length})` }] : []),
           { id: 'backup', label: state.lang === 'en' ? 'Security & Backup' : 'সিকিউরিটি ও PIN' }
         ].map(tb => `
@@ -4608,6 +4655,23 @@ function renderSuperAdmin() {
       </div>
 
       <div class="surface-card">
+        ${ui.adminTab === 'referrals' ? `
+          <div style="display:flex; flex-direction:column; gap:10px;">
+            ${state.shops.filter(s => s.referredByShopId).map(s => `
+              <div style="padding:14px; border-radius:var(--radius-md); border:1px solid var(--border-hairline); display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px;">
+                <div>
+                  <div style="font-weight:700; font-size:14px;">New Shop: ${esc(s.name)} <span style="color:var(--ink-muted); font-size:12px;">(${esc(s.phone)})</span></div>
+                  <div style="font-size:12.5px; color:var(--ink-secondary); margin-top:3px;">
+                    Referred by: <strong>${esc(s.referredByShopName || s.referredByShopId)}</strong> • Status: <span class="pill-tag ${s.referralRewardStatus === 'granted' ? 'tag-success' : 'tag-warning'}">${esc(s.referralRewardStatus || 'pending')}</span>
+                  </div>
+                </div>
+                ${s.referralRewardStatus !== 'granted' ? `
+                  <button onclick="grantReferralPremium('${esc(s.id)}')" class="btn btn-success btn-sm">🎁 ${state.lang === 'en' ? 'Grant 1-Month Premium' : '১ মাস প্রিমিয়াম দিন'}</button>
+                ` : `<span class="pill-tag tag-success">✔ ১ মাস প্রিমিয়াম দেওয়া হয়েছে</span>`}
+              </div>
+            `).join('') || `<div style="color:var(--ink-muted); font-size:13.5px;">${state.lang === 'en' ? 'No shopkeeper referrals yet.' : 'এখনো কোনো দোকানদার রেফারেল আসেনি।'}</div>`}
+          </div>
+        ` : ''}
         ${ui.adminTab === 'shops' ? `
           <div style="display:flex; flex-direction:column; gap:10px;">
             ${state.shops.map(s => `
@@ -5950,6 +6014,11 @@ function openNewShopModal(defaultPlan = null) {
         </div>
       </div>
 
+      <div>
+        <label class="field-label">${state.lang === 'en' ? 'Referral Code (Optional — Gives 1 Month Premium)' : 'রেফারেল কোড (অপশনাল — রেফারকারীর ১ মাস প্রিমিয়াম বোনাস)'}</label>
+        <input id="ns-sref" value="${esc(ui.shopReferrerRef || '')}" placeholder="${state.lang === 'en' ? 'e.g. saif-shop' : 'যেমন: saif-shop (না থাকলে খালি রাখুন)'}" class="input-ctrl font-mono" />
+      </div>
+
       <div style="font-size:11.5px; color:var(--ink-muted); text-align:center;">
         🛡️ ${state.lang === 'en' ? 'No NID required for Free Trial — you can scan & verify NID anytime later in Settings.' : 'ফ্রি ট্রায়ালে ভোটার আইডি লাগবে না — চাইলে পরে ড্যাশবোর্ডের সেটিংস থেকে NID স্ক্যান করতে পারবেন।'}
       </div>
@@ -5980,6 +6049,11 @@ async function createNewShop(e) {
   const isPaid = planPrice > 0;
   const payMethod = document.getElementById('ns-pay-method')?.value || 'bKash';
   const trxId = (document.getElementById('ns-trx')?.value || '').trim();
+  const rawSref = (document.getElementById('ns-sref')?.value || ui.shopReferrerRef || '').trim().toLowerCase();
+  const refShop = rawSref
+    ? state.shops.find(s => (s.slug && s.slug.toLowerCase() === rawSref) || s.id.toLowerCase() === rawSref)
+    : null;
+  const validRefShop = (refShop && (!ui.user?.uid || refShop.ownerUid !== ui.user.uid)) ? refShop : null;
 
   if (isPaid && trxId.replace(/\s+/g, '').length < 6) {
     return toast(state.lang === 'en' ? 'Enter a valid bKash/Nagad TrxID (6+ characters) first' : 'পেইড প্যাকেজের জন্য আগে সঠিক TrxID (কমপক্ষে ৬ অক্ষর) দিন!', 'error');
@@ -6006,6 +6080,9 @@ async function createNewShop(e) {
       tagline: 'নতুন অনলাইন শপ',
       ownerUid: ui.user?.uid || '',
       ownerEmail: ui.user?.email || '',
+      referredByShopId: validRefShop ? validRefShop.id : '',
+      referredByShopName: validRefShop ? validRefShop.name : '',
+      referralRewardStatus: validRefShop ? 'pending' : '',
       createdAt: new Date().toISOString()
     };
     const shopRes = await fbSaveDoc('shops', newShop.id, newShop);
@@ -6032,6 +6109,7 @@ async function createNewShop(e) {
     saveState();
   }
   ui.pendingPlanChoice = 'Free Trial';
+  ui.shopReferrerRef = '';
   closeModal();
   toast(
     isPaid
@@ -6040,6 +6118,68 @@ async function createNewShop(e) {
     'success'
   );
   openMerchantPanel(newShop.id);
+}
+
+function openShopReferralModal(shopId) {
+  const shop = state.shops.find(s => s.id === shopId);
+  if (!shop) return;
+  const link = getShopReferralLink(shop);
+  const activePrem = hasActiveReferralPremium(shop);
+  showModal(`
+    <div class="flex-between" style="margin-bottom:14px;">
+      <h3 style="margin:0; font-size:18px; font-weight:800;">🎁 ${state.lang === 'en' ? 'Refer & Unlock 1-Month Premium Free' : 'রেফার করে ১ মাসের প্রিমিয়াম সুবিধা নিন'}</h3>
+      <button onclick="closeModal()" style="font-size:18px; color:var(--ink-muted);">✕</button>
+    </div>
+    <div style="padding:12px 14px; border-radius:var(--radius-md); background:#ECFDF5; border:1px solid #6EE7B7; font-size:13px; color:#065F46; line-height:1.6; margin-bottom:14px;">
+      ${state.lang === 'en'
+        ? 'Share your referral link with other shopkeepers. Whenever a new shop opens through your link and is approved by Admin, you get <strong>1 full month of Business Premium (৳599 value — Unlimited Products & Funnels)</strong> free!'
+        : 'আপনার রেফারেল লিংক বা কোড অন্য ব্যবসায়ীদের শেয়ার করুন। আপনার লিংকে কেউ নতুন দোকান খুললে ও অ্যাডমিন অনুমোদন দিলেই আপনি পাবেন <strong>১ মাসের Business প্রিমিয়াম প্যাকেজ (৳৫৯৯ মূল্যের — আনলিমিটেড পণ্য ও ফানেল)</strong> সম্পূর্ণ ফ্রি!'}
+    </div>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:14px;">
+      <div style="padding:10px; border-radius:var(--radius-sm); background:var(--bg-canvas); border:1px solid var(--border-hairline);">
+        <div style="font-size:11px; color:var(--ink-muted);">${state.lang === 'en' ? 'Referral Code' : 'আপনার রেফারেল কোড'}</div>
+        <strong class="font-mono" style="font-size:14px;">${esc(shop.slug)}</strong>
+      </div>
+      <div style="padding:10px; border-radius:var(--radius-sm); background:var(--bg-canvas); border:1px solid var(--border-hairline);">
+        <div style="font-size:11px; color:var(--ink-muted);">${state.lang === 'en' ? 'Rewarded Referrals' : 'সফল রেফারেল'}</div>
+        <strong style="font-size:14px; color:#059669;">${Number(shop.referralCount || 0)} ${activePrem ? '• Premium Active' : ''}</strong>
+      </div>
+    </div>
+    <label class="field-label">${state.lang === 'en' ? 'Your Shop Referral Link' : 'আপনার রেফারেল লিংক'}</label>
+    <div style="display:flex; gap:8px; margin-bottom:12px;">
+      <input id="sref-link-out" readonly value="${esc(link)}" class="input-ctrl font-mono" style="font-size:12px;" />
+      <button type="button" onclick="copyText(document.getElementById('sref-link-out').value, 'রেফারেল লিংক কপি হয়েছে!')" class="btn btn-primary btn-sm">${icon('copy', 13)} কপি</button>
+    </div>
+    <a href="https://wa.me/?text=${encodeURIComponent('Smart Shop BD-তে আপনার নিজের অনলাইন দোকান খুলুন ১ মাস সম্পূর্ণ ফ্রিতে: ' + link)}" target="_blank" rel="noopener" class="btn btn-success btn-lg" style="width:100%; justify-content:center;">
+      WhatsApp-এ রেফারেল লিংক শেয়ার করুন
+    </a>
+  `);
+}
+
+async function grantReferralPremium(newShopId) {
+  const newShop = state.shops.find(s => s.id === newShopId);
+  if (!newShop || !newShop.referredByShopId) return;
+  const refShop = state.shops.find(s => s.id === newShop.referredByShopId);
+  if (!refShop) return toast('রেফারকারী দোকান খুঁজে পাওয়া যায়নি!', 'error');
+
+  const baseTime = hasActiveReferralPremium(refShop) ? new Date(refShop.premiumEndsAt).getTime() : Date.now();
+  const nextExpiry = new Date(baseTime + 30 * 86400000).toISOString();
+  refShop.plan = refShop.plan === 'Enterprise' ? 'Enterprise' : 'Business';
+  refShop.status = 'active';
+  refShop.premiumEndsAt = nextExpiry;
+  refShop.referralCount = Number(refShop.referralCount || 0) + 1;
+  newShop.referralRewardStatus = 'granted';
+
+  saveState();
+  const [r1, r2] = await Promise.all([
+    fbSaveDoc('shops', refShop.id, refShop),
+    fbSaveDoc('shops', newShop.id, newShop)
+  ]);
+  if ((r1 && !r1.ok) || (r2 && !r2.ok)) {
+    return toast('মাস্টার মালিক Gmail দিয়ে লগইন করুন যাতে Firebase-এ প্রিমিয়াম আপডেট সেভ হয়!', 'error');
+  }
+  toast(`🎉 "${refShop.name}"-কে ১ মাসের Business প্রিমিয়াম সুবিধা দেওয়া হয়েছে!`, 'success');
+  render();
 }
 
 async function requestOrderReturn(orderId) {
