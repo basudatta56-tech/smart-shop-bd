@@ -1971,6 +1971,47 @@ function getFraudScore(phone) {
   return { pct: 94, delivered: 15, returned: 1, label: state.lang === 'en' ? 'Verified Safe (94%)' : 'নিরাপদ (94%)', cls: 'tag-success' };
 }
 
+function normalizeDomain(raw) {
+  return String(raw || '')
+    .trim()
+    .toLowerCase()
+    .replace(/^https?:\/\//, '')
+    .replace(/^www\./, '')
+    .split('/')[0]
+    .split(':')[0]
+    .trim();
+}
+
+function getShopProductLimit(shop) {
+  if (!shop || shop.plan === 'Starter') return 50;
+  return Infinity;
+}
+
+function checkShopProductLimit(shopId) {
+  const shop = state.shops.find(s => s.id === shopId);
+  const limit = getShopProductLimit(shop);
+  const count = state.products.filter(p => p.shopId === shopId).length;
+  if (!isSuperAdmin() && count >= limit) {
+    showModal(`
+      <div class="flex-between" style="margin-bottom:14px;">
+        <h3 style="margin:0; font-size:18px; font-weight:800;">${state.lang === 'en' ? 'Product Limit Reached (50/50)' : 'পণ্য যোগের সীমা পূর্ণ (৫০/৫০)'}</h3>
+        <button onclick="closeModal()" style="font-size:18px; color:var(--ink-muted);">✕</button>
+      </div>
+      <div style="font-size:13.5px; line-height:1.65; color:var(--ink-secondary); margin-bottom:16px;">
+        ${state.lang === 'en'
+          ? `Your store is on the <strong>Starter</strong> plan (maximum 50 products). Upgrade to <strong>Business (৳599/mo)</strong> or <strong>Enterprise (৳999/mo)</strong> to add unlimited products!`
+          : `আপনার দোকান বর্তমানে <strong>Starter</strong> প্ল্যানে আছে (সর্বোচ্চ ৫০টি পণ্য)। আনলিমিটেড পণ্য যোগ করতে <strong>Business (৳৫৯৯/মাস)</strong> বা <strong>Enterprise (৳৯৯৯/মাস)</strong> প্যাকেজে আপগ্রেড করুন!`}
+      </div>
+      <div style="display:flex; gap:10px; justify-content:flex-end;">
+        <button onclick="closeModal()" class="btn btn-outline btn-sm">${state.lang === 'en' ? 'Close' : 'বন্ধ করুন'}</button>
+        <button onclick="closeModal(); ui.merchantTab='billing'; render();" class="btn btn-primary btn-sm">${state.lang === 'en' ? 'Upgrade Plan' : 'প্যাকেজ আপগ্রেড করুন'}</button>
+      </div>
+    `);
+    return false;
+  }
+  return true;
+}
+
 function getShopLink(slug) {
   const base = window.location.origin === 'null' ? 'https://smartshop.bd' : window.location.origin;
   if (ui.apiConnected) return `${base}/${slug}`;
@@ -2007,6 +2048,7 @@ function detectInitialRoute() {
   const hash = window.location.hash || '';
   const shopParam = params.get('shop') || (hash.startsWith('#shop=') ? hash.replace('#shop=', '') : null);
   const funnelParam = params.get('funnel') || (hash.startsWith('#funnel=') ? hash.replace('#funnel=', '') : null);
+  const domainParam = normalizeDomain(params.get('domain') || '');
 
   if (funnelParam && state.products.some(p => p.id === funnelParam)) {
     ui.view = 'funnel';
@@ -2017,6 +2059,16 @@ function detectInitialRoute() {
     ui.view = 'storefront';
     ui.activeShopSlug = shopParam;
     return;
+  }
+  const currentHost = domainParam || normalizeDomain(window.location.hostname);
+  const platformHosts = new Set(['', 'localhost', '127.0.0.1', 'basudatta56-tech.github.io']);
+  if (currentHost && !platformHosts.has(currentHost)) {
+    const domainShop = state.shops.find(s => s.plan === 'Enterprise' && s.customDomain && normalizeDomain(s.customDomain) === currentHost);
+    if (domainShop) {
+      ui.view = 'storefront';
+      ui.activeShopSlug = domainShop.slug;
+      return;
+    }
   }
   const cleanPath = (window.location.pathname || '').replace(/^\/+|\/+$/g, '');
   if (cleanPath && cleanPath !== 'index.html' && !cleanPath.endsWith('.html')) {
@@ -3458,11 +3510,23 @@ function renderMerchantOrders(shop, orders) {
 }
 
 function renderMerchantProducts(shop, products) {
+  const limit = getShopProductLimit(shop);
+  const atLimit = !isSuperAdmin() && limit < Infinity && products.length >= limit;
+  const quotaLabel = limit < Infinity ? `${products.length} / ${limit}` : `${products.length} • Unlimited`;
   return `
-    <div class="flex-between" style="margin-bottom:16px;">
-      <h3 style="margin:0; font-size:16px; font-weight:800;">${state.lang === 'en' ? 'Product Catalog' : 'আপনার পণ্যসমূহ'} (${products.length})</h3>
+    <div class="flex-between" style="margin-bottom:14px; gap:10px; flex-wrap:wrap;">
+      <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+        <h3 style="margin:0; font-size:16px; font-weight:800;">${state.lang === 'en' ? 'Product Catalog' : 'আপনার পণ্যসমূহ'} (${quotaLabel})</h3>
+        <span class="pill-tag ${atLimit ? 'tag-danger' : 'tag-neutral'}">${esc(shop.plan)}</span>
+      </div>
       <button onclick="openProductFormModal('${esc(shop.id)}')" class="btn btn-primary btn-sm">${icon('plus')} ${state.lang === 'en' ? 'Add Product' : 'নতুন পণ্য যোগ'}</button>
     </div>
+    ${atLimit ? `
+      <div style="margin-bottom:14px; padding:12px 14px; border-radius:var(--radius-sm); background:#FEF3C7; border:1px solid #F59E0B; display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; font-size:12.5px; color:#92400E;">
+        <span>${state.lang === 'en' ? 'Starter plan limit (50 products) reached. Upgrade to Business/Enterprise for unlimited products!' : 'Starter প্ল্যানের সর্বোচ্চ ৫০টি পণ্যের সীমা পূর্ণ হয়েছে! আনলিমিটেড পণ্য যোগ করতে Business প্ল্যানে আপগ্রেড করুন।'}</span>
+        <button onclick="ui.merchantTab='billing'; render();" class="btn btn-dark btn-sm">${state.lang === 'en' ? 'Upgrade Now' : 'আপগ্রেড করুন'}</button>
+      </div>
+    ` : ''}
     <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(260px, 1fr)); gap:12px;">
       ${products.map(p => `
         <div style="padding:12px; border-radius:var(--radius-md); border:1px solid var(--border-hairline); display:flex; gap:12px; align-items:center;">
@@ -3527,6 +3591,28 @@ function renderMerchantSettings(shop) {
           <span class="pill-tag ${shop.kycStatus === 'verified' ? 'tag-success' : 'tag-warning'}">${esc(shop.kycStatus)}</span>
         </div>
       </div>
+
+      <div style="grid-column:1/-1; padding:14px; border-radius:var(--radius-md); background:var(--bg-canvas); border:1px solid var(--border-hairline);">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
+          <div style="font-weight:700; font-size:13px;">${icon('globe')} ${state.lang === 'en' ? 'Custom .com Domain (Enterprise)' : 'নিজস্ব .com ডোমেইন সংযোগ (Enterprise)'}</div>
+          <span class="pill-tag ${shop.plan === 'Enterprise' ? 'tag-success' : 'tag-warning'}">${esc(shop.plan)}</span>
+        </div>
+        ${shop.plan === 'Enterprise' || isSuperAdmin() ? `
+          <input id="s-domain" value="${esc(shop.customDomain || '')}" placeholder="e.g. mybrand.com" class="input-ctrl font-mono" />
+          <div style="font-size:11.5px; color:var(--ink-secondary); margin-top:8px; line-height:1.55;">
+            ${state.lang === 'en'
+              ? 'DNS Setup: Point a <strong>CNAME</strong> record (<code>www</code> → <code>basudatta56-tech.github.io</code>) or connect via Cloudflare Proxy. When visitors open that domain, your storefront loads automatically.'
+              : 'ডোমেইন সেটআপ: আপনার ডোমেইন প্যানেলে <strong>CNAME</strong> (<code>www</code> → <code>basudatta56-tech.github.io</code>) অথবা Cloudflare Proxy পয়েন্ট করলে ওই ডোমেইন খুললেই সরাসরি আপনার দোকান ওপেন হবে।'}
+            ${shop.customDomain ? `<div style="margin-top:4px;">Preview Route: <a href="?domain=${encodeURIComponent(normalizeDomain(shop.customDomain))}" style="color:var(--brand-primary); font-weight:700;">?domain=${esc(normalizeDomain(shop.customDomain))}</a></div>` : ''}
+          </div>
+        ` : `
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; font-size:12.5px; color:var(--ink-secondary);">
+            <span>${state.lang === 'en' ? 'Upgrade to Enterprise (৳999/mo) to connect your own .com domain.' : 'নিজস্ব .com ডোমেইন যুক্ত করতে Enterprise (৳৯৯৯/মাস) প্যাকেজে আপগ্রেড করুন।'}</span>
+            <button type="button" onclick="ui.merchantTab='billing'; render();" class="btn btn-primary btn-sm">${state.lang === 'en' ? 'Upgrade to Enterprise' : 'Enterprise-এ আপগ্রেড করুন'}</button>
+          </div>
+        `}
+      </div>
+
       <div style="grid-column:1/-1;"><button type="submit" class="btn btn-dark">${state.lang === 'en' ? 'Save Store Settings' : 'সেটিংস সেভ করুন'}</button></div>
     </form>
     ${ui.user ? `
@@ -4725,6 +4811,7 @@ async function confirmCourierBooking(orderId) {
 }
 
 function openProductFormModal(shopId, productId = null) {
+  if (!productId && !checkShopProductLimit(shopId)) return;
   const p = productId ? state.products.find(x => x.id === productId) : null;
   const defaultImg = p ? p.img : 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=700&q=80';
   const defaultBenefits = p && Array.isArray(p.funnelBenefits) ? p.funnelBenefits.join('\n') : '১০০% অরিজিনাল পণ্য\nক্যাশ অন ডেলিভারি সুবিধা\nসারাদেশে দ্রুত হোম ডেলিভারি';
@@ -4815,6 +4902,7 @@ function handleProductImageUpload(evt) {
 async function saveProductForm(e, shopId, productId) {
   e.preventDefault();
   if (!requireShopAccess(shopId)) return;
+  if (!productId && !checkShopProductLimit(shopId)) return;
   const price = Number(document.getElementById('pf-price').value);
   const rawOld = Number(document.getElementById('pf-oldprice')?.value || 0);
   const name = document.getElementById('pf-name').value.trim();
@@ -4997,7 +5085,10 @@ async function saveShopSettings(e, shopId) {
     outsideFee: Number(document.getElementById('s-ofee').value),
     couponCode: document.getElementById('s-coupon').value.trim().toUpperCase(),
     couponPercent: Number(document.getElementById('s-coupon-pct').value),
-    nidNumber: document.getElementById('s-nid').value.trim()
+    nidNumber: document.getElementById('s-nid').value.trim(),
+    customDomain: (s.plan === 'Enterprise' || isSuperAdmin())
+      ? normalizeDomain(document.getElementById('s-domain')?.value || '')
+      : (s.customDomain || '')
   };
   if (ui.apiConnected) {
     try {
@@ -5005,9 +5096,14 @@ async function saveShopSettings(e, shopId) {
       Object.assign(s, updated);
     } catch (err) { return toast(err.message, 'error'); }
   } else {
+    const backup = { ...s };
     Object.assign(s, payload);
+    const res = await fbSaveDoc('shops', s.id, s);
+    if (!res.ok) {
+      Object.assign(s, backup);
+      return toast(state.lang === 'en' ? 'Sign in as Owner/Merchant Gmail first to save changes to Firebase' : 'Firebase-এ স্থায়ীভাবে সেভ করতে আগে আপনার মালিক/মার্চেন্ট Gmail দিয়ে লগইন করুন', 'error');
+    }
     saveState();
-    await fbSaveDoc('shops', s.id, s);
   }
   toast('দোকানের সেটিংস সেভ হয়েছে!', 'success');
   render();
