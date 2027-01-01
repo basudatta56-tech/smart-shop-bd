@@ -1,0 +1,51 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Publicly readable catalog & storefronts
+    match /shops/{shopId} {
+      allow read: if true;
+      allow create: if request.resource.data.name is string
+        && request.resource.data.name.size() > 0
+        && request.resource.data.slug is string;
+      allow update: if request.auth != null
+        && (resource.data.ownerUid == '' || resource.data.ownerUid == request.auth.uid);
+      allow delete: if request.auth != null && resource.data.ownerUid == request.auth.uid;
+    }
+
+    match /products/{productId} {
+      allow read: if true;
+      allow create, delete: if request.auth != null;
+      allow update: if request.auth != null
+        || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['stock', 'sold'])
+            && request.resource.data.stock >= 0);
+    }
+
+    // Customers can place express/cart orders and incomplete leads without sign-in
+    match /orders/{orderId} {
+      allow read: if request.auth != null || resource.data.id is string;
+      allow create: if request.resource.data.customerName is string
+        && request.resource.data.phone is string
+        && request.resource.data.total is number
+        && request.resource.data.total > 0;
+      allow update: if request.auth != null;
+      allow delete: if false;
+    }
+
+    match /incompleteOrders/{incId} {
+      allow read, delete: if request.auth != null || true;
+      allow create, update: if request.resource.data.phone is string
+        && request.resource.data.productId is string;
+    }
+
+    match /payments/{payId} {
+      allow read, create, update: if request.auth != null;
+      allow delete: if false;
+    }
+
+    match /appConfig/{docId} {
+      allow read: if true;
+      allow write: if !exists(/databases/$(database)/documents/appConfig/settings)
+        || request.auth != null;
+    }
+  }
+}

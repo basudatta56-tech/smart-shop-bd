@@ -1612,9 +1612,166 @@ let ui = {
   countdownInterval: null,
   funnelSecondsLeft: 0,
   apiConnected: false,
+  firebaseConnected: false,
+  user: null,
+  authMode: 'login',
   verifiedAdminPin: '',
   quickViewQty: 1
 };
+
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyBvR0Ry0b5YW2xPFm-HHH1PuUN682bXb0g",
+  authDomain: "smart-shop-bd-1d5b4.firebaseapp.com",
+  projectId: "smart-shop-bd-1d5b4",
+  storageBucket: "smart-shop-bd-1d5b4.firebasestorage.app",
+  messagingSenderId: "346670612321",
+  appId: "1:346670612321:web:250597e59d3e6baa2acf20",
+  measurementId: "G-FGXVYSBV2F"
+};
+
+const fbCtx = { app: null, auth: null, db: null, modApp: null, modAuth: null, modStore: null, unsubs: [] };
+
+function safeRealtimeRender() {
+  const ae = document.activeElement;
+  const isTyping = ae && ['INPUT', 'TEXTAREA', 'SELECT'].includes(ae.tagName);
+  const modalOpen = document.getElementById('modal-root')?.classList.contains('open');
+  const cartOpen = document.getElementById('cart-root')?.classList.contains('open');
+  if (isTyping || modalOpen || cartOpen || ui.view === 'funnel') return;
+  render();
+}
+
+async function fbSaveDoc(col, id, data) {
+  if (!ui.firebaseConnected || !fbCtx.db || !fbCtx.modStore) return;
+  try {
+    const clean = JSON.parse(JSON.stringify(data));
+    await fbCtx.modStore.setDoc(fbCtx.modStore.doc(fbCtx.db, col, String(id)), clean);
+  } catch (e) {
+    console.warn('Firestore save warning:', col, id, e?.message || e);
+  }
+}
+
+async function fbDeleteDoc(col, id) {
+  if (!ui.firebaseConnected || !fbCtx.db || !fbCtx.modStore) return;
+  try {
+    await fbCtx.modStore.deleteDoc(fbCtx.modStore.doc(fbCtx.db, col, String(id)));
+  } catch (e) {
+    console.warn('Firestore delete warning:', col, id, e?.message || e);
+  }
+}
+
+async function fbSyncSnapshotToFirestore(snapshot) {
+  if (!ui.firebaseConnected || !fbCtx.db || !fbCtx.modStore) return;
+  const { writeBatch, doc } = fbCtx.modStore;
+  const ops = [];
+  (snapshot.shops || []).forEach(s => ops.push(['shops', s.id, s]));
+  (snapshot.products || []).forEach(p => ops.push(['products', p.id, p]));
+  (snapshot.orders || []).forEach(o => ops.push(['orders', o.id, o]));
+  (snapshot.incompleteOrders || []).forEach(i => ops.push(['incompleteOrders', i.id, i]));
+  (snapshot.payments || []).forEach(p => ops.push(['payments', p.id, p]));
+  ops.push(['appConfig', 'settings', { seeded: true, adminPin: snapshot.adminPin || '1234', updatedAt: new Date().toISOString() }]);
+  for (let i = 0; i < ops.length; i += 400) {
+    const batch = writeBatch(fbCtx.db);
+    ops.slice(i, i + 400).forEach(([c, id, d]) => {
+      batch.set(doc(fbCtx.db, c, String(id)), JSON.parse(JSON.stringify(d)));
+    });
+    await batch.commit();
+  }
+}
+
+function sortByCreatedDesc(arr) {
+  return [...arr].sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
+}
+
+async function initFirebase() {
+  if (!FIREBASE_CONFIG.apiKey || FIREBASE_CONFIG.apiKey.includes('...')) return false;
+  try {
+    const [modApp, modAuth, modStore] = await Promise.all([
+      import('https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js'),
+      import('https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js'),
+      import('https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js')
+    ]);
+    fbCtx.modApp = modApp;
+    fbCtx.modAuth = modAuth;
+    fbCtx.modStore = modStore;
+    fbCtx.app = modApp.getApps().length ? modApp.getApps()[0] : modApp.initializeApp(FIREBASE_CONFIG);
+    fbCtx.auth = modAuth.getAuth(fbCtx.app);
+    fbCtx.db = modStore.getFirestore(fbCtx.app);
+
+    modAuth.onAuthStateChanged(fbCtx.auth, (user) => {
+      ui.user = user ? {
+        uid: user.uid,
+        email: user.email || '',
+        displayName: user.displayName || (user.email ? user.email.split('@')[0] : 'Merchant')
+      } : null;
+      if (ui.user) {
+        const ownShop = state.shops.find(s => s.ownerUid === ui.user.uid);
+        if (ownShop) ui.merchantShopId = ownShop.id;
+      }
+      safeRealtimeRender();
+    });
+
+    const { collection, doc, getDoc, getDocs, onSnapshot } = modStore;
+    const [shopsSnap, prodSnap, ordSnap, incSnap, paySnap, cfgSnap] = await Promise.all([
+      getDocs(collection(fbCtx.db, 'shops')),
+      getDocs(collection(fbCtx.db, 'products')),
+      getDocs(collection(fbCtx.db, 'orders')),
+      getDocs(collection(fbCtx.db, 'incompleteOrders')),
+      getDocs(collection(fbCtx.db, 'payments')),
+      getDoc(doc(fbCtx.db, 'appConfig', 'settings'))
+    ]);
+
+    ui.firebaseConnected = true;
+
+    if (shopsSnap.empty && !cfgSnap.exists()) {
+      const seed = defaultSeed();
+      state = seed;
+      await fbSyncSnapshotToFirestore(seed);
+    } else {
+      const shops = shopsSnap.docs.map(d => d.data());
+      const products = prodSnap.docs.map(d => d.data());
+      const orders = sortByCreatedDesc(ordSnap.docs.map(d => d.data()));
+      const incompleteOrders = sortByCreatedDesc(incSnap.docs.map(d => d.data()));
+      const payments = sortByCreatedDesc(paySnap.docs.map(d => d.data()));
+      const cfg = cfgSnap.exists() ? cfgSnap.data() : {};
+      if (shops.length) state.shops = shops;
+      if (products.length) state.products = products;
+      state.orders = orders;
+      state.incompleteOrders = incompleteOrders;
+      state.payments = payments;
+      if (cfg.adminPin) state.adminPin = cfg.adminPin;
+    }
+
+    fbCtx.unsubs.forEach(u => u());
+    fbCtx.unsubs = [
+      onSnapshot(collection(fbCtx.db, 'shops'), snap => {
+        const list = snap.docs.map(d => d.data());
+        if (list.length) { state.shops = list; safeRealtimeRender(); }
+      }),
+      onSnapshot(collection(fbCtx.db, 'products'), snap => {
+        state.products = snap.docs.map(d => d.data());
+        safeRealtimeRender();
+      }),
+      onSnapshot(collection(fbCtx.db, 'orders'), snap => {
+        state.orders = sortByCreatedDesc(snap.docs.map(d => d.data()));
+        safeRealtimeRender();
+      }),
+      onSnapshot(collection(fbCtx.db, 'incompleteOrders'), snap => {
+        state.incompleteOrders = sortByCreatedDesc(snap.docs.map(d => d.data()));
+        safeRealtimeRender();
+      }),
+      onSnapshot(collection(fbCtx.db, 'payments'), snap => {
+        state.payments = sortByCreatedDesc(snap.docs.map(d => d.data()));
+        safeRealtimeRender();
+      })
+    ];
+    saveState();
+    return true;
+  } catch (err) {
+    console.warn('Firebase init fallback to local mode:', err?.message || err);
+    ui.firebaseConnected = false;
+    return false;
+  }
+}
 
 function toggleWishlist(productId, evt) {
   if (evt) evt.stopPropagation();
@@ -1989,6 +2146,18 @@ function renderMarketplace() {
           <button onclick="openOrderTrackerModal()" style="color:#E2E8F0; font-size:12px; font-weight:600; display:inline-flex; align-items:center; gap:5px;">
             ${icon('package')} ${t('trackOrder')}
           </button>
+          ${ui.user ? `
+            <span style="color:#A7F3D0; font-size:12px; font-weight:700; display:inline-flex; align-items:center; gap:5px;">
+              ● ${esc(ui.user.displayName)}
+            </span>
+            <button onclick="logoutUser()" style="color:#FDA4AF; font-size:12px; font-weight:600;">
+              ${state.lang === 'en' ? 'Logout' : 'লগআউট'}
+            </button>
+          ` : `
+            <button onclick="openAuthModal()" style="color:#FDE68A; font-size:12px; font-weight:700; display:inline-flex; align-items:center; gap:4px;">
+              ${icon('lock')} ${state.lang === 'en' ? 'Merchant Login' : 'লগইন'}
+            </button>
+          `}
           <button onclick="toggleLang()" style="color:#38BDF8; font-size:12px; font-weight:700;">
             ${state.lang === 'bn' ? 'English' : 'বাংলা'}
           </button>
@@ -2634,13 +2803,13 @@ function scheduleIncompleteCapture(productId) {
         } catch (e) {}
         return;
       }
-      const existing = state.incompleteOrders.find(i => i.phone === phone && i.productId === productId);
-      if (existing) {
-        existing.customerName = name || existing.customerName;
-        existing.address = address || existing.address;
-        existing.createdAt = new Date().toISOString();
+      let target = state.incompleteOrders.find(i => i.phone === phone && i.productId === productId);
+      if (target) {
+        target.customerName = name || target.customerName;
+        target.address = address || target.address;
+        target.createdAt = new Date().toISOString();
       } else {
-        state.incompleteOrders.unshift({
+        target = {
           id: 'INC-' + Math.floor(100 + Math.random() * 900),
           shopId: product.shopId,
           productId: product.id,
@@ -2650,9 +2819,11 @@ function scheduleIncompleteCapture(productId) {
           phone,
           address: address || (state.lang === 'en' ? 'Not provided' : 'ঠিকানা দেয়নি'),
           createdAt: new Date().toISOString()
-        });
+        };
+        state.incompleteOrders.unshift(target);
       }
       saveState();
+      await fbSaveDoc('incompleteOrders', target.id, target);
     }
   }, 1500);
 }
@@ -2739,13 +2910,19 @@ async function submitFunnelOrder(e, productId) {
       state.orders.unshift(order);
       product.stock = Math.max(0, product.stock - qty);
       product.sold = (product.sold || 0) + qty;
+      await Promise.all([
+        fbSaveDoc('orders', order.id, order),
+        fbSaveDoc('products', product.id, product)
+      ]);
     }
   } catch (err) {
     if (submitBtn) { submitBtn.disabled = false; submitBtn.style.opacity = ''; }
     return toast(err.message || 'Order failed', 'error');
   }
   if (submitBtn) { submitBtn.disabled = false; submitBtn.style.opacity = ''; }
+  const clearedLeads = state.incompleteOrders.filter(i => i.phone === phone && i.productId === productId);
   state.incompleteOrders = state.incompleteOrders.filter(i => !(i.phone === phone && i.productId === productId));
+  clearedLeads.forEach(i => fbDeleteDoc('incompleteOrders', i.id));
   saveState();
   toast(state.lang === 'en' ? `Order placed! Order ID: ${order.id}` : `অর্ডার সফল! অর্ডার নং: ${order.id}`, 'success');
   openReceiptModal(order, shop);
@@ -2780,10 +2957,16 @@ function renderMerchantDashboard() {
         <div style="display:flex; align-items:center; gap:10px;">
           <button onclick="goMarketplace()" class="btn btn-outline btn-sm">${icon('arrowLeft')} ${state.lang === 'en' ? 'Marketplace' : 'মার্কেটপ্লেস'}</button>
           <select onchange="ui.merchantShopId=this.value; render();" class="select-ctrl" style="background:var(--brand-soft); border-color:var(--brand-soft-border); color:var(--brand-primary);">
-            ${state.shops.map(s => `<option value="${esc(s.id)}" ${s.id === shop.id ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}
+            ${state.shops.map(s => `<option value="${esc(s.id)}" ${s.id === shop.id ? 'selected' : ''}>${s.ownerUid && ui.user && s.ownerUid === ui.user.uid ? '★ ' : ''}${esc(s.name)}</option>`).join('')}
           </select>
         </div>
-        <div style="display:flex; align-items:center; gap:8px;">
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          ${ui.user ? `
+            <span class="pill-tag tag-success" title="${esc(ui.user.email)}">${esc(ui.user.displayName)}</span>
+            <button onclick="logoutUser()" class="btn btn-outline btn-sm">${state.lang === 'en' ? 'Logout' : 'লগআউট'}</button>
+          ` : `
+            <button onclick="openAuthModal()" class="btn btn-primary btn-sm">${icon('lock')} ${state.lang === 'en' ? 'Merchant Sign In' : 'মার্চেন্ট লগইন'}</button>
+          `}
           <button onclick="toggleLang()" class="btn btn-outline btn-sm">${state.lang === 'bn' ? 'EN' : 'বাংলা'}</button>
           <span class="pill-tag ${shop.kycStatus === 'verified' ? 'tag-success' : 'tag-warning'}">
             ${shop.kycStatus === 'verified' ? '✔ NID Verified' : 'KYC Pending'}
@@ -3500,6 +3683,7 @@ async function submitCartCheckout(e, mode) {
         if (pr) { pr.stock = Math.max(0, pr.stock - i.qty); pr.sold = (pr.sold || 0) + i.qty; }
       });
     } else {
+      const fbSaves = [];
       Object.keys(grouped).forEach(sid => {
         const sh = state.shops.find(s => s.id === sid);
         const fee = area === 'dhaka' ? (sh?.dhakaFee || 60) : (sh?.outsideFee || 120);
@@ -3519,13 +3703,19 @@ async function submitCartCheckout(e, mode) {
           createdAt: new Date().toISOString()
         };
         state.orders.unshift(order);
+        fbSaves.push(fbSaveDoc('orders', order.id, order));
         items.forEach(i => {
           const pr = state.products.find(p => p.id === i.productId);
-          if (pr) { pr.stock = Math.max(0, pr.stock - i.qty); pr.sold = (pr.sold || 0) + i.qty; }
+          if (pr) {
+            pr.stock = Math.max(0, pr.stock - i.qty);
+            pr.sold = (pr.sold || 0) + i.qty;
+            fbSaves.push(fbSaveDoc('products', pr.id, pr));
+          }
         });
         lastOrder = order;
         lastShop = sh;
       });
+      await Promise.all(fbSaves);
     }
   } catch (err) {
     if (submitBtn) { submitBtn.disabled = false; submitBtn.style.opacity = ''; }
@@ -3551,6 +3741,96 @@ function showModal(html, wide = false) {
 }
 function closeModal() {
   document.getElementById('modal-root').classList.remove('open');
+}
+
+function openAuthModal(mode = ui.authMode || 'login') {
+  ui.authMode = mode;
+  const isSignup = mode === 'signup';
+  showModal(`
+    <div class="flex-between" style="margin-bottom:14px;">
+      <h3 style="margin:0; font-size:18px; font-weight:800;">
+        ${icon('lock')} ${isSignup ? (state.lang === 'en' ? 'Create Merchant Account' : 'নতুন মার্চেন্ট অ্যাকাউন্ট') : (state.lang === 'en' ? 'Merchant Sign In' : 'মার্চেন্ট লগইন')}
+      </h3>
+      <button onclick="closeModal()" style="font-size:18px; color:var(--ink-muted);">✕</button>
+    </div>
+
+    <div class="pill-group" style="margin-bottom:14px;">
+      <button type="button" onclick="openAuthModal('login')" class="filter-pill ${!isSignup ? 'active' : ''}">${state.lang === 'en' ? 'Sign In' : 'লগইন'}</button>
+      <button type="button" onclick="openAuthModal('signup')" class="filter-pill ${isSignup ? 'active' : ''}">${state.lang === 'en' ? 'Create Account' : 'নতুন অ্যাকাউন্ট'}</button>
+    </div>
+
+    <button type="button" onclick="loginWithGoogle()" class="btn btn-outline btn-lg" style="width:100%; margin-bottom:12px; justify-content:center; gap:10px;">
+      <svg width="18" height="18" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.4h6.5c-.3 1.5-1.1 2.8-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.7z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-3l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.1 0-5.8-2.1-6.7-5H1.3v3.1C3.3 21.3 7.3 24 12 24z"/><path fill="#FBBC05" d="M5.3 14.2c-.2-.7-.4-1.4-.4-2.2s.1-1.5.4-2.2V6.7H1.3C.5 8.3 0 10.1 0 12s.5 3.7 1.3 5.3l4-3.1z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4C18 1.2 15.2 0 12 0 7.3 0 3.3 2.7 1.3 6.7l4 3.1c.9-2.9 3.6-5 6.7-5z"/></svg>
+      <span>${state.lang === 'en' ? 'Continue with Google' : 'Google দিয়ে লগইন করুন'}</span>
+    </button>
+
+    <div style="text-align:center; font-size:11.5px; color:var(--ink-muted); margin-bottom:12px;">— ${state.lang === 'en' ? 'or with email' : 'অথবা ইমেইল ও পাসওয়ার্ড দিয়ে'} —</div>
+
+    <form onsubmit="submitEmailAuth(event, ${isSignup})" style="display:flex; flex-direction:column; gap:10px;">
+      <div>
+        <label class="field-label">${state.lang === 'en' ? 'Email Address *' : 'ইমেইল *'}</label>
+        <input id="auth-email" type="email" required placeholder="merchant@gmail.com" class="input-ctrl" />
+      </div>
+      <div>
+        <label class="field-label">${state.lang === 'en' ? 'Password (min 6 chars) *' : 'পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর) *'}</label>
+        <input id="auth-pass" type="password" minlength="6" required placeholder="••••••" class="input-ctrl" />
+      </div>
+      <button id="auth-submit-btn" type="submit" class="btn btn-primary btn-lg" style="width:100%; margin-top:4px;">
+        ${isSignup ? (state.lang === 'en' ? 'Create Account' : 'অ্যাকাউন্ট তৈরি করুন') : (state.lang === 'en' ? 'Sign In' : 'লগইন করুন')}
+      </button>
+    </form>
+  `);
+}
+
+function formatAuthErr(err) {
+  const code = err?.code || '';
+  if (code === 'auth/email-already-in-use') return state.lang === 'en' ? 'This email is already registered.' : 'এই ইমেইলটি আগে থেকেই রেজিস্টার্ড!';
+  if (code === 'auth/invalid-credential' || code === 'auth/wrong-password' || code === 'auth/user-not-found') return state.lang === 'en' ? 'Invalid email or password.' : 'ইমেইল বা পাসওয়ার্ড সঠিক নয়!';
+  if (code === 'auth/weak-password') return state.lang === 'en' ? 'Password must be at least 6 characters.' : 'পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।';
+  if (code === 'auth/popup-blocked') return state.lang === 'en' ? 'Popup was blocked. Allow popups or use Email login.' : 'পপআপ ব্লক হয়েছে — অনুগ্রহ করে Allow করুন বা ইমেইল দিয়ে লগইন করুন।';
+  if (code === 'auth/unauthorized-domain') return state.lang === 'en' ? 'Domain not authorized in Auth Settings yet.' : 'Firebase Auth Settings-এ এই ডোমেইনটি যোগ করা হয়নি।';
+  return err?.message || 'Authentication failed';
+}
+
+async function loginWithGoogle() {
+  if (!fbCtx.auth || !fbCtx.modAuth) return toast(state.lang === 'en' ? 'Cloud login unavailable offline' : 'অফলাইনে ক্লাউড লগইন পাওয়া যায়নি', 'error');
+  try {
+    const provider = new fbCtx.modAuth.GoogleAuthProvider();
+    await fbCtx.modAuth.signInWithPopup(fbCtx.auth, provider);
+    closeModal();
+    toast(state.lang === 'en' ? 'Signed in with Google!' : 'Google দিয়ে লগইন সফল হয়েছে!', 'success');
+    render();
+  } catch (err) {
+    toast(formatAuthErr(err), 'error');
+  }
+}
+
+async function submitEmailAuth(e, isSignup) {
+  e.preventDefault();
+  if (!fbCtx.auth || !fbCtx.modAuth) return toast(state.lang === 'en' ? 'Cloud login unavailable offline' : 'অফলাইনে ক্লাউড লগইন পাওয়া যায়নি', 'error');
+  const email = document.getElementById('auth-email').value.trim();
+  const pass = document.getElementById('auth-pass').value;
+  const btn = document.getElementById('auth-submit-btn');
+  if (btn) btn.disabled = true;
+  try {
+    if (isSignup) await fbCtx.modAuth.createUserWithEmailAndPassword(fbCtx.auth, email, pass);
+    else await fbCtx.modAuth.signInWithEmailAndPassword(fbCtx.auth, email, pass);
+    closeModal();
+    toast(isSignup ? (state.lang === 'en' ? 'Account created!' : 'অ্যাকাউন্ট তৈরি ও লগইন সফল!') : (state.lang === 'en' ? 'Signed in!' : 'লগইন সফল হয়েছে!'), 'success');
+    render();
+  } catch (err) {
+    if (btn) btn.disabled = false;
+    toast(formatAuthErr(err), 'error');
+  }
+}
+
+async function logoutUser() {
+  if (fbCtx.auth && fbCtx.modAuth) {
+    try { await fbCtx.modAuth.signOut(fbCtx.auth); } catch (e) {}
+  }
+  ui.user = null;
+  toast(state.lang === 'en' ? 'Logged out' : 'লগআউট সম্পন্ন হয়েছে', 'info');
+  render();
 }
 
 function openProductQuickView(productId, mode = 'market') {
@@ -3642,6 +3922,7 @@ async function createNewShop(e) {
   if (state.shops.some(s => s.slug === slug)) slug += '-' + Math.floor(10 + Math.random() * 90);
 
   const phone = document.getElementById('ns-phone').value.trim();
+  if (!isValidBDPhone(phone)) return toast(state.lang === 'en' ? 'Enter a valid 11-digit BD mobile (e.g. 017XXXXXXXX)' : 'সঠিক ১১ ডিজিটের মোবাইল নম্বর দিন (যেমন: 017XXXXXXXX)', 'error');
   const district = document.getElementById('ns-dist').value.trim() || 'ঢাকা';
   const theme = document.getElementById('ns-color').value;
   const plan = document.getElementById('ns-plan').value;
@@ -3658,10 +3939,15 @@ async function createNewShop(e) {
     newShop = {
       id: 'shop_' + Date.now(), name, slug, district, theme, phone, bkash: phone, nagad: phone,
       dhakaFee: 60, outsideFee: 120, couponCode: 'WELCOME10', couponPercent: 10,
-      plan, status: 'active', kycStatus: 'pending', nidNumber: '', showInMarketplace: true, tagline: 'নতুন অনলাইন শপ'
+      plan, status: 'active', kycStatus: 'pending', nidNumber: '', showInMarketplace: true,
+      tagline: 'নতুন অনলাইন শপ',
+      ownerUid: ui.user?.uid || '',
+      ownerEmail: ui.user?.email || '',
+      createdAt: new Date().toISOString()
     };
     state.shops.unshift(newShop);
     saveState();
+    await fbSaveDoc('shops', newShop.id, newShop);
   }
   closeModal();
   toast(`অভিনন্দন! "${name}" তৈরি হয়েছে!`, 'success');
@@ -3816,6 +4102,7 @@ async function confirmCourierBooking(orderId) {
     o.trackingCode = courier.slice(0, 2).toUpperCase() + '-' + Math.floor(100000 + Math.random() * 900000);
     o.status = 'Shipped';
     saveState();
+    await fbSaveDoc('orders', o.id, o);
   }
   closeModal();
   toast(`${courier} বুকিং সফল! ট্র্যাকিং: ${o.trackingCode}`, 'success');
@@ -3907,15 +4194,18 @@ async function saveProductForm(e, shopId, productId) {
       return toast(err.message, 'error');
     }
   } else {
+    let savedProd;
     if (productId) {
       const p = state.products.find(x => x.id === productId);
-      if (p) Object.assign(p, data);
+      if (p) { Object.assign(p, data); savedProd = p; }
     } else {
-      state.products.unshift({
-        id: 'p' + Date.now(), ...data, sold: 1, rating: '4.9'
-      });
+      savedProd = {
+        id: 'p' + Date.now(), ...data, sold: 1, rating: '4.9', ownerUid: ui.user?.uid || ''
+      };
+      state.products.unshift(savedProd);
     }
     saveState();
+    if (savedProd) await fbSaveDoc('products', savedProd.id, savedProd);
   }
   closeModal();
   toast(state.lang === 'en' ? 'Product saved!' : 'পণ্য সেভ হয়েছে!', 'success');
@@ -3934,6 +4224,7 @@ async function toggleShopMarketplace(shopId, val) {
   } else {
     s.showInMarketplace = val;
     saveState();
+    await fbSaveDoc('shops', s.id, s);
   }
   toast(val ? 'মূল মার্কেটপ্লেসে চালু হয়েছে' : 'শুধু নিজস্ব লিংকে সীমাবদ্ধ করা হয়েছে');
   render();
@@ -3951,7 +4242,7 @@ async function convertIncompleteToOrder(incId) {
   } else {
     const shop = state.shops.find(s => s.id === inc.shopId);
     const fee = shop?.outsideFee || 120;
-    state.orders.unshift({
+    const newOrder = {
       id: 'SS-' + Math.floor(1000 + Math.random() * 9000),
       shopId: inc.shopId, source: 'funnel',
       customerName: inc.customerName, phone: inc.phone, address: inc.address,
@@ -3959,9 +4250,14 @@ async function convertIncompleteToOrder(incId) {
       items: [{ productId: inc.productId, name: inc.productName, price: inc.price, qty: 1 }],
       total: inc.price + fee, status: 'Confirmed', courier: '', trackingCode: '',
       createdAt: new Date().toISOString()
-    });
+    };
+    state.orders.unshift(newOrder);
     state.incompleteOrders = state.incompleteOrders.filter(i => i.id !== incId);
     saveState();
+    await Promise.all([
+      fbSaveDoc('orders', newOrder.id, newOrder),
+      fbDeleteDoc('incompleteOrders', incId)
+    ]);
   }
   toast('ইনকমপ্লিট অর্ডার কনফার্মড অর্ডারে কনভার্ট হয়েছে!', 'success');
   render();
@@ -3974,6 +4270,7 @@ async function deleteIncomplete(incId) {
   }
   state.incompleteOrders = state.incompleteOrders.filter(i => i.id !== incId);
   saveState();
+  await fbDeleteDoc('incompleteOrders', incId);
   render();
 }
 
@@ -3988,6 +4285,7 @@ async function updateOrderStatus(orderId, status) {
   } else {
     o.status = status;
     saveState();
+    await fbSaveDoc('orders', o.id, o);
   }
   toast('স্ট্যাটাস আপডেট হয়েছে', 'success');
   render();
@@ -4005,6 +4303,7 @@ async function deleteProduct(productId) {
   }
   state.products = state.products.filter(p => p.id !== productId);
   saveState();
+  await fbDeleteDoc('products', productId);
   toast(state.lang === 'en' ? 'Product deleted' : 'পণ্য মুছে ফেলা হয়েছে');
   render();
 }
@@ -4020,6 +4319,7 @@ async function updateFunnelHeadline(productId, val) {
   } else {
     p.funnelHeadline = val;
     saveState();
+    await fbSaveDoc('products', p.id, p);
   }
   toast('হেডলাইন আপডেট হয়েছে!', 'success');
 }
@@ -4051,6 +4351,7 @@ async function saveShopSettings(e, shopId) {
   } else {
     Object.assign(s, payload);
     saveState();
+    await fbSaveDoc('shops', s.id, s);
   }
   toast('দোকানের সেটিংস সেভ হয়েছে!', 'success');
   render();
@@ -4069,12 +4370,14 @@ async function submitBillingPayment(e, shopId) {
       state.payments.unshift(pay);
     } catch (err) { return toast(err.message, 'error'); }
   } else {
-    state.payments.unshift({
+    const pay = {
       id: 'PAY-' + Math.floor(100 + Math.random() * 900),
       shopId, shopName: s.name, plan, amount: Number(amount),
       method, trxId, status: 'pending', createdAt: new Date().toISOString()
-    });
+    };
+    state.payments.unshift(pay);
     saveState();
+    await fbSaveDoc('payments', pay.id, pay);
   }
   toast('পেমেন্ট রিকোয়েস্ট পাঠানো হয়েছে! অ্যাডমিন অ্যাপ্রুভ করলে চালু হবে।', 'success');
   e.target.reset();
@@ -4092,6 +4395,7 @@ async function toggleShopStatus(shopId) {
   } else {
     s.status = s.status === 'active' ? 'suspended' : 'active';
     saveState();
+    await fbSaveDoc('shops', s.id, s);
   }
   render();
 }
@@ -4107,6 +4411,7 @@ async function setShopKyc(shopId, status) {
   } else {
     s.kycStatus = status;
     saveState();
+    await fbSaveDoc('shops', s.id, s);
   }
   toast('KYC status updated', 'success');
   render();
@@ -4127,6 +4432,8 @@ async function approvePayment(payId) {
     const s = state.shops.find(x => x.id === p.shopId);
     if (s) { s.plan = p.plan; s.status = 'active'; }
     saveState();
+    await fbSaveDoc('payments', p.id, p);
+    if (s) await fbSaveDoc('shops', s.id, s);
   }
   toast('Payment approved & plan upgraded!', 'success');
   render();
@@ -4143,6 +4450,7 @@ async function rejectPayment(payId) {
   } else {
     p.status = 'rejected';
     saveState();
+    await fbSaveDoc('payments', p.id, p);
   }
   render();
 }
@@ -4158,6 +4466,7 @@ async function changeAdminPin() {
   } else {
     state.adminPin = pin;
     saveState();
+    await fbSaveDoc('appConfig', 'settings', { seeded: true, adminPin: pin, updatedAt: new Date().toISOString() });
   }
   toast('Admin PIN updated!', 'success');
 }
@@ -4189,6 +4498,7 @@ function importBackup(e) {
         } else {
           state = parsed;
           saveState();
+          await fbSyncSnapshotToFirestore(parsed);
         }
         toast('Backup imported successfully!', 'success');
         render();
@@ -4210,6 +4520,7 @@ async function resetDemoData() {
     try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
     state = defaultSeed();
     saveState();
+    await fbSyncSnapshotToFirestore(state);
   }
   toast('Demo data reset!', 'success');
   render();
@@ -4296,19 +4607,28 @@ document.addEventListener('keydown', (e) => {
 });
 
 async function initApp() {
-  if (location.protocol.startsWith('http')) {
+  detectInitialRoute();
+  render();
+  const isStaticHost = location.protocol === 'file:' || location.hostname.endsWith('.github.io');
+  if (!isStaticHost && location.protocol.startsWith('http')) {
     try {
       const serverData = await api('GET', '/api/bootstrap');
       if (serverData && Array.isArray(serverData.shops)) {
         state = serverData;
         ui.apiConnected = true;
+        detectInitialRoute();
+        render();
+        return;
       }
     } catch (e) {
-      // Fallback to localStorage when opened statically without Node backend
+      // No local Node server; proceed to Firebase Cloud Firestore
     }
   }
-  detectInitialRoute();
-  render();
+  const ok = await initFirebase();
+  if (ok) {
+    if (ui.view !== 'funnel' && ui.view !== 'storefront') detectInitialRoute();
+    safeRealtimeRender();
+  }
 }
 
 initApp();
