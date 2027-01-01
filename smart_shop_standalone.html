@@ -3430,11 +3430,11 @@ function renderMerchantDashboard() {
       <main class="container" style="flex:1; display:flex; align-items:center; justify-content:center; padding:36px 20px;">
         <div class="surface-card" style="max-width:480px; width:100%; text-align:center; padding:32px 26px;">
           <div style="width:56px; height:56px; border-radius:16px; background:var(--brand-soft); color:var(--brand-primary); display:flex; align-items:center; justify-content:center; margin:0 auto 14px;">${icon('store')}</div>
-          <h2 style="margin:0 0 8px; font-size:21px; font-weight:800;">${state.lang === 'en' ? `Welcome, ${esc(ui.user.displayName)}!` : `স্বাগতম, ${esc(ui.user.displayName)}!`}</h2>
+          <h2 style="margin:0 0 8px; font-size:21px; font-weight:800;">${state.lang === 'en' ? 'Welcome!' : 'স্বাগতম!'}</h2>
           <p style="margin:0 0 18px; font-size:13.5px; color:var(--ink-secondary); line-height:1.6;">
             ${state.lang === 'en'
               ? 'You have no store under this account yet. Create your own branded store in 2 minutes.'
-              : `আপনার অ্যাকাউন্টের (${esc(ui.user.email || ui.user.displayName)}) অধীনে এখনো কোনো দোকান খোলা হয়নি।`}
+              : 'আপনার অ্যাকাউন্টের অধীনে এখনো কোনো দোকান খোলা হয়নি।'}
           </p>
           ${!ui.user.emailVerified && ui.firebaseConnected ? `
             <div style="margin-bottom:16px; padding:12px; border-radius:var(--radius-sm); background:var(--warning-soft); border:1px solid var(--warning-border); font-size:12.5px; text-align:left;">
@@ -4920,11 +4920,6 @@ function openNewShopModal(defaultPlan = null) {
       <h3 style="margin:0; font-size:18px; font-weight:800;">${state.lang === 'en' ? 'Launch Your Online Store' : 'নতুন অনলাইন দোকান খুলুন'}</h3>
       <button onclick="closeModal()" style="font-size:18px; color:var(--ink-muted);">✕</button>
     </div>
-    ${ui.user ? `
-      <div style="padding:8px 12px; border-radius:var(--radius-sm); background:var(--success-soft); border:1px solid var(--success-border); font-size:12px; margin-bottom:12px; color:#065F46;">
-        ${icon('check')} <strong>${state.lang === 'en' ? 'Store Owner:' : 'দোকানের মালিক:'}</strong> ${esc(ui.user.email || '')}
-      </div>
-    ` : ''}
     <form onsubmit="createNewShop(event)" style="display:flex; flex-direction:column; gap:11px; max-height:76vh; overflow-y:auto; padding-right:2px;">
       <div>
         <label class="field-label">${state.lang === 'en' ? 'Store Name *' : 'দোকানের নাম *'}</label>
