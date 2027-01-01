@@ -15,7 +15,12 @@
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Smart Shop — Hybrid E-Commerce SaaS &amp; Marketplace" />
   <meta name="twitter:description" content="Launch your branded online store in 2 minutes across 64 districts of Bangladesh." />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230A4DA2'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%23fff' font-family='sans-serif' font-weight='800' font-size='28'%3ESS%3C/text%3E%3C/svg%3E" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Smart Shop" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -1633,7 +1638,10 @@ let ui = {
   merchantDemoMode: false,
   pendingAfterAuth: null,
   verifiedAdminPin: '',
-  quickViewQty: 1
+  quickViewQty: 1,
+  installPromptEvent: null,
+  installBannerDismissed: false,
+  isStandaloneApp: Boolean((window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone)
 };
 
 function isSuperAdmin() {
@@ -1674,12 +1682,14 @@ function safeRealtimeRender() {
 }
 
 async function fbSaveDoc(col, id, data) {
-  if (!ui.firebaseConnected || !fbCtx.db || !fbCtx.modStore) return;
+  if (!ui.firebaseConnected || !fbCtx.db || !fbCtx.modStore) return { ok: true, localOnly: true };
   try {
     const clean = JSON.parse(JSON.stringify(data));
     await fbCtx.modStore.setDoc(fbCtx.modStore.doc(fbCtx.db, col, String(id)), clean);
+    return { ok: true };
   } catch (e) {
     console.warn('Firestore save warning:', col, id, e?.message || e);
+    return { ok: false, error: e?.code || e?.message || 'Firestore write failed' };
   }
 }
 
@@ -2253,6 +2263,11 @@ function renderMarketplace() {
           <span class="top-bar-item hide-sm">${icon('creditCard')} ${t('topPayments')}</span>
         </div>
         <div style="display:flex; align-items:center; gap:14px;">
+          ${!ui.isStandaloneApp ? `
+            <button onclick="triggerAppInstall()" style="color:#93C5FD; font-size:12px; font-weight:700; display:inline-flex; align-items:center; gap:4px;">
+              📲 <span class="hide-sm">${state.lang === 'en' ? 'Install App' : 'অ্যাপ ইনস্টল'}</span>
+            </button>
+          ` : ''}
           <button onclick="openOrderTrackerModal()" style="color:#E2E8F0; font-size:12px; font-weight:600; display:inline-flex; align-items:center; gap:5px;">
             ${icon('package')} ${t('trackOrder')}
           </button>
@@ -2304,6 +2319,21 @@ function renderMarketplace() {
         </div>
       </div>
     </header>
+
+    ${!ui.isStandaloneApp && !ui.installBannerDismissed ? `
+      <div style="background:linear-gradient(90deg, #EFF6FF 0%, #F0FDF4 100%); border-bottom:1px solid #BFDBFE; padding:8px 0;">
+        <div class="container" style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
+          <div style="display:flex; align-items:center; gap:9px; font-size:12.5px; color:var(--ink-primary);">
+            <img src="icon-192.png" alt="SS" style="width:26px; height:26px; border-radius:7px; flex-shrink:0;" onerror="this.style.display='none'" />
+            <span><strong>Smart Shop App</strong> — ${state.lang === 'en' ? 'Install on your phone for instant 1-tap access!' : 'মোবাইলে ১ ক্লিকে অ্যাপের মতো ইনস্টল করুন!'}</span>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <button onclick="triggerAppInstall()" class="btn btn-primary btn-sm" style="padding:5px 12px; font-size:12px;">📲 ${state.lang === 'en' ? 'Install App' : 'অ্যাপ ইনস্টল করুন'}</button>
+            <button onclick="ui.installBannerDismissed=true; render();" aria-label="Dismiss" style="font-size:15px; color:var(--ink-muted); padding:2px 6px;">✕</button>
+          </div>
+        </div>
+      </div>
+    ` : ''}
 
     <!-- Editorial Split Hero -->
     <section class="hero-section">
@@ -2573,6 +2603,7 @@ function renderMarketplace() {
               <li><button onclick="openPolicyModal('terms')">${state.lang === 'en' ? 'Terms & Conditions' : 'ব্যবহারের শর্তাবলি (Terms)'}</button></li>
               <li><button onclick="openPolicyModal('refund')">${state.lang === 'en' ? 'Return & Refund Policy' : 'রিটার্ন ও রিফান্ড নীতি'}</button></li>
               <li><button onclick="openAdminPinModal()">${icon('lock')} ${state.lang === 'en' ? 'Owner / Admin Console' : 'মালিক / অ্যাডমিন প্যানেল'}</button></li>
+              ${!ui.isStandaloneApp ? `<li><button onclick="triggerAppInstall()" style="color:#FDE68A;">📲 ${state.lang === 'en' ? 'Install Mobile App' : 'মোবাইল অ্যাপ ইনস্টল করুন'}</button></li>` : ''}
               <li><a href="tel:${esc(getPlatformPhone())}" style="color:#93C5FD; font-weight:600;">Hotline: ${esc(getPlatformPhone())}</a></li>
               <li><a href="https://wa.me/88${esc(getPlatformPhone())}" target="_blank" rel="noopener" style="color:#6EE7B7; font-weight:600;">WhatsApp Support (${esc(getPlatformPhone())})</a></li>
             </ul>
@@ -3592,14 +3623,14 @@ function renderSuperAdmin() {
         <div class="kpi-card"><div class="kpi-label">Pending KYC / Billing</div><div class="kpi-value tabular-nums" style="color:var(--danger);">${pendingKyc.length} / ${pendingPay.length}</div></div>
       </div>
 
-      <div class="pill-group">
+      <div class="pill-group" style="flex-wrap:wrap;">
         ${[
           { id: 'shops', label: `Merchants (${state.shops.length})` },
           { id: 'orders', label: `All Orders (${state.orders.length})` },
           { id: 'products', label: `All Products (${state.products.length})` },
-          { id: 'kyc', label: `KYC Queue (${pendingKyc.length})` },
+          { id: 'kyc', label: `KYC (${pendingKyc.length})` },
           { id: 'payments', label: `Billing (${pendingPay.length})` },
-          { id: 'backup', label: 'Owner Security & Backup' }
+          { id: 'backup', label: state.lang === 'en' ? 'Security & Backup' : 'সিকিউরিটি ও PIN' }
         ].map(tb => `
           <button onclick="ui.adminTab='${tb.id}'; render();" class="filter-pill ${ui.adminTab === tb.id ? 'active' : ''}">${tb.label}</button>
         `).join('')}
@@ -3722,6 +3753,18 @@ function renderSuperAdmin() {
 
         ${ui.adminTab === 'backup' ? `
           <div style="display:flex; flex-direction:column; gap:18px; max-width:560px;">
+            ${ui.firebaseConnected && !ui.user ? `
+              <div style="padding:14px 16px; border-radius:var(--radius-md); background:#FEF3C7; border:1px solid #F59E0B; display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;">
+                <div style="font-size:12.5px; color:#92400E; line-height:1.5;">
+                  <strong>${state.lang === 'en' ? 'Firebase Sync Notice:' : 'গুরুত্বপূর্ণ:'}</strong>
+                  ${state.lang === 'en'
+                    ? 'Sign in with Google or Email first so PIN & Owner Email changes save permanently to Firebase.'
+                    : 'PIN ও মালিকের ইমেইল স্থায়ীভাবে Firebase-এ সেভ করতে প্রথমে আপনার Gmail দিয়ে লগইন করুন।'}
+                </div>
+                <button onclick="openAuthModal('login')" class="btn btn-dark btn-sm">${state.lang === 'en' ? 'Sign In Now' : 'লগইন করুন'}</button>
+              </div>
+            ` : ''}
+
             <div style="padding:16px; border-radius:var(--radius-md); background:var(--brand-soft); border:1px solid var(--brand-soft-border);">
               <div style="font-weight:700; font-size:13.5px; margin-bottom:6px;">${state.lang === 'en' ? 'Master Owner Email (Full Control Account)' : 'মালিকের মাস্টার ইমেইল (ফুল কন্ট্রোল অ্যাকাউন্ট)'}</div>
               <p style="margin:0 0 10px; font-size:12px; color:var(--ink-secondary);">
@@ -3761,9 +3804,12 @@ function renderSuperAdmin() {
             </div>
 
             <div style="padding:16px; border-radius:var(--radius-md); background:var(--bg-canvas); border:1px solid var(--border-hairline);">
-              <div style="font-weight:700; font-size:13.5px; margin-bottom:10px;">${state.lang === 'en' ? 'Change Super Admin PIN' : 'সুপার অ্যাডমিন PIN পরিবর্তন করুন'}</div>
+              <div style="font-weight:700; font-size:13.5px; margin-bottom:4px;">${state.lang === 'en' ? 'Change Super Admin PIN' : 'সুপার অ্যাডমিন PIN পরিবর্তন করুন'}</div>
+              <div style="font-size:11.5px; color:var(--ink-muted); margin-bottom:10px;">
+                ${state.lang === 'en' ? 'Current active PIN:' : 'বর্তমান PIN:'} <strong class="font-mono">${esc(state.adminPin)}</strong>
+              </div>
               <div style="display:flex; gap:8px;">
-                <input id="new-admin-pin" type="password" placeholder="${state.lang === 'en' ? 'New 4+ digit PIN' : 'নতুন ৪+ ডিজিটের PIN'}" class="input-ctrl" />
+                <input id="new-admin-pin" type="text" inputmode="numeric" placeholder="${state.lang === 'en' ? 'New 4+ digit PIN' : 'নতুন ৪+ ডিজিটের PIN লিখুন'}" class="input-ctrl font-mono" />
                 <button onclick="changeAdminPin()" class="btn btn-dark">${state.lang === 'en' ? 'Save' : 'সেভ'}</button>
               </div>
             </div>
@@ -5067,33 +5113,57 @@ async function rejectPayment(payId) {
   render();
 }
 
+function requireOwnerAuthForConfig() {
+  if (ui.firebaseConnected && !ui.user) {
+    toast(state.lang === 'en' ? 'Sign in with your Owner Gmail first to save permanently to Firebase' : 'Firebase-এ স্থায়ীভাবে সেভ করতে আগে আপনার মালিক Gmail দিয়ে লগইন করুন', 'error');
+    openAuthModal('login');
+    return false;
+  }
+  return true;
+}
+
 async function saveOwnerEmail() {
-  if (!isSuperAdmin()) return;
+  if (!isSuperAdmin() || !requireOwnerAuthForConfig()) return;
   const email = (document.getElementById('master-owner-email')?.value || '').trim().toLowerCase();
   if (!email || !email.includes('@')) return toast(state.lang === 'en' ? 'Enter a valid email' : 'সঠিক ইমেইল দিন', 'error');
+  const prev = state.ownerEmail;
   state.ownerEmail = email;
+  const res = await fbSaveDoc('appConfig', 'settings', getAppConfigPayload({ ownerEmail: email }));
+  if (!res.ok) {
+    state.ownerEmail = prev;
+    return toast((state.lang === 'en' ? 'Could not save to Firebase: ' : 'Firebase-এ সেভ হয়নি: ') + res.error, 'error');
+  }
   saveState();
-  await fbSaveDoc('appConfig', 'settings', getAppConfigPayload({ ownerEmail: email }));
   toast(state.lang === 'en' ? 'Master Owner Email saved!' : 'মালিকের মাস্টার ইমেইল সেভ হয়েছে!', 'success');
   render();
 }
 
 async function savePlatformPhone() {
-  if (!isSuperAdmin()) return;
+  if (!isSuperAdmin() || !requireOwnerAuthForConfig()) return;
   const phone = (document.getElementById('platform-phone-input')?.value || '').trim();
   if (!isValidBDPhone(phone)) return toast(state.lang === 'en' ? 'Enter a valid 11-digit BD number (e.g. 01718977479)' : 'সঠিক ১১ ডিজিটের মোবাইল নম্বর দিন (যেমন: 01718977479)', 'error');
+  const prev = state.platformPhone;
   state.platformPhone = phone;
+  const res = await fbSaveDoc('appConfig', 'settings', getAppConfigPayload({ platformPhone: phone }));
+  if (!res.ok) {
+    state.platformPhone = prev;
+    return toast((state.lang === 'en' ? 'Could not save to Firebase: ' : 'Firebase-এ সেভ হয়নি: ') + res.error, 'error');
+  }
   saveState();
-  await fbSaveDoc('appConfig', 'settings', getAppConfigPayload({ platformPhone: phone }));
   toast(state.lang === 'en' ? 'Platform support & billing number saved!' : 'হটলাইন ও বিলিং নম্বর সেভ হয়েছে!', 'success');
   render();
 }
 
 async function toggleHideDemoData() {
-  if (!isSuperAdmin()) return;
-  state.hideDemoData = !state.hideDemoData;
+  if (!isSuperAdmin() || !requireOwnerAuthForConfig()) return;
+  const nextVal = !state.hideDemoData;
+  state.hideDemoData = nextVal;
+  const res = await fbSaveDoc('appConfig', 'settings', getAppConfigPayload({ hideDemoData: nextVal }));
+  if (!res.ok) {
+    state.hideDemoData = !nextVal;
+    return toast((state.lang === 'en' ? 'Could not update Firebase: ' : 'Firebase-এ আপডেট হয়নি: ') + res.error, 'error');
+  }
   saveState();
-  await fbSaveDoc('appConfig', 'settings', getAppConfigPayload({ hideDemoData: state.hideDemoData }));
   toast(
     state.hideDemoData
       ? (state.lang === 'en' ? 'Live Production Mode enabled — sample shops hidden' : 'লাইভ মোড চালু হয়েছে — স্যাম্পল দোকান লুকানো হয়েছে')
@@ -5187,22 +5257,28 @@ async function deleteOrderAdmin(orderId) {
 }
 
 async function changeAdminPin() {
-  if (!isSuperAdmin()) return;
+  if (!isSuperAdmin() || !requireOwnerAuthForConfig()) return;
   const pin = document.getElementById('new-admin-pin').value.trim();
-  if (pin.length < 4) return toast('Enter at least 4 digits', 'error');
+  if (pin.length < 4) return toast(state.lang === 'en' ? 'Enter at least 4 digits' : 'কমপক্ষে ৪ ডিজিটের নতুন PIN লিখুন', 'error');
   if (ui.apiConnected) {
     try {
       await api('POST', '/api/admin/pin', { newPin: pin }, true);
       ui.verifiedAdminPin = pin;
     } catch (err) { return toast(err.message, 'error'); }
   } else {
+    const prevPin = state.adminPin;
     state.adminPin = pin;
+    const res = await fbSaveDoc('appConfig', 'settings', getAppConfigPayload({ adminPin: pin }));
+    if (!res.ok) {
+      state.adminPin = prevPin;
+      return toast((state.lang === 'en' ? 'Could not save PIN to Firebase: ' : 'PIN Firebase-এ সেভ হয়নি: ') + res.error, 'error');
+    }
     ui.verifiedAdminPin = pin;
     saveState();
-    await fbSaveDoc('appConfig', 'settings', getAppConfigPayload({ adminPin: pin }));
   }
   document.getElementById('new-admin-pin').value = '';
-  toast('Admin PIN updated!', 'success');
+  toast(state.lang === 'en' ? 'Admin PIN updated permanently!' : 'নতুন অ্যাডমিন PIN স্থায়ীভাবে সেভ হয়েছে!', 'success');
+  render();
 }
 
 async function exportBackup() {
@@ -5363,6 +5439,69 @@ async function initApp() {
     if (ui.view !== 'funnel' && ui.view !== 'storefront') detectInitialRoute();
     safeRealtimeRender();
   }
+}
+
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  ui.installPromptEvent = e;
+  safeRealtimeRender();
+});
+
+window.addEventListener('appinstalled', () => {
+  ui.installPromptEvent = null;
+  ui.isStandaloneApp = true;
+  toast(state.lang === 'en' ? 'Smart Shop App installed!' : 'Smart Shop অ্যাপ ইনস্টল সম্পন্ন হয়েছে!', 'success');
+  render();
+});
+
+async function triggerAppInstall() {
+  if (ui.installPromptEvent) {
+    ui.installPromptEvent.prompt();
+    try {
+      const choice = await ui.installPromptEvent.userChoice;
+      if (choice?.outcome === 'accepted') {
+        ui.installPromptEvent = null;
+      }
+    } catch (e) {}
+    return;
+  }
+  openInstallGuideModal();
+}
+
+function openInstallGuideModal() {
+  const isEn = state.lang === 'en';
+  showModal(`
+    <div class="flex-between" style="margin-bottom:14px;">
+      <h3 style="margin:0; font-size:18px; font-weight:800;">📲 ${isEn ? 'Install Smart Shop App' : 'Smart Shop অ্যাপ ইনস্টল করুন'}</h3>
+      <button onclick="closeModal()" style="font-size:18px; color:var(--ink-muted);">✕</button>
+    </div>
+    <div style="font-size:13.5px; line-height:1.7; color:var(--ink-secondary); display:flex; flex-direction:column; gap:10px;">
+      <p style="margin:0;">
+        ${isEn
+          ? 'Note: Android & iOS browsers block silent automatic APK downloads for security. You can install Smart Shop as a full-screen mobile app in 2 taps:'
+          : 'নোট: ব্রাউজার ও Android নিরাপত্তার কারণে কোনো ওয়েবসাইট অনুমতি ছাড়া অটোমেটিক APK ইনস্টল করতে পারে না। তবে নিচের ২টি ধাপে এখনই ফোনে আসল অ্যাপের মতো ইনস্টল করতে পারবেন:'}
+      </p>
+      <div style="padding:12px; border-radius:var(--radius-sm); background:var(--brand-soft); border:1px solid var(--brand-soft-border);">
+        <strong>Android (Chrome):</strong><br/>
+        ${isEn
+          ? '1. Tap the <strong>⋮ (3 dots)</strong> menu at the top-right.<br/>2. Tap <strong>"Install app"</strong> or <strong>"Add to Home screen"</strong>.'
+          : '১. Chrome-এর ডান কোণায় <strong>⋮ (৩ ডট)</strong> মেনুতে ট্যাপ করুন।<br/>২. <strong>"Install app"</strong> অথবা <strong>"Add to Home screen"</strong> চাপুন — সাথে সাথে ফোনে অ্যাপ আইকন চলে আসবে!'}
+      </div>
+      <div style="padding:12px; border-radius:var(--radius-sm); background:var(--bg-canvas); border:1px solid var(--border-hairline);">
+        <strong>iPhone / iPad (Safari):</strong><br/>
+        ${isEn
+          ? 'Tap the <strong>Share (↑)</strong> icon → choose <strong>"Add to Home Screen"</strong>.'
+          : 'নিচের <strong>Share (↑)</strong> বাটনে ট্যাপ করে <strong>"Add to Home Screen"</strong> নির্বাচন করুন।'}
+      </div>
+    </div>
+    <div style="margin-top:16px; text-align:right;">
+      <button onclick="closeModal()" class="btn btn-primary btn-sm">${isEn ? 'Got It' : 'বুঝেছি'}</button>
+    </div>
+  `);
+}
+
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
 }
 
 initApp();
