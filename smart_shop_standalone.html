@@ -1593,6 +1593,7 @@ let ui = {
   orderStatusFilter: 'ALL',
   orderSearch: '',
   adminTab: 'shops',
+  adminOrderShop: 'ALL',
   search: '',
   storeSearch: '',
   category: 'ALL',
@@ -1622,7 +1623,9 @@ let ui = {
 };
 
 function isSuperAdmin() {
-  return Boolean(ui.verifiedAdminPin && ui.verifiedAdminPin === state.adminPin);
+  const pinOk = Boolean(ui.verifiedAdminPin && ui.verifiedAdminPin === state.adminPin);
+  const ownerOk = Boolean(ui.user?.email && state.ownerEmail && ui.user.email.toLowerCase() === String(state.ownerEmail).toLowerCase());
+  return pinOk || ownerOk;
 }
 
 function canManageShop(shopId) {
@@ -1684,7 +1687,7 @@ async function fbSyncSnapshotToFirestore(snapshot) {
   (snapshot.orders || []).forEach(o => ops.push(['orders', o.id, o]));
   (snapshot.incompleteOrders || []).forEach(i => ops.push(['incompleteOrders', i.id, i]));
   (snapshot.payments || []).forEach(p => ops.push(['payments', p.id, p]));
-  ops.push(['appConfig', 'settings', { seeded: true, adminPin: snapshot.adminPin || '1234', updatedAt: new Date().toISOString() }]);
+  ops.push(['appConfig', 'settings', { seeded: true, adminPin: snapshot.adminPin || '1234', ownerEmail: snapshot.ownerEmail || '', updatedAt: new Date().toISOString() }]);
   for (let i = 0; i < ops.length; i += 400) {
     const batch = writeBatch(fbCtx.db);
     ops.slice(i, i + 400).forEach(([c, id, d]) => {
@@ -1776,6 +1779,7 @@ async function initFirebase() {
       if (incompleteOrders.length || ui.user) state.incompleteOrders = incompleteOrders;
       if (payments.length || ui.user) state.payments = payments;
       if (cfg.adminPin) state.adminPin = cfg.adminPin;
+      if (cfg.ownerEmail) state.ownerEmail = cfg.ownerEmail;
     }
 
     const noopErr = () => {};
@@ -2521,7 +2525,7 @@ function renderMarketplace() {
           <div>
             <h4 class="footer-heading">${state.lang === 'en' ? 'Governance & Admin' : 'অ্যাডমিন ও সাপোর্ট'}</h4>
             <ul class="footer-links">
-              <li><button onclick="openAdminPinModal()">${icon('lock')} ${state.lang === 'en' ? 'Super Admin Console (PIN: 1234)' : 'সুপার অ্যাডমিন প্যানেল (PIN: 1234)'}</button></li>
+              <li><button onclick="openAdminPinModal()">${icon('lock')} ${state.lang === 'en' ? 'Owner / Admin Console' : 'মালিক / অ্যাডমিন প্যানেল'}</button></li>
               <li><button onclick="toggleLang()">${icon('globe')} ${state.lang === 'en' ? 'Switch to বাংলা' : 'Switch to English'}</button></li>
               <li><span style="color:#64748B;">Hotline: 01718-977479</span></li>
             </ul>
@@ -2529,7 +2533,7 @@ function renderMarketplace() {
         </div>
         <div class="footer-bottom">
           <div>© ${new Date().getFullYear()} Smart Shop Technologies. All rights reserved.</div>
-          <div>Tip: Click the top-left logo 5 times or use Admin Console link (PIN: 1234)</div>
+          <div>${state.lang === 'en' ? 'Smart Shop Hybrid E-Commerce Platform' : 'স্মার্ট শপ হাইব্রিড ই-কমার্স প্ল্যাটফর্ম'}</div>
         </div>
       </div>
     </footer>
@@ -3430,6 +3434,19 @@ function renderMerchantSettings(shop) {
       </div>
       <div style="grid-column:1/-1;"><button type="submit" class="btn btn-dark">${state.lang === 'en' ? 'Save Store Settings' : 'সেটিংস সেভ করুন'}</button></div>
     </form>
+    ${ui.user ? `
+      <div style="margin-top:24px; padding-top:20px; border-top:1px solid var(--border-hairline);">
+        <h4 style="margin:0 0 10px; font-size:15px; font-weight:800;">${icon('lock')} ${state.lang === 'en' ? 'Account Password & Security' : 'অ্যাকাউন্ট পাসওয়ার্ড ও নিরাপত্তা'}</h4>
+        <p style="margin:0 0 12px; font-size:12.5px; color:var(--ink-secondary);">
+          ${state.lang === 'en' ? 'Signed in as:' : 'লগইন করা অ্যাকাউন্ট:'} <strong class="font-mono">${esc(ui.user.email || ui.user.displayName)}</strong>
+        </p>
+        <form onsubmit="changeMerchantPassword(event)" style="display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
+          <input id="acc-new-pass" type="password" minlength="6" required placeholder="${state.lang === 'en' ? 'New password (min 6 chars)' : 'নতুন পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)'}" class="input-ctrl" style="max-width:260px;" />
+          <button type="submit" class="btn btn-primary btn-sm">${state.lang === 'en' ? 'Update Password' : 'পাসওয়ার্ড পরিবর্তন করুন'}</button>
+          <button type="button" onclick="sendResetToCurrentUser()" class="btn btn-outline btn-sm">${state.lang === 'en' ? 'Send Reset Email' : 'ইমেইলে রিসেট লিংক পাঠান'}</button>
+        </form>
+      </div>
+    ` : ''}
   `;
 }
 
@@ -3482,14 +3499,19 @@ function renderSuperAdmin() {
   const gmv = state.orders.filter(o => o.status !== 'Cancelled').reduce((s, o) => s + o.total, 0);
   const pendingKyc = state.shops.filter(s => s.kycStatus === 'pending');
   const pendingPay = state.payments.filter(p => p.status === 'pending');
+  const shopMap = Object.fromEntries(state.shops.map(s => [s.id, s]));
+  const adminOrders = state.orders.filter(o => ui.adminOrderShop === 'ALL' || o.shopId === ui.adminOrderShop);
 
   return `
     <header style="background:#0B1220; color:#FFFFFF; position:sticky; top:0; z-index:40;">
       <div class="container flex-between" style="min-height:64px;">
         <div style="font-weight:800; font-size:16px; display:flex; align-items:center; gap:9px;">
-          ${icon('shield')} <span>Smart Shop — Super Admin Console</span>
+          ${icon('shield')} <span>Smart Shop — ${state.lang === 'en' ? 'Owner & Super Admin Console' : 'মালিক / সুপার অ্যাডমিন কন্ট্রোল প্যানেল'}</span>
         </div>
-        <button onclick="goMarketplace()" class="btn btn-sm" style="background:rgba(255,255,255,0.14); color:#FFFFFF;">${icon('arrowLeft')} ${t('backToMarket')}</button>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <button onclick="openNewShopModal()" class="btn btn-primary btn-sm">${icon('plus')} ${state.lang === 'en' ? 'New Shop' : 'নতুন দোকান'}</button>
+          <button onclick="goMarketplace()" class="btn btn-sm" style="background:rgba(255,255,255,0.14); color:#FFFFFF;">${icon('arrowLeft')} ${t('backToMarket')}</button>
+        </div>
       </div>
     </header>
 
@@ -3497,16 +3519,18 @@ function renderSuperAdmin() {
       <div class="kpi-grid" style="margin-bottom:0;">
         <div class="kpi-card"><div class="kpi-label">Platform GMV</div><div class="kpi-value tabular-nums">${formatBDT(gmv)}</div></div>
         <div class="kpi-card"><div class="kpi-label">Total Merchants</div><div class="kpi-value tabular-nums" style="color:var(--brand-primary);">${state.shops.length}</div></div>
-        <div class="kpi-card"><div class="kpi-label">Pending KYC</div><div class="kpi-value tabular-nums" style="color:var(--warning);">${pendingKyc.length}</div></div>
-        <div class="kpi-card"><div class="kpi-label">Pending Billing</div><div class="kpi-value tabular-nums" style="color:var(--danger);">${pendingPay.length}</div></div>
+        <div class="kpi-card"><div class="kpi-label">Total Orders / Products</div><div class="kpi-value tabular-nums" style="color:var(--success);">${state.orders.length} / ${state.products.length}</div></div>
+        <div class="kpi-card"><div class="kpi-label">Pending KYC / Billing</div><div class="kpi-value tabular-nums" style="color:var(--danger);">${pendingKyc.length} / ${pendingPay.length}</div></div>
       </div>
 
       <div class="pill-group">
         ${[
           { id: 'shops', label: `Merchants (${state.shops.length})` },
+          { id: 'orders', label: `All Orders (${state.orders.length})` },
+          { id: 'products', label: `All Products (${state.products.length})` },
           { id: 'kyc', label: `KYC Queue (${pendingKyc.length})` },
-          { id: 'payments', label: `Billing Approvals (${pendingPay.length})` },
-          { id: 'backup', label: 'Backup & Security' }
+          { id: 'payments', label: `Billing (${pendingPay.length})` },
+          { id: 'backup', label: 'Owner Security & Backup' }
         ].map(tb => `
           <button onclick="ui.adminTab='${tb.id}'; render();" class="filter-pill ${ui.adminTab === tb.id ? 'active' : ''}">${tb.label}</button>
         `).join('')}
@@ -3519,14 +3543,72 @@ function renderSuperAdmin() {
               <div style="padding:14px; border-radius:var(--radius-md); border:1px solid var(--border-hairline); display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px;">
                 <div>
                   <div style="font-weight:700; font-size:14.5px;">${esc(s.name)} <span class="font-mono" style="color:var(--ink-muted); font-size:12px;">(/${esc(s.slug)})</span></div>
-                  <div style="font-size:12.5px; color:var(--ink-secondary);">Plan: <strong>${esc(s.plan)}</strong> • ${esc(s.district)} • Status: <strong>${esc(s.status)}</strong></div>
+                  <div style="font-size:12.5px; color:var(--ink-secondary);">
+                    Plan: <strong>${esc(s.plan)}</strong> • ${esc(s.district)} • Status: <strong>${esc(s.status)}</strong>
+                    ${s.ownerEmail ? ` • Owner: <span class="font-mono">${esc(s.ownerEmail)}</span>` : ''}
+                  </div>
                 </div>
-                <div style="display:flex; gap:8px;">
+                <div style="display:flex; flex-wrap:wrap; gap:8px;">
                   <button onclick="openStorefront('${esc(s.slug)}')" class="btn btn-outline btn-sm">Storefront</button>
                   <button onclick="openMerchantPanel('${esc(s.id)}')" class="btn btn-soft btn-sm">Manage</button>
-                  <button onclick="toggleShopStatus('${esc(s.id)}')" class="btn btn-sm ${s.status === 'active' ? 'btn-danger-soft' : 'btn-success'}">
+                  <button onclick="toggleShopStatus('${esc(s.id)}')" class="btn btn-sm ${s.status === 'active' ? 'btn-outline' : 'btn-success'}">
                     ${s.status === 'active' ? 'Suspend' : 'Activate'}
                   </button>
+                  <button onclick="deleteShopAdmin('${esc(s.id)}')" class="btn btn-danger-soft btn-sm">Delete</button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        ` : ''}
+
+        ${ui.adminTab === 'orders' ? `
+          <div class="flex-between" style="margin-bottom:14px;">
+            <strong style="font-size:14px;">${state.lang === 'en' ? 'All Platform Orders' : 'সকল দোকানের সব অর্ডার'} (${adminOrders.length})</strong>
+            <select onchange="ui.adminOrderShop=this.value; render();" class="select-ctrl">
+              <option value="ALL" ${ui.adminOrderShop === 'ALL' ? 'selected' : ''}>All Shops (${state.orders.length})</option>
+              ${state.shops.map(s => `<option value="${esc(s.id)}" ${ui.adminOrderShop === s.id ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}
+            </select>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:10px;">
+            ${adminOrders.map(o => `
+              <div style="padding:14px; border-radius:var(--radius-md); border:1px solid var(--border-hairline); display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px;">
+                <div>
+                  <div style="font-weight:700; font-size:13.5px;">
+                    <span class="font-mono">${esc(o.id)}</span> • ${esc(shopMap[o.shopId]?.name || o.shopId)} • <span class="pill-tag tag-info">${esc(o.status)}</span>
+                    ${o.courier ? `<span class="pill-tag tag-neutral">${esc(o.courier)}: ${esc(o.trackingCode)}</span>` : ''}
+                  </div>
+                  <div style="font-size:12.5px; color:var(--ink-secondary); margin-top:4px;">
+                    <strong>${esc(o.customerName)}</strong> (${esc(o.phone)}) • ${esc(o.address)} • <strong>${formatBDT(o.total)}</strong>
+                  </div>
+                </div>
+                <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
+                  <select onchange="updateOrderStatus('${esc(o.id)}', this.value)" class="select-ctrl">
+                    ${['Pending','Confirmed','Shipped','Delivered','Cancelled'].map(st => `<option value="${st}" ${o.status === st ? 'selected' : ''}>${st}</option>`).join('')}
+                  </select>
+                  <button onclick="openCourierModal('${esc(o.id)}')" class="btn btn-primary btn-sm">${icon('truck')}</button>
+                  <button onclick="printInvoice('${esc(o.id)}','a4')" class="btn btn-outline btn-sm">${icon('printer')}</button>
+                  <button onclick="deleteOrderAdmin('${esc(o.id)}')" class="btn btn-danger-soft btn-sm">Delete</button>
+                </div>
+              </div>
+            `).join('') || '<div style="color:var(--ink-muted); font-size:13.5px;">No orders found.</div>'}
+          </div>
+        ` : ''}
+
+        ${ui.adminTab === 'products' ? `
+          <div style="display:flex; flex-direction:column; gap:10px;">
+            ${state.products.map(p => `
+              <div style="padding:12px; border-radius:var(--radius-md); border:1px solid var(--border-hairline); display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px;">
+                <div style="display:flex; align-items:center; gap:12px;">
+                  <img src="${esc(p.img)}" alt="" style="width:48px; height:48px; border-radius:8px; object-fit:cover; background:#F1F5F9;" onerror="this.onerror=null;this.src='${FALLBACK_IMG}'" />
+                  <div>
+                    <div style="font-weight:700; font-size:13.5px;">${esc(p.name)}</div>
+                    <div style="font-size:12px; color:var(--ink-secondary);">${esc(shopMap[p.shopId]?.name || p.shopId)} • ${formatBDT(p.price)} • Stock: ${p.stock}</div>
+                  </div>
+                </div>
+                <div style="display:flex; gap:8px;">
+                  <button onclick="openFunnel('${esc(p.id)}')" class="btn btn-soft btn-sm">Funnel</button>
+                  <button onclick="openProductFormModal('${esc(p.shopId)}','${esc(p.id)}')" class="btn btn-outline btn-sm">Edit</button>
+                  <button onclick="deleteProduct('${esc(p.id)}')" class="btn btn-danger-soft btn-sm">Delete</button>
                 </div>
               </div>
             `).join('')}
@@ -3570,7 +3652,26 @@ function renderSuperAdmin() {
         ` : ''}
 
         ${ui.adminTab === 'backup' ? `
-          <div style="display:flex; flex-direction:column; gap:18px; max-width:460px;">
+          <div style="display:flex; flex-direction:column; gap:18px; max-width:520px;">
+            <div style="padding:16px; border-radius:var(--radius-md); background:var(--brand-soft); border:1px solid var(--brand-soft-border);">
+              <div style="font-weight:700; font-size:13.5px; margin-bottom:6px;">${state.lang === 'en' ? 'Master Owner Email (Full Control Account)' : 'মালিকের মাস্টার ইমেইল (ফুল কন্ট্রোল অ্যাকাউন্ট)'}</div>
+              <p style="margin:0 0 10px; font-size:12px; color:var(--ink-secondary);">
+                ${state.lang === 'en'
+                  ? 'Set your Google/Firebase email here so signing in with this email grants automatic Super Admin control over all shops, orders, and products.'
+                  : 'এখানে আপনার নিজের ইমেইল/Gmail সেভ করলে, ওই ইমেইলে লগইন করলেই সব দোকান, পণ্য ও অর্ডারের সম্পূর্ণ কন্ট্রোল পাবেন।'}
+              </p>
+              <div style="display:flex; gap:8px;">
+                <input id="master-owner-email" type="email" value="${esc(state.ownerEmail || ui.user?.email || '')}" placeholder="owner@gmail.com" class="input-ctrl" />
+                <button onclick="saveOwnerEmail()" class="btn btn-primary">${state.lang === 'en' ? 'Save' : 'সেভ'}</button>
+              </div>
+            </div>
+            <div style="padding:16px; border-radius:var(--radius-md); background:var(--bg-canvas); border:1px solid var(--border-hairline);">
+              <div style="font-weight:700; font-size:13.5px; margin-bottom:10px;">${state.lang === 'en' ? 'Change Super Admin PIN' : 'সুপার অ্যাডমিন PIN পরিবর্তন করুন'}</div>
+              <div style="display:flex; gap:8px;">
+                <input id="new-admin-pin" type="password" placeholder="${state.lang === 'en' ? 'New 4+ digit PIN' : 'নতুন ৪+ ডিজিটের PIN'}" class="input-ctrl" />
+                <button onclick="changeAdminPin()" class="btn btn-dark">${state.lang === 'en' ? 'Save' : 'সেভ'}</button>
+              </div>
+            </div>
             <div style="display:flex; flex-wrap:wrap; gap:10px;">
               <button onclick="exportBackup()" class="btn btn-primary btn-sm">Download JSON Backup</button>
               <label class="btn btn-outline btn-sm" style="cursor:pointer;">
@@ -3578,13 +3679,6 @@ function renderSuperAdmin() {
                 <input type="file" accept="application/json" onchange="importBackup(event)" style="display:none;" />
               </label>
               <button onclick="resetDemoData()" class="btn btn-danger-soft btn-sm">Reset Demo Data</button>
-            </div>
-            <div style="padding:16px; border-radius:var(--radius-md); background:var(--bg-canvas); border:1px solid var(--border-hairline);">
-              <div style="font-weight:700; font-size:13.5px; margin-bottom:10px;">Change Admin PIN</div>
-              <div style="display:flex; gap:8px;">
-                <input id="new-admin-pin" placeholder="New 4+ digit PIN" class="input-ctrl" />
-                <button onclick="changeAdminPin()" class="btn btn-dark">Save</button>
-              </div>
             </div>
           </div>
         ` : ''}
@@ -3893,10 +3987,43 @@ function closeModal() {
   document.getElementById('modal-root').classList.remove('open');
 }
 
-function openAuthModal(mode = ui.authMode || 'login', nextAction = undefined) {
+function openAuthModal(mode = ui.authMode || 'login', nextAction = undefined, prefillEmail = '') {
   ui.authMode = mode;
   if (nextAction !== undefined) ui.pendingAfterAuth = nextAction;
+  const typed = prefillEmail || document.getElementById('auth-email')?.value?.trim() || '';
   const isSignup = mode === 'signup';
+  const isReset = mode === 'reset';
+
+  if (isReset) {
+    showModal(`
+      <div class="flex-between" style="margin-bottom:14px;">
+        <h3 style="margin:0; font-size:18px; font-weight:800;">
+          ${icon('lock')} ${state.lang === 'en' ? 'Reset Your Password' : 'পাসওয়ার্ড রিসেট করুন'}
+        </h3>
+        <button onclick="closeModal()" style="font-size:18px; color:var(--ink-muted);">✕</button>
+      </div>
+      <p style="margin:0 0 14px; font-size:13px; color:var(--ink-secondary); line-height:1.55;">
+        ${state.lang === 'en'
+          ? 'Enter your registered email address. We will send a password reset link to your inbox.'
+          : 'আপনার রেজিস্টার্ড ইমেইল ঠিকানা দিন। ইমেইলে পাসওয়ার্ড রিসেট করার লিংক পাঠানো হবে (Inbox বা Spam ফোল্ডার দেখুন)।'}
+      </p>
+      <form onsubmit="submitPasswordReset(event)" style="display:flex; flex-direction:column; gap:10px;">
+        <div>
+          <label class="field-label">${state.lang === 'en' ? 'Registered Email *' : 'রেজিস্টার্ড ইমেইল *'}</label>
+          <input id="reset-email" type="email" required value="${esc(typed)}" placeholder="merchant@gmail.com" class="input-ctrl" />
+        </div>
+        <div id="reset-status-msg"></div>
+        <button id="reset-submit-btn" type="submit" class="btn btn-primary btn-lg" style="width:100%;">
+          ${state.lang === 'en' ? 'Send Password Reset Link' : 'রিসেট লিংক পাঠান'}
+        </button>
+        <button type="button" onclick="openAuthModal('login', undefined, document.getElementById('reset-email')?.value || '')" class="btn btn-ghost btn-sm" style="justify-content:center;">
+          ${icon('arrowLeft')} ${state.lang === 'en' ? 'Back to Sign In' : 'লগইন স্ক্রিনে ফিরে যান'}
+        </button>
+      </form>
+    `);
+    return;
+  }
+
   showModal(`
     <div class="flex-between" style="margin-bottom:14px;">
       <h3 style="margin:0; font-size:18px; font-weight:800;">
@@ -3920,10 +4047,13 @@ function openAuthModal(mode = ui.authMode || 'login', nextAction = undefined) {
     <form onsubmit="submitEmailAuth(event, ${isSignup})" style="display:flex; flex-direction:column; gap:10px;">
       <div>
         <label class="field-label">${state.lang === 'en' ? 'Email Address *' : 'ইমেইল *'}</label>
-        <input id="auth-email" type="email" required placeholder="merchant@gmail.com" class="input-ctrl" />
+        <input id="auth-email" type="email" required value="${esc(typed)}" placeholder="merchant@gmail.com" class="input-ctrl" />
       </div>
       <div>
-        <label class="field-label">${state.lang === 'en' ? 'Password (min 6 chars) *' : 'পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর) *'}</label>
+        <div class="flex-between" style="margin-bottom:4px;">
+          <label class="field-label" style="margin:0;">${state.lang === 'en' ? 'Password (min 6 chars) *' : 'পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর) *'}</label>
+          ${!isSignup ? `<button type="button" onclick="openAuthModal('reset')" style="font-size:12px; font-weight:700; color:var(--brand-primary);">${state.lang === 'en' ? 'Forgot password?' : 'পাসওয়ার্ড ভুলে গেছেন?'}</button>` : ''}
+        </div>
         <input id="auth-pass" type="password" minlength="6" required placeholder="••••••" class="input-ctrl" />
       </div>
       <button id="auth-submit-btn" type="submit" class="btn btn-primary btn-lg" style="width:100%; margin-top:4px;">
@@ -3931,6 +4061,60 @@ function openAuthModal(mode = ui.authMode || 'login', nextAction = undefined) {
       </button>
     </form>
   `);
+}
+
+async function submitPasswordReset(e) {
+  e.preventDefault();
+  if (!fbCtx.auth || !fbCtx.modAuth) return toast(state.lang === 'en' ? 'Cloud auth unavailable offline' : 'অফলাইনে পাসওয়ার্ড রিসেট করা যাচ্ছে না', 'error');
+  const email = (document.getElementById('reset-email')?.value || '').trim();
+  const btn = document.getElementById('reset-submit-btn');
+  const box = document.getElementById('reset-status-msg');
+  if (!email) return;
+  if (btn) btn.disabled = true;
+  try {
+    await fbCtx.modAuth.sendPasswordResetEmail(fbCtx.auth, email);
+    const msg = state.lang === 'en'
+      ? `Password reset link sent to ${email}. Check Inbox or Spam folder.`
+      : `${email} ঠিকানায় পাসওয়ার্ড রিসেট লিংক পাঠানো হয়েছে! ইনবক্স বা Spam ফোল্ডার চেক করে নতুন পাসওয়ার্ড দিন।`;
+    if (box) box.innerHTML = `<div style="padding:10px 12px; border-radius:var(--radius-sm); background:var(--success-soft); border:1px solid var(--success-border); color:#065F46; font-size:12.5px; font-weight:600;">${esc(msg)}</div>`;
+    toast(state.lang === 'en' ? 'Reset email sent!' : 'রিসেট ইমেইল পাঠানো হয়েছে!', 'success');
+  } catch (err) {
+    toast(formatAuthErr(err), 'error');
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+
+async function changeMerchantPassword(e) {
+  e.preventDefault();
+  if (!fbCtx.auth || !fbCtx.auth.currentUser || !fbCtx.modAuth) {
+    return toast(state.lang === 'en' ? 'Please sign in first' : 'অনুগ্রহ করে আগে লগইন করুন', 'error');
+  }
+  const newPass = document.getElementById('acc-new-pass').value;
+  try {
+    await fbCtx.modAuth.updatePassword(fbCtx.auth.currentUser, newPass);
+    document.getElementById('acc-new-pass').value = '';
+    toast(state.lang === 'en' ? 'Password updated successfully!' : 'পাসওয়ার্ড সফলভাবে পরিবর্তন হয়েছে!', 'success');
+  } catch (err) {
+    if (err?.code === 'auth/requires-recent-login') {
+      toast(state.lang === 'en' ? 'For security, sending a reset link to your email instead...' : 'নিরাপত্তার জন্য আপনার ইমেইলে রিসেট লিংক পাঠানো হচ্ছে...', 'warn');
+      await sendResetToCurrentUser();
+    } else {
+      toast(formatAuthErr(err), 'error');
+    }
+  }
+}
+
+async function sendResetToCurrentUser() {
+  if (!fbCtx.auth || !fbCtx.modAuth || !ui.user?.email) {
+    return toast(state.lang === 'en' ? 'No email linked to this account' : 'এই অ্যাকাউন্টে কোনো ইমেইল যুক্ত নেই', 'error');
+  }
+  try {
+    await fbCtx.modAuth.sendPasswordResetEmail(fbCtx.auth, ui.user.email);
+    toast(state.lang === 'en' ? `Reset link sent to ${ui.user.email}` : `${ui.user.email}-এ রিসেট লিংক পাঠানো হয়েছে!`, 'success');
+  } catch (err) {
+    toast(formatAuthErr(err), 'error');
+  }
 }
 
 function handlePostAuthRedirect() {
@@ -4235,13 +4419,18 @@ function openReceiptModal(order, shop) {
 }
 
 function openAdminPinModal() {
+  if (isSuperAdmin()) {
+    ui.view = 'admin';
+    render();
+    return;
+  }
   showModal(`
     <div class="flex-between" style="margin-bottom:14px;">
-      <h3 style="margin:0; font-size:17px; font-weight:800;">${icon('lock')} Super Admin Console</h3>
+      <h3 style="margin:0; font-size:17px; font-weight:800;">${icon('lock')} ${state.lang === 'en' ? 'Owner / Super Admin Console' : 'মালিক / সুপার অ্যাডমিন কনসোল'}</h3>
       <button onclick="closeModal()" style="font-size:18px; color:var(--ink-muted);">✕</button>
     </div>
-    <input id="adm-pin" type="password" placeholder="Admin PIN (Default: 1234)" class="input-ctrl" style="margin-bottom:12px;" onkeydown="if(event.key==='Enter')verifyAdminPin()" />
-    <button onclick="verifyAdminPin()" class="btn btn-dark" style="width:100%;">Unlock Console</button>
+    <input id="adm-pin" type="password" placeholder="${state.lang === 'en' ? 'Enter Super Admin PIN' : 'সুপার অ্যাডমিন PIN লিখুন'}" class="input-ctrl" style="margin-bottom:12px;" onkeydown="if(event.key==='Enter')verifyAdminPin()" />
+    <button onclick="verifyAdminPin()" class="btn btn-dark" style="width:100%;">${state.lang === 'en' ? 'Unlock Console' : 'কনসোল আনলক করুন'}</button>
   `);
   setTimeout(() => document.getElementById('adm-pin')?.focus(), 50);
 }
@@ -4261,6 +4450,7 @@ async function verifyAdminPin() {
     return;
   }
   if (val === state.adminPin) {
+    ui.verifiedAdminPin = val;
     closeModal();
     ui.view = 'admin';
     render();
@@ -4699,6 +4889,43 @@ async function rejectPayment(payId) {
   render();
 }
 
+async function saveOwnerEmail() {
+  const email = (document.getElementById('master-owner-email')?.value || '').trim().toLowerCase();
+  if (!email || !email.includes('@')) return toast(state.lang === 'en' ? 'Enter a valid email' : 'সঠিক ইমেইল দিন', 'error');
+  state.ownerEmail = email;
+  saveState();
+  await fbSaveDoc('appConfig', 'settings', { seeded: true, adminPin: state.adminPin || '1234', ownerEmail: email, updatedAt: new Date().toISOString() });
+  toast(state.lang === 'en' ? 'Master Owner Email saved!' : 'মালিকের মাস্টার ইমেইল সেভ হয়েছে!', 'success');
+  render();
+}
+
+async function deleteShopAdmin(shopId) {
+  if (!isSuperAdmin()) return;
+  const sh = state.shops.find(s => s.id === shopId);
+  if (!sh) return;
+  if (!confirm(`Delete shop "${sh.name}" and its products?`)) return;
+  const prods = state.products.filter(p => p.shopId === shopId);
+  state.shops = state.shops.filter(s => s.id !== shopId);
+  state.products = state.products.filter(p => p.shopId !== shopId);
+  saveState();
+  await Promise.all([
+    fbDeleteDoc('shops', shopId),
+    ...prods.map(p => fbDeleteDoc('products', p.id))
+  ]);
+  toast(state.lang === 'en' ? 'Shop deleted' : 'দোকান মুছে ফেলা হয়েছে', 'info');
+  render();
+}
+
+async function deleteOrderAdmin(orderId) {
+  if (!isSuperAdmin()) return;
+  if (!confirm(`Delete order ${orderId}?`)) return;
+  state.orders = state.orders.filter(o => o.id !== orderId);
+  saveState();
+  await fbDeleteDoc('orders', orderId);
+  toast(state.lang === 'en' ? 'Order deleted' : 'অর্ডার মুছে ফেলা হয়েছে', 'info');
+  render();
+}
+
 async function changeAdminPin() {
   const pin = document.getElementById('new-admin-pin').value.trim();
   if (pin.length < 4) return toast('Enter at least 4 digits', 'error');
@@ -4709,9 +4936,11 @@ async function changeAdminPin() {
     } catch (err) { return toast(err.message, 'error'); }
   } else {
     state.adminPin = pin;
+    ui.verifiedAdminPin = pin;
     saveState();
-    await fbSaveDoc('appConfig', 'settings', { seeded: true, adminPin: pin, updatedAt: new Date().toISOString() });
+    await fbSaveDoc('appConfig', 'settings', { seeded: true, adminPin: pin, ownerEmail: state.ownerEmail || '', updatedAt: new Date().toISOString() });
   }
+  document.getElementById('new-admin-pin').value = '';
   toast('Admin PIN updated!', 'success');
 }
 
