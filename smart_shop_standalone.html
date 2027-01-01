@@ -3773,7 +3773,7 @@ function renderMerchantDashboard() {
             <button onclick="openAuthModal('login', 'merchant')" class="btn btn-primary btn-sm">${icon('lock')} ${state.lang === 'en' ? 'Merchant Sign In' : 'মার্চেন্ট লগইন'}</button>
           `}
           <button onclick="toggleLang()" class="btn btn-outline btn-sm">${state.lang === 'bn' ? 'EN' : 'বাংলা'}</button>
-          <button type="button" onclick="ui.merchantTab='settings'; render();" class="pill-tag ${shop.kycStatus === 'verified' ? 'tag-success' : 'tag-warning'}" style="cursor:pointer;">
+          <button type="button" onclick="openNidKycModal('${esc(shop.id)}')" class="pill-tag ${shop.kycStatus === 'verified' ? 'tag-success' : 'tag-warning'}" style="cursor:pointer;">
             ${shop.kycStatus === 'verified' ? '✔ NID Verified' : (state.lang === 'en' ? 'Add NID (KYC)' : 'NID যুক্ত করুন')}
           </button>
           <span class="pill-tag tag-neutral" style="background:#0B1220; color:#fff; border-color:#0B1220;">${esc(shop.plan)}</span>
@@ -3790,7 +3790,7 @@ function renderMerchantDashboard() {
       ` : ''}
       ${shop.plan === 'Free Trial' && shop.trialEndsAt ? `
         <div style="margin-top:16px; padding:12px 16px; border-radius:var(--radius-md); background:var(--success-soft); border:1px solid var(--success-border); display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; font-size:13px; color:#065F46;">
-          <span>🎁 <strong>${state.lang === 'en' ? '1-Month Free Trial Active:' : '১ মাসের ফ্রি ট্রায়াল চালু আছে:'}</strong> ${Math.max(0, Math.ceil((new Date(shop.trialEndsAt) - Date.now()) / 86400000))} ${state.lang === 'en' ? 'days left' : 'দিন বাকি'} ${shop.kycStatus !== 'verified' ? '• NID পরে সেটিংস থেকে যোগ করতে পারবেন' : ''}</span>
+          <span>🎁 <strong>${state.lang === 'en' ? '1-Month Free Trial Active:' : '১ মাসের ফ্রি ট্রায়াল চালু আছে:'}</strong> ${Math.max(0, Math.ceil((new Date(shop.trialEndsAt) - Date.now()) / 86400000))} ${state.lang === 'en' ? 'days left' : 'দিন বাকি'} ${shop.kycStatus !== 'verified' ? `• <button type="button" onclick="openNidKycModal('${esc(shop.id)}')" style="text-decoration:underline; font-weight:700; color:#065F46;">NID পরে বা এখনই যোগ করুন</button>` : ''}</span>
           <button onclick="ui.merchantTab='billing'; render();" class="btn btn-primary btn-sm">${state.lang === 'en' ? 'Upgrade Package' : 'পেইড প্যাকেজ নিন'}</button>
         </div>
       ` : ''}
@@ -4213,7 +4213,7 @@ function renderMerchantSettings(shop) {
       <div><label class="field-label">${state.lang === 'en' ? 'Promo Coupon Code' : 'কুপন কোড'}</label><input id="s-coupon" value="${esc(shop.couponCode || '')}" class="input-ctrl font-mono" /></div>
       <div><label class="field-label">${state.lang === 'en' ? 'Coupon Discount (%)' : 'কুপন ছাড় (%)'}</label><input id="s-coupon-pct" type="number" min="0" max="90" value="${shop.couponPercent || 0}" class="input-ctrl" /></div>
 
-      <div style="grid-column:1/-1; padding:14px; border-radius:var(--radius-md); background:var(--brand-soft); border:1px solid var(--brand-soft-border);">
+      <div id="kyc-section-card" style="grid-column:1/-1; padding:14px; border-radius:var(--radius-md); background:var(--brand-soft); border:1px solid var(--brand-soft-border);">
         <div class="flex-between" style="margin-bottom:8px;">
           <div style="font-weight:700; font-size:13px;">${icon('shield')} ${state.lang === 'en' ? 'Voter ID (NID) Camera Scan & KYC Verification' : 'ভোটার আইডি (NID) স্ক্যান ও KYC ভেরিফিকেশন'}</div>
           <span class="pill-tag ${shop.kycStatus === 'verified' ? 'tag-success' : 'tag-warning'}">${shop.kycStatus === 'verified' ? '✔ NID Verified' : esc(shop.kycStatus)}</span>
@@ -4234,7 +4234,7 @@ function renderMerchantSettings(shop) {
             <img id="s-nid-front-prev" src="${esc(shop.nidFrontImg || '')}" alt="NID Front" class="nid-preview-img" style="display:${shop.nidFrontImg ? 'block' : 'none'};" onclick="openImageZoomModal(this.src, 'NID সামনের অংশ')" />
             <label class="btn btn-outline btn-sm" style="cursor:pointer; justify-content:center;">
               ${icon('camera')} ${state.lang === 'en' ? 'Scan / Upload Front' : 'ক্যামেরা / ছবি দিন (সামনে)'}
-              <input type="file" accept="image/*" capture="environment" onchange="handleNidScanUpload(event, 'front')" style="display:none;" />
+              <input type="file" accept="image/*" onchange="handleNidScanUpload(event, 'front')" style="display:none;" />
             </label>
           </div>
           <div class="nid-scan-card">
@@ -4242,7 +4242,7 @@ function renderMerchantSettings(shop) {
             <img id="s-nid-back-prev" src="${esc(shop.nidBackImg || '')}" alt="NID Back" class="nid-preview-img" style="display:${shop.nidBackImg ? 'block' : 'none'};" onclick="openImageZoomModal(this.src, 'NID পেছনের অংশ')" />
             <label class="btn btn-outline btn-sm" style="cursor:pointer; justify-content:center;">
               ${icon('camera')} ${state.lang === 'en' ? 'Scan / Upload Back' : 'ক্যামেরা / ছবি দিন (পেছনে)'}
-              <input type="file" accept="image/*" capture="environment" onchange="handleNidScanUpload(event, 'back')" style="display:none;" />
+              <input type="file" accept="image/*" onchange="handleNidScanUpload(event, 'back')" style="display:none;" />
             </label>
           </div>
         </div>
@@ -6362,6 +6362,94 @@ async function updateFunnelHeadline(productId, val) {
     await fbSaveDoc('products', p.id, p);
   }
   toast('হেডলাইন আপডেট হয়েছে!', 'success');
+}
+
+function openNidKycModal(shopId) {
+  const s = state.shops.find(x => x.id === shopId);
+  if (!s) return;
+  showModal(`
+    <div class="flex-between" style="margin-bottom:12px;">
+      <h3 style="margin:0; font-size:17px; font-weight:800;">${icon('shield')} ${state.lang === 'en' ? 'Voter ID (NID) Verification' : 'ভোটার আইডি (NID) যুক্ত ও স্ক্যান করুন'}</h3>
+      <button onclick="closeModal()" style="font-size:18px; color:var(--ink-muted);">✕</button>
+    </div>
+    <p style="margin:0 0 12px; font-size:12.5px; color:var(--ink-secondary); line-height:1.5;">
+      ${state.lang === 'en'
+        ? 'Enter your 10, 13, or 17 digit NID number and upload front/back photos. Only you and Platform Admin can view these.'
+        : 'আপনার ১০, ১৩ অথবা ১৭ ডিজিটের NID নম্বর এবং কার্ডের সামনের ও পেছনের ছবি দিন। ছবিগুলো শুধু আপনি ও অ্যাডমিন দেখতে পারবেন।'}
+    </p>
+    <form onsubmit="saveNidKycQuick(event, '${esc(s.id)}')" style="display:flex; flex-direction:column; gap:12px;">
+      <div>
+        <label class="field-label">${state.lang === 'en' ? 'NID Number *' : 'ভোটার আইডি (NID) নম্বর *'}</label>
+        <input id="m-nid" required value="${esc(s.nidNumber || '')}" placeholder="১০, ১৩ অথবা ১৭ ডিজিট লিখুন" class="input-ctrl font-mono" />
+      </div>
+      <input type="hidden" id="m-nid-front" value="${esc(s.nidFrontImg || '')}" />
+      <input type="hidden" id="m-nid-back" value="${esc(s.nidBackImg || '')}" />
+      <div class="grid-2">
+        <div class="nid-scan-card">
+          <div style="font-weight:700; font-size:12px;">${state.lang === 'en' ? 'NID Front Side' : 'NID সামনের অংশ'}</div>
+          <img id="m-nid-front-prev" src="${esc(s.nidFrontImg || '')}" alt="NID Front" class="nid-preview-img" style="display:${s.nidFrontImg ? 'block' : 'none'};" onclick="openImageZoomModal(this.src, 'NID সামনের অংশ')" />
+          <label class="btn btn-outline btn-sm" style="cursor:pointer; justify-content:center;">
+            ${icon('camera')} ${state.lang === 'en' ? 'Camera / Photo' : 'ক্যামেরা / ছবি দিন'}
+            <input type="file" accept="image/*" onchange="handleNidModalUpload(event, 'front')" style="display:none;" />
+          </label>
+        </div>
+        <div class="nid-scan-card">
+          <div style="font-weight:700; font-size:12px;">${state.lang === 'en' ? 'NID Back Side' : 'NID পেছনের অংশ'}</div>
+          <img id="m-nid-back-prev" src="${esc(s.nidBackImg || '')}" alt="NID Back" class="nid-preview-img" style="display:${s.nidBackImg ? 'block' : 'none'};" onclick="openImageZoomModal(this.src, 'NID পেছনের অংশ')" />
+          <label class="btn btn-outline btn-sm" style="cursor:pointer; justify-content:center;">
+            ${icon('camera')} ${state.lang === 'en' ? 'Camera / Photo' : 'ক্যামেরা / ছবি দিন'}
+            <input type="file" accept="image/*" onchange="handleNidModalUpload(event, 'back')" style="display:none;" />
+          </label>
+        </div>
+      </div>
+      <button type="submit" class="btn btn-primary btn-lg" style="width:100%;">${icon('check')} ${state.lang === 'en' ? 'Submit NID for Verification' : 'NID জমা ও সেভ করুন'}</button>
+    </form>
+  `, true);
+}
+
+async function handleNidModalUpload(evt, side) {
+  const file = evt.target.files?.[0];
+  if (!file) return;
+  try {
+    const dataUrl = await compressImageToDataUrl(file, 520, 0.72);
+    const inp = document.getElementById(side === 'front' ? 'm-nid-front' : 'm-nid-back');
+    const prev = document.getElementById(side === 'front' ? 'm-nid-front-prev' : 'm-nid-back-prev');
+    if (inp) inp.value = dataUrl;
+    if (prev) { prev.src = dataUrl; prev.style.display = 'block'; }
+    toast(state.lang === 'en' ? 'NID photo added!' : 'NID ছবি যুক্ত হয়েছে! এখন "NID জমা ও সেভ করুন" দিন।', 'success');
+  } catch (e) {
+    toast(state.lang === 'en' ? 'Could not read image' : 'ছবি পড়তে সমস্যা হয়েছে', 'error');
+  }
+}
+
+async function saveNidKycQuick(e, shopId) {
+  e.preventDefault();
+  const s = state.shops.find(x => x.id === shopId);
+  if (!s || !requireShopAccess(shopId)) return;
+  const nidVal = (document.getElementById('m-nid')?.value || '').trim();
+  if (!isValidBDNid(nidVal)) {
+    return toast(state.lang === 'en' ? 'BD NID must be 10, 13, or 17 digits' : 'বাংলাদেশি ভোটার আইডি (NID) অবশ্যই ১০, ১৩ অথবা ১৭ ডিজিটের হতে হবে', 'error');
+  }
+  const backup = { ...s };
+  s.nidNumber = nidVal;
+  s.nidFrontImg = document.getElementById('m-nid-front')?.value || s.nidFrontImg || '';
+  s.nidBackImg = document.getElementById('m-nid-back')?.value || s.nidBackImg || '';
+  if (ui.apiConnected) {
+    try {
+      const updated = await api('PATCH', `/api/shops/${shopId}`, { nidNumber: s.nidNumber });
+      Object.assign(s, updated);
+    } catch (err) { Object.assign(s, backup); return toast(err.message, 'error'); }
+  } else {
+    const res = await fbSaveDoc('shops', s.id, s);
+    if (!res.ok) {
+      Object.assign(s, backup);
+      return toast(state.lang === 'en' ? 'Sign in as Store Owner first to save NID!' : 'NID সেভ করতে আগে আপনার দোকানদারের Gmail দিয়ে লগইন করুন!', 'error');
+    }
+    saveState();
+  }
+  closeModal();
+  toast(state.lang === 'en' ? 'NID submitted for Admin verification!' : 'NID জমা হয়েছে! অ্যাডমিন যাচাই করে Verified ব্যাজ দেবেন।', 'success');
+  render();
 }
 
 async function handleNidScanUpload(evt, side) {
