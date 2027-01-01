@@ -6560,7 +6560,7 @@ async function saveOwnerEmail() {
   const res = await fbSaveDoc('appConfig', 'settings', getAppConfigPayload({ ownerEmail: email }));
   if (!res.ok) {
     state.ownerEmail = prev;
-    return toast((state.lang === 'en' ? 'Could not save to Firebase: ' : 'Firebase-এ সেভ হয়নি: ') + res.error, 'error');
+    return toast((state.lang === 'en' ? 'Could not save to Firebase (publish updated firestore.rules or sign in as Master Owner): ' : 'Firebase-এ সেভ হয়নি (আপডেট করা Rules Publish করুন অথবা মাস্টার Gmail-এ লগইন করুন): ') + res.error, 'error');
   }
   saveState();
   toast(state.lang === 'en' ? 'Master Owner Email saved!' : 'মালিকের মাস্টার ইমেইল সেভ হয়েছে!', 'success');
@@ -6576,7 +6576,7 @@ async function savePlatformPhone() {
   const res = await fbSaveDoc('appConfig', 'settings', getAppConfigPayload({ platformPhone: phone }));
   if (!res.ok) {
     state.platformPhone = prev;
-    return toast((state.lang === 'en' ? 'Could not save to Firebase: ' : 'Firebase-এ সেভ হয়নি: ') + res.error, 'error');
+    return toast((state.lang === 'en' ? 'Could not save to Firebase: ' : 'Firebase-এ সেভ হয়নি (মাস্টার ইমেইল ও Rules চেক করুন): ') + res.error, 'error');
   }
   saveState();
   toast(state.lang === 'en' ? 'Platform support & billing number saved!' : 'হটলাইন ও বিলিং নম্বর সেভ হয়েছে!', 'success');
@@ -6590,7 +6590,7 @@ async function toggleHideDemoData() {
   const res = await fbSaveDoc('appConfig', 'settings', getAppConfigPayload({ hideDemoData: nextVal }));
   if (!res.ok) {
     state.hideDemoData = !nextVal;
-    return toast((state.lang === 'en' ? 'Could not update Firebase: ' : 'Firebase-এ আপডেট হয়নি: ') + res.error, 'error');
+    return toast((state.lang === 'en' ? 'Could not update Firebase: ' : 'Firebase-এ আপডেট হয়নি (মাস্টার ইমেইল ও Rules চেক করুন): ') + res.error, 'error');
   }
   saveState();
   toast(
@@ -6749,7 +6749,7 @@ async function changeAdminPin() {
     const res = await fbSaveDoc('appConfig', 'settings', getAppConfigPayload({ adminPin: pin }));
     if (!res.ok) {
       state.adminPin = prevPin;
-      return toast((state.lang === 'en' ? 'Could not save PIN to Firebase: ' : 'PIN Firebase-এ সেভ হয়নি: ') + res.error, 'error');
+      return toast((state.lang === 'en' ? 'Could not save PIN (publish updated firestore.rules & sign in as Master Owner): ' : 'PIN সেভ হয়নি! Firebase Rules-এ সর্বশেষ কোড Publish করে মাস্টার Gmail দিয়ে লগইন করুন: ') + res.error, 'error');
     }
     ui.verifiedAdminPin = pin;
     saveState();

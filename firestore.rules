@@ -4,13 +4,17 @@ service cloud.firestore {
     function isMasterOwner() {
       return request.auth != null
         && exists(/databases/$(database)/documents/appConfig/settings)
+        && ('ownerEmail' in get(/databases/$(database)/documents/appConfig/settings).data)
         && get(/databases/$(database)/documents/appConfig/settings).data.ownerEmail != ''
+        && request.auth.token.email != null
         && get(/databases/$(database)/documents/appConfig/settings).data.ownerEmail.lower() == request.auth.token.email.lower();
     }
 
     function ownsShop(shopId) {
       return request.auth != null
+        && shopId is string
         && exists(/databases/$(database)/documents/shops/$(shopId))
+        && ('ownerUid' in get(/databases/$(database)/documents/shops/$(shopId)).data)
         && get(/databases/$(database)/documents/shops/$(shopId)).data.ownerUid == request.auth.uid;
     }
 
@@ -23,7 +27,7 @@ service cloud.firestore {
         && request.resource.data.name.size() > 0
         && request.resource.data.slug is string;
       allow update, delete: if isMasterOwner()
-        || (request.auth != null && resource.data.ownerUid == request.auth.uid);
+        || (request.auth != null && ('ownerUid' in resource.data) && resource.data.ownerUid == request.auth.uid);
     }
 
     match /products/{productId} {
@@ -86,6 +90,7 @@ service cloud.firestore {
       allow write: if isMasterOwner()
         || (request.auth != null
             && (!exists(/databases/$(database)/documents/appConfig/settings)
+                || !('ownerEmail' in get(/databases/$(database)/documents/appConfig/settings).data)
                 || get(/databases/$(database)/documents/appConfig/settings).data.ownerEmail == ''));
     }
   }
