@@ -1454,6 +1454,84 @@ const I18N = {
 
 const DEMO_SHOP_IDS = new Set(['shop_saif', 'shop_nondini', 'shop_organic', 'shop_tech']);
 
+const BUILTIN_PRODUCT_CATEGORIES = [
+  'Mobile & Gadgets',
+  'Electronics',
+  'Computer & IT',
+  'Fashion',
+  'Panjabi & Sharee',
+  'Shoes & Bags',
+  'Beauty & Cosmetics',
+  'Jewellery & Watches',
+  'Organic',
+  'Grocery & Food',
+  'Home & Kitchen',
+  'Furniture & Decor',
+  'Kids & Baby',
+  'Health & Care',
+  'Books & Stationery',
+  'Sports & Fitness',
+  'Auto & Bike',
+  'Variety'
+];
+
+const CATEGORY_BN_MAP = {
+  'Mobile & Gadgets': 'মোবাইল ও গ্যাজেট',
+  'Electronics': 'ইলেকট্রনিক্স',
+  'Computer & IT': 'কম্পিউটার ও আইটি',
+  'Fashion': 'ফ্যাশন ও পোশাক',
+  'Panjabi & Sharee': 'পাঞ্জাবি ও শাড়ি',
+  'Shoes & Bags': 'জুতা ও ব্যাগ',
+  'Beauty & Cosmetics': 'কসমেটিক্স ও বিউটি',
+  'Jewellery & Watches': 'গহনা ও ঘড়ি',
+  'Organic': 'অর্গানিক ও খাঁটি',
+  'Grocery & Food': 'মুদি ও খাদ্যপণ্য',
+  'Home & Kitchen': 'ঘর ও রান্নাঘর',
+  'Furniture & Decor': 'ফার্নিচার ও ডেকোর',
+  'Kids & Baby': 'শিশু ও বেবি কেয়ার',
+  'Health & Care': 'স্বাস্থ্য ও কেয়ার',
+  'Books & Stationery': 'বই ও স্টেশনারি',
+  'Sports & Fitness': 'খেলাধুলা ও ফিটনেস',
+  'Auto & Bike': 'বাইক ও অটো পার্টস',
+  'Variety': 'ভ্যারাইটি ও অন্যান্য'
+};
+
+function getCategoryDisplay(cat) {
+  if (!cat || cat === 'ALL') return state.lang === 'en' ? 'All Categories' : 'সব ক্যাটাগরি';
+  const bn = CATEGORY_BN_MAP[cat];
+  if (state.lang === 'en') return cat;
+  return bn ? `${bn}` : cat;
+}
+
+function getAllProductCategories(shop = null) {
+  const shopCustom = Array.isArray(shop?.customCategories) ? shop.customCategories : [];
+  const allShopCustom = state.shops.flatMap(s => Array.isArray(s.customCategories) ? s.customCategories : []);
+  const used = state.products.map(p => p.category).filter(Boolean);
+  return Array.from(new Set([...BUILTIN_PRODUCT_CATEGORIES, ...shopCustom, ...allShopCustom, ...used].map(c => String(c).trim()).filter(Boolean)));
+}
+
+function getMarketplaceCategories(activeShops) {
+  const activeIds = new Set(activeShops.filter(s => s.showInMarketplace).map(s => s.id));
+  const usedActive = [];
+  state.products.forEach(p => {
+    if (activeIds.has(p.shopId) && p.category && !usedActive.includes(p.category)) {
+      usedActive.push(p.category);
+    }
+  });
+  const allCustom = state.shops.filter(s => activeIds.has(s.id)).flatMap(s => Array.isArray(s.customCategories) ? s.customCategories : []);
+  return ['ALL', ...Array.from(new Set([...usedActive, ...allCustom, ...BUILTIN_PRODUCT_CATEGORIES]))];
+}
+
+function setMarketCategory(cat) {
+  ui.category = cat || 'ALL';
+  render();
+}
+
+function setStoreCategory(cat) {
+  ui.storeCategory = cat || 'ALL';
+  render();
+}
+
 function defaultSeed() {
   return {
     adminPin: '1234',
@@ -1726,6 +1804,7 @@ let ui = {
   activeFunnelProductId: null,
   merchantShopId: 'shop_saif',
   merchantTab: 'incomplete',
+  merchantProdCat: 'ALL',
   orderStatusFilter: 'ALL',
   orderSearch: '',
   adminTab: 'shops',
@@ -2025,14 +2104,32 @@ async function initFirebase() {
     fbCtx.unsubs = [
       onSnapshot(collection(fbCtx.db, 'shops'), snap => {
         const list = snap.docs.map(d => d.data());
-        if (list.length) { state.shops = list; safeRealtimeRender(); }
+        if (list.length) {
+          const prevLocalCats = Object.fromEntries(
+            state.shops.filter(s => Array.isArray(s.customCategories) && s.customCategories.length).map(s => [s.id, s.customCategories])
+          );
+          state.shops = list.map(s => {
+            if (!ui.user && ui.merchantDemoMode && prevLocalCats[s.id]) {
+              return { ...s, customCategories: Array.from(new Set([...(s.customCategories || []), ...prevLocalCats[s.id]])) };
+            }
+            return s;
+          });
+          safeRealtimeRender();
+        }
       }, noopErr),
       onSnapshot(collection(fbCtx.db, 'products'), snap => {
         const defComm = { p1: 120, p6: 150, p9: 100 };
-        state.products = snap.docs.map(d => {
+        const remote = snap.docs.map(d => {
           const p = d.data();
           return p.resellerCommission === undefined && defComm[p.id] ? { ...p, resellerCommission: defComm[p.id] } : p;
         });
+        if (!ui.user && ui.merchantDemoMode) {
+          const remoteIds = new Set(remote.map(p => p.id));
+          const localDemoProds = state.products.filter(p => p.localDemo && !remoteIds.has(p.id));
+          state.products = [...localDemoProds, ...remote];
+        } else {
+          state.products = remote;
+        }
         safeRealtimeRender();
       }, noopErr),
       onSnapshot(collection(fbCtx.db, 'orders'), snap => {
@@ -2696,7 +2793,7 @@ function renderMarketplace() {
   const activeShopMap = Object.fromEntries(activeShops.map(s => [s.id, s]));
   const products = getFilteredMarketplaceProducts();
   const cartCount = ui.marketCart.reduce((a, b) => a + b.qty, 0);
-  const cats = ['ALL', 'Electronics', 'Fashion', 'Organic', 'Variety'];
+  const cats = getMarketplaceCategories(activeShops);
 
   return `
     <!-- Announcement Utility Bar -->
@@ -2903,8 +3000,8 @@ function renderMarketplace() {
               </button>
               <div class="pill-group">
                 ${cats.map(c => `
-                  <button onclick="ui.category='${c}'; render();" class="filter-pill ${ui.category === c ? 'active' : ''}">
-                    ${c === 'ALL' ? t('allCats') : c}
+                  <button data-cat="${esc(c)}" onclick="setMarketCategory(this.dataset.cat)" class="filter-pill ${ui.category === c ? 'active' : ''}">
+                    ${c === 'ALL' ? t('allCats') : esc(getCategoryDisplay(c))}
                   </button>
                 `).join('')}
               </div>
@@ -3138,7 +3235,8 @@ function renderStorefront() {
   }
 
   const allShopProducts = state.products.filter(p => p.shopId === shop.id);
-  const cats = ['ALL', ...Array.from(new Set(allShopProducts.map(p => p.category)))];
+  const shopCustomCats = Array.isArray(shop.customCategories) ? shop.customCategories : [];
+  const cats = ['ALL', ...Array.from(new Set([...allShopProducts.map(p => p.category), ...shopCustomCats].filter(Boolean)))];
   const products = getFilteredStoreProducts(shop);
   const cartCount = ui.storeCart.reduce((a, b) => a + b.qty, 0);
   const shopMap = { [shop.id]: shop };
@@ -3210,8 +3308,8 @@ function renderStorefront() {
         </div>
         <div class="pill-group">
           ${cats.map(c => `
-            <button onclick="ui.storeCategory='${c}'; render();" class="filter-pill ${ui.storeCategory === c ? 'active' : ''}">
-              ${c === 'ALL' ? t('allCats') : c}
+            <button data-cat="${esc(c)}" onclick="setStoreCategory(this.dataset.cat)" class="filter-pill ${ui.storeCategory === c ? 'active' : ''}">
+              ${c === 'ALL' ? t('allCats') : esc(getCategoryDisplay(c))}
             </button>
           `).join('')}
         </div>
@@ -4056,40 +4154,65 @@ function renderMerchantProducts(shop, products) {
   const limit = getShopProductLimit(shop);
   const atLimit = !isSuperAdmin() && limit < Infinity && products.length >= limit;
   const quotaLabel = limit < Infinity ? `${products.length} / ${limit}` : `${products.length} • Unlimited`;
+  const shopCats = ['ALL', ...Array.from(new Set([...products.map(p => p.category), ...(Array.isArray(shop.customCategories) ? shop.customCategories : [])].filter(Boolean)))];
+  const activeCat = shopCats.includes(ui.merchantProdCat) ? ui.merchantProdCat : 'ALL';
+  const shown = activeCat === 'ALL' ? products : products.filter(p => p.category === activeCat);
   return `
-    <div class="flex-between" style="margin-bottom:14px; gap:10px; flex-wrap:wrap;">
+    <div class="flex-between" style="margin-bottom:12px; gap:10px; flex-wrap:wrap;">
       <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
         <h3 style="margin:0; font-size:16px; font-weight:800;">${state.lang === 'en' ? 'Product Catalog' : 'আপনার পণ্যসমূহ'} (${quotaLabel})</h3>
         <span class="pill-tag ${atLimit ? 'tag-danger' : 'tag-neutral'}">${esc(shop.plan)}</span>
       </div>
-      <button onclick="openProductFormModal('${esc(shop.id)}')" class="btn btn-primary btn-sm">${icon('plus')} ${state.lang === 'en' ? 'Add Product' : 'নতুন পণ্য যোগ'}</button>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button onclick="openAddCategoryModal('${esc(shop.id)}')" class="btn btn-outline btn-sm">${icon('tag')} ${state.lang === 'en' ? '+ Add Category' : '+ নতুন ক্যাটাগরি'}</button>
+        <button onclick="openProductFormModal('${esc(shop.id)}')" class="btn btn-primary btn-sm">${icon('plus')} ${state.lang === 'en' ? 'Add Product' : 'নতুন পণ্য যোগ'}</button>
+      </div>
     </div>
+    ${shopCats.length > 1 ? `
+      <div class="pill-group" style="margin-bottom:12px;">
+        ${shopCats.map(c => `
+          <button data-cat="${esc(c)}" onclick="ui.merchantProdCat=this.dataset.cat; render();" class="filter-pill ${activeCat === c ? 'active' : ''}">
+            ${c === 'ALL' ? (state.lang === 'en' ? `All (${products.length})` : `সব (${products.length})`) : `${esc(getCategoryDisplay(c))} (${products.filter(p => p.category === c).length})`}
+          </button>
+        `).join('')}
+      </div>
+    ` : ''}
     ${atLimit ? `
       <div style="margin-bottom:14px; padding:12px 14px; border-radius:var(--radius-sm); background:#FEF3C7; border:1px solid #F59E0B; display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; font-size:12.5px; color:#92400E;">
         <span>${state.lang === 'en' ? 'Starter plan limit (50 products) reached. Upgrade to Business/Enterprise for unlimited products!' : 'Starter প্ল্যানের সর্বোচ্চ ৫০টি পণ্যের সীমা পূর্ণ হয়েছে! আনলিমিটেড পণ্য যোগ করতে Business প্ল্যানে আপগ্রেড করুন।'}</span>
         <button onclick="ui.merchantTab='billing'; render();" class="btn btn-dark btn-sm">${state.lang === 'en' ? 'Upgrade Now' : 'আপগ্রেড করুন'}</button>
       </div>
     ` : ''}
-    <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(260px, 1fr)); gap:12px;">
-      ${products.map(p => `
-        <div style="padding:12px; border-radius:var(--radius-md); border:1px solid var(--border-hairline); display:flex; gap:12px; align-items:center;">
-          <img src="${esc(p.img)}" alt="${esc(p.name)}" style="width:68px; height:68px; border-radius:10px; object-fit:cover; background:#F1F5F9; flex-shrink:0;" onerror="this.onerror=null;this.src='${FALLBACK_IMG}'" />
-          <div style="min-width:0; flex:1;">
-            <div style="font-weight:700; font-size:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${esc(p.name)}</div>
-            <div style="font-size:12.5px; color:var(--brand-primary); font-weight:700; margin-top:2px;">
-              ${formatBDT(p.price)} • ${t('stockLabel')}: ${p.stock}
-              ${Number(p.resellerCommission || 0) > 0 ? `<span style="color:#059669;"> • 🤝 ${formatBDT(p.resellerCommission)}</span>` : ''}
-            </div>
-            <div style="display:flex; gap:6px; margin-top:8px; flex-wrap:wrap;">
-              <button onclick="openProductFormModal('${esc(shop.id)}','${esc(p.id)}')" class="btn btn-outline btn-sm" style="padding:4px 9px; font-size:11.5px;">${state.lang === 'en' ? 'Edit' : 'এডিট'}</button>
-              <button onclick="openAdCopyModal('${esc(p.id)}')" class="btn btn-soft btn-sm" style="padding:4px 9px; font-size:11.5px;">✨ ${state.lang === 'en' ? 'Ad Copy' : 'অ্যাড কপি'}</button>
-              <button onclick="openFunnel('${esc(p.id)}')" class="btn btn-soft btn-sm" style="padding:4px 9px; font-size:11.5px;">${icon('zap')} ${state.lang === 'en' ? 'Funnel' : 'ফানেল'}</button>
-              <button onclick="deleteProduct('${esc(p.id)}')" class="btn btn-danger-soft btn-sm" style="padding:4px 9px; font-size:11.5px;">${state.lang === 'en' ? 'Delete' : 'ডিলিট'}</button>
+    ${shown.length ? `
+      <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(260px, 1fr)); gap:12px;">
+        ${shown.map(p => `
+          <div style="padding:12px; border-radius:var(--radius-md); border:1px solid var(--border-hairline); display:flex; gap:12px; align-items:center;">
+            <img src="${esc(p.img)}" alt="${esc(p.name)}" style="width:68px; height:68px; border-radius:10px; object-fit:cover; background:#F1F5F9; flex-shrink:0;" onerror="this.onerror=null;this.src='${FALLBACK_IMG}'" />
+            <div style="min-width:0; flex:1;">
+              <div style="display:flex; align-items:center; gap:6px; margin-bottom:2px;">
+                <span style="font-size:10.5px; font-weight:700; padding:2px 7px; border-radius:99px; background:var(--brand-soft); color:var(--brand-primary);">${esc(getCategoryDisplay(p.category))}</span>
+              </div>
+              <div style="font-weight:700; font-size:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${esc(p.name)}</div>
+              <div style="font-size:12.5px; color:var(--brand-primary); font-weight:700; margin-top:2px;">
+                ${formatBDT(p.price)} • ${t('stockLabel')}: ${p.stock}
+                ${Number(p.resellerCommission || 0) > 0 ? `<span style="color:#059669;"> • 🤝 ${formatBDT(p.resellerCommission)}</span>` : ''}
+              </div>
+              <div style="display:flex; gap:6px; margin-top:8px; flex-wrap:wrap;">
+                <button onclick="openProductFormModal('${esc(shop.id)}','${esc(p.id)}')" class="btn btn-outline btn-sm" style="padding:4px 9px; font-size:11.5px;">${state.lang === 'en' ? 'Edit' : 'এডিট'}</button>
+                <button onclick="openAdCopyModal('${esc(p.id)}')" class="btn btn-soft btn-sm" style="padding:4px 9px; font-size:11.5px;">✨ ${state.lang === 'en' ? 'Ad Copy' : 'অ্যাড কপি'}</button>
+                <button onclick="openFunnel('${esc(p.id)}')" class="btn btn-soft btn-sm" style="padding:4px 9px; font-size:11.5px;">${icon('zap')} ${state.lang === 'en' ? 'Funnel' : 'ফানেল'}</button>
+                <button onclick="deleteProduct('${esc(p.id)}')" class="btn btn-danger-soft btn-sm" style="padding:4px 9px; font-size:11.5px;">${state.lang === 'en' ? 'Delete' : 'ডিলিট'}</button>
+              </div>
             </div>
           </div>
-        </div>
-      `).join('')}
-    </div>
+        `).join('')}
+      </div>
+    ` : `
+      <div style="padding:24px; text-align:center; border-radius:var(--radius-md); border:1px dashed var(--border-hairline); color:var(--ink-muted); font-size:13px;">
+        ${state.lang === 'en' ? 'No products in this category yet.' : 'এই ক্যাটাগরিতে এখনো কোনো পণ্য যোগ করা হয়নি।'}
+        <div style="margin-top:10px;"><button onclick="openProductFormModal('${esc(shop.id)}')" class="btn btn-primary btn-sm">${icon('plus')} ${state.lang === 'en' ? 'Add First Product' : 'এই ক্যাটাগরিতে পণ্য যোগ করুন'}</button></div>
+      </div>
+    `}
   `;
 }
 
@@ -6182,86 +6305,206 @@ function openAdCopyModal(productId) {
   `, true);
 }
 
+function openAddCategoryModal(shopId) {
+  const shop = state.shops.find(s => s.id === shopId);
+  if (!shop || !requireShopAccess(shopId)) return;
+  const allCats = getAllProductCategories(shop);
+  showModal(`
+    <div class="flex-between" style="margin-bottom:14px;">
+      <h3 style="margin:0; font-size:17px; font-weight:800;">🏷️ ${state.lang === 'en' ? 'Add New Product Category' : 'নতুন পণ্যের ক্যাটাগরি যোগ করুন'}</h3>
+      <button onclick="closeModal()" style="font-size:18px; color:var(--ink-muted);">✕</button>
+    </div>
+    <p style="margin:0 0 12px; font-size:13px; color:var(--ink-secondary); line-height:1.55;">
+      ${state.lang === 'en'
+        ? 'Already 18+ built-in categories are ready. Want another category for your shop? Type it below and save!'
+        : 'এখানে ১৮টির বেশি ক্যাটাগরি আগে থেকেই আছে। এর বাইরেও আপনার দোকানের জন্য নতুন কোনো ক্যাটাগরি লাগলে নিচে লিখে সেভ করুন:'}
+    </p>
+    <form onsubmit="saveCustomCategory(event, '${esc(shop.id)}')" style="display:flex; flex-direction:column; gap:10px; margin-bottom:14px;">
+      <div>
+        <label class="field-label">${state.lang === 'en' ? 'Category Name *' : 'নতুন ক্যাটাগরির নাম *'}</label>
+        <input id="nc-name" required placeholder="${state.lang === 'en' ? 'e.g. Perfumes / Smartphone Cases' : 'যেমন: পারফিউম, পাঞ্জাবি, স্মার্টফোন কভার'}" class="input-ctrl" />
+      </div>
+      <button type="submit" class="btn btn-primary btn-lg" style="width:100%;">
+        ${icon('check')} ${state.lang === 'en' ? 'Save Category' : 'ক্যাটাগরি সেভ করুন'}
+      </button>
+    </form>
+    <div style="font-size:11.5px; font-weight:700; color:var(--ink-muted); margin-bottom:6px;">
+      ${state.lang === 'en' ? `Available Categories (${allCats.length}):` : `বর্তমানে থাকা সব ক্যাটাগরি (${allCats.length}টি):`}
+    </div>
+    <div style="display:flex; flex-wrap:wrap; gap:6px; max-height:140px; overflow-y:auto;">
+      ${allCats.map(c => `<span class="pill-tag tag-neutral" style="font-size:11px;">${esc(getCategoryDisplay(c))}</span>`).join('')}
+    </div>
+  `);
+  setTimeout(() => document.getElementById('nc-name')?.focus(), 50);
+}
+
+function canPersistShopCloud(shop) {
+  return Boolean(ui.firebaseConnected && ui.user && shop && (isSuperAdmin() || shop.ownerUid === ui.user.uid));
+}
+
+async function saveCustomCategory(e, shopId) {
+  e.preventDefault();
+  const shop = state.shops.find(s => s.id === shopId);
+  if (!shop || !requireShopAccess(shopId)) return;
+  const cat = (document.getElementById('nc-name')?.value || '').trim();
+  if (!cat) return;
+  shop.customCategories = Array.isArray(shop.customCategories) ? [...shop.customCategories] : [];
+  if (!shop.customCategories.includes(cat) && !BUILTIN_PRODUCT_CATEGORIES.includes(cat)) {
+    shop.customCategories.push(cat);
+  }
+  saveState();
+  if (canPersistShopCloud(shop)) {
+    const res = await fbSaveDoc('shops', shop.id, shop);
+    if (res && !res.ok) {
+      toast(state.lang === 'en' ? 'Saved locally. Sign in as store owner for cloud sync.' : 'লোকালি সেভ হয়েছে। ক্লাউডে সেভ করতে মালিকের Gmail দিয়ে লগইন করুন।', 'warn');
+    } else {
+      toast(state.lang === 'en' ? `Category "${cat}" saved!` : `নতুন ক্যাটাগরি "${cat}" সেভ হয়েছে!`, 'success');
+    }
+  } else {
+    toast(state.lang === 'en' ? `Category "${cat}" added in preview! Sign in to save permanently.` : `ক্যাটাগরি "${cat}" যোগ হয়েছে (স্থায়ীভাবে ক্লাউডে সেভ করতে লগইন করুন)!`, 'success');
+  }
+  ui.merchantProdCat = cat;
+  closeModal();
+  render();
+}
+
+function onPfCategorySelectChange(val) {
+  const wrap = document.getElementById('pf-cat-custom-wrap');
+  const inp = document.getElementById('pf-cat-custom');
+  if (!wrap) return;
+  const show = val === '__custom__';
+  wrap.style.display = show ? 'block' : 'none';
+  if (inp) {
+    inp.required = show;
+    if (show) setTimeout(() => inp.focus(), 40);
+  }
+}
+
+function togglePfCustomCategory() {
+  const sel = document.getElementById('pf-cat');
+  const wrap = document.getElementById('pf-cat-custom-wrap');
+  if (!sel || !wrap) return;
+  if (wrap.style.display === 'none') {
+    sel.value = '__custom__';
+    onPfCategorySelectChange('__custom__');
+  } else {
+    const firstValid = sel.options[0]?.value || 'Mobile & Gadgets';
+    if (firstValid !== '__custom__') sel.value = firstValid;
+    onPfCategorySelectChange(sel.value);
+  }
+}
+
 function openProductFormModal(shopId, productId = null) {
   if (!productId && !checkShopProductLimit(shopId)) return;
+  const shop = state.shops.find(s => s.id === shopId);
   const p = productId ? state.products.find(x => x.id === productId) : null;
+  const allCats = getAllProductCategories(shop);
+  const selectedCat = p?.category || (ui.merchantProdCat && ui.merchantProdCat !== 'ALL' ? ui.merchantProdCat : allCats[0]);
   const defaultImg = p ? p.img : 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=700&q=80';
   const defaultExtra = p && Array.isArray(p.extraImages) ? p.extraImages.join('\n') : '';
   const defaultVars = p && Array.isArray(p.variants) ? p.variants.join(', ') : '';
   const defaultCols = p && Array.isArray(p.colors) ? p.colors.join(', ') : '';
   const defaultBenefits = p && Array.isArray(p.funnelBenefits) ? p.funnelBenefits.join('\n') : '১০০% অরিজিনাল পণ্য\nক্যাশ অন ডেলিভারি সুবিধা\nসারাদেশে দ্রুত হোম ডেলিভারি';
   showModal(`
-    <div class="flex-between" style="margin-bottom:14px;">
-      <h3 style="margin:0; font-size:17px; font-weight:800;">${p ? (state.lang === 'en' ? 'Edit Product' : 'পণ্য এডিট') : (state.lang === 'en' ? 'Add New Product' : '+ নতুন পণ্য যোগ')}</h3>
+    <div class="flex-between" style="margin-bottom:12px;">
+      <h3 style="margin:0; font-size:17px; font-weight:800;">${p ? (state.lang === 'en' ? 'Edit Product' : 'পণ্য এডিট করুন') : (state.lang === 'en' ? 'Add New Product' : '+ সহজে নতুন পণ্য যোগ করুন')}</h3>
       <button onclick="closeModal()" style="font-size:18px; color:var(--ink-muted);">✕</button>
     </div>
-    <form onsubmit="saveProductForm(event, '${esc(shopId)}', '${esc(productId || '')}')" style="display:flex; flex-direction:column; gap:10px; max-height:76vh; overflow-y:auto; padding-right:4px;">
+    <form onsubmit="saveProductForm(event, '${esc(shopId)}', '${esc(productId || '')}')" style="display:flex; flex-direction:column; gap:11px; max-height:78vh; overflow-y:auto; padding-right:2px;">
       <div>
-        <label class="field-label">${state.lang === 'en' ? 'Product Name *' : 'পণ্যের নাম *'}</label>
-        <input id="pf-name" required value="${p ? esc(p.name) : ''}" class="input-ctrl" />
+        <label class="field-label">${state.lang === 'en' ? '1. Product Name *' : '১. পণ্যের নাম *'}</label>
+        <input id="pf-name" required value="${p ? esc(p.name) : ''}" placeholder="${state.lang === 'en' ? 'e.g. Smart Watch / Cotton Panjabi' : 'যেমন: আল্ট্রা স্মার্ট ওয়াচ / কটন পাঞ্জাবি'}" class="input-ctrl" />
       </div>
-      <div style="display:grid; grid-template-columns:1fr 1fr 1fr 1fr; gap:8px;">
-        <div><label class="field-label">${state.lang === 'en' ? 'Price (৳) *' : 'বিক্রয়মূল্য (৳) *'}</label><input id="pf-price" type="number" min="1" required value="${p ? p.price : ''}" class="input-ctrl" /></div>
-        <div><label class="field-label">${state.lang === 'en' ? 'Cost (৳)' : 'ক্রয়মূল্য (৳)'}</label><input id="pf-cost" type="number" min="0" value="${p ? (p.costPrice || '') : ''}" placeholder="লাভ হিসাব" class="input-ctrl" /></div>
-        <div><label class="field-label">${state.lang === 'en' ? 'Old Price (৳)' : 'পূর্বের দাম (৳)'}</label><input id="pf-oldprice" type="number" min="0" value="${p ? (p.oldPrice || '') : ''}" placeholder="Optional" class="input-ctrl" /></div>
-        <div><label class="field-label">${state.lang === 'en' ? 'Stock *' : 'স্টক *'}</label><input id="pf-stock" type="number" min="0" required value="${p ? p.stock : 20}" class="input-ctrl" /></div>
-      </div>
-      <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px;">
-        <div>
-          <label class="field-label">${state.lang === 'en' ? 'Category' : 'ক্যাটাগরি'}</label>
-          <select id="pf-cat" class="input-ctrl">
-            ${['Electronics', 'Fashion', 'Organic', 'Variety'].map(c => `<option value="${c}" ${p && p.category === c ? 'selected' : ''}>${c}</option>`).join('')}
-          </select>
+
+      <div>
+        <div class="flex-between" style="margin-bottom:5px; gap:8px;">
+          <label class="field-label" style="margin:0;">${state.lang === 'en' ? '2. Product Category *' : '২. পণ্যের ক্যাটাগরি নির্বাচন করুন *'}</label>
+          <button type="button" onclick="togglePfCustomCategory()" style="font-size:12px; font-weight:700; color:var(--brand-primary);">
+            + ${state.lang === 'en' ? 'Write New Category' : 'নতুন ক্যাটাগরি লিখুন'}
+          </button>
         </div>
-        <div>
-          <label class="field-label">${state.lang === 'en' ? 'Offer Timer (min)' : 'অফার টাইমার (মিনিট)'}</label>
-          <input id="pf-fmin" type="number" min="5" max="1440" value="${p ? (p.funnelMinutes || 45) : 45}" class="input-ctrl" />
-        </div>
-        <div>
-          <label class="field-label">${state.lang === 'en' ? 'Reseller Comm. (৳)' : 'রিসেলার কমিশন (৳)'}</label>
-          <input id="pf-reseller" type="number" min="0" value="${p ? (p.resellerCommission || 0) : 0}" placeholder="0" class="input-ctrl" />
+        <select id="pf-cat" onchange="onPfCategorySelectChange(this.value)" class="input-ctrl">
+          ${allCats.map(c => `<option value="${esc(c)}" ${selectedCat === c ? 'selected' : ''}>${esc(getCategoryDisplay(c))}${CATEGORY_BN_MAP[c] && state.lang === 'bn' ? ` (${esc(c)})` : ''}</option>`).join('')}
+          <option value="__custom__">+ ${state.lang === 'en' ? 'Other (Type New Category...)' : 'অন্যান্য (নিজের নতুন ক্যাটাগরি লিখুন...)'}</option>
+        </select>
+        <div id="pf-cat-custom-wrap" style="display:none; margin-top:8px;">
+          <input id="pf-cat-custom" placeholder="${state.lang === 'en' ? 'Type new category name...' : 'নতুন ক্যাটাগরির নাম লিখুন (যেমন: গিফট আইটেম)'}" class="input-ctrl" />
         </div>
       </div>
+
       <div class="grid-2">
         <div>
-          <label class="field-label">${state.lang === 'en' ? 'Sizes / Weights (comma)' : 'সাইজ / ওজন (কমা দিয়ে)'}</label>
-          <input id="pf-variants" value="${esc(defaultVars)}" placeholder="যেমন: M, L, XL বা 500g, 1kg" class="input-ctrl" />
+          <label class="field-label">${state.lang === 'en' ? '3. Selling Price (৳) *' : '৩. বিক্রয়মূল্য (৳) *'}</label>
+          <input id="pf-price" type="number" min="1" required value="${p ? p.price : ''}" placeholder="যেমন: 950" class="input-ctrl" />
         </div>
         <div>
-          <label class="field-label">${state.lang === 'en' ? 'Colors (comma)' : 'কালার ভ্যারিয়েন্ট (কমা দিয়ে)'}</label>
-          <input id="pf-colors" value="${esc(defaultCols)}" placeholder="যেমন: Black, Navy, Red" class="input-ctrl" />
+          <label class="field-label">${state.lang === 'en' ? 'Stock Qty *' : 'স্টক পরিমাণ *'}</label>
+          <input id="pf-stock" type="number" min="0" required value="${p ? p.stock : 20}" class="input-ctrl" />
         </div>
       </div>
+
       <div>
-        <label class="field-label">${state.lang === 'en' ? 'Main Image (Upload or URL)' : 'মূল ছবি (গ্যালারি থেকে আপলোড অথবা URL)'}</label>
-        <div style="display:flex; align-items:center; gap:8px;">
-          <input id="pf-img" value="${esc(defaultImg)}" oninput="const pv=document.getElementById('pf-img-preview'); if(pv) pv.src=this.value || '${FALLBACK_IMG}';" class="input-ctrl" />
-          <img id="pf-img-preview" src="${esc(defaultImg)}" alt="Preview" style="width:44px; height:44px; border-radius:8px; object-fit:cover; border:1px solid var(--border-hairline); flex-shrink:0; background:#F1F5F9;" onerror="this.onerror=null;this.src='${FALLBACK_IMG}'" />
-        </div>
-        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:6px;">
-          <label class="btn btn-soft btn-sm" style="cursor:pointer; display:inline-flex;">
-            ${icon('plus')} ${state.lang === 'en' ? 'Upload Main Photo' : 'মূল ছবি আপলোড'}
+        <label class="field-label">${state.lang === 'en' ? '4. Product Photo (Upload or URL)' : '৪. পণ্যের ছবি (গ্যালারি/ক্যামেরা থেকে দিন)'}</label>
+        <div style="display:flex; align-items:center; gap:8px; margin-bottom:8px;">
+          <label class="btn btn-primary btn-sm" style="cursor:pointer; display:inline-flex; flex:1; justify-content:center;">
+            📷 ${state.lang === 'en' ? 'Upload Product Photo' : 'গ্যালারি / ক্যামেরা থেকে ছবি দিন'}
             <input type="file" accept="image/*" onchange="handleProductImageUpload(event)" style="display:none;" />
           </label>
-          <label class="btn btn-outline btn-sm" style="cursor:pointer; display:inline-flex;">
-            ${icon('plus')} ${state.lang === 'en' ? 'Add Extra Gallery Photos' : 'অতিরিক্ত গ্যালারি ছবি যোগ করুন'}
-            <input type="file" accept="image/*" multiple onchange="handleExtraProductImages(event)" style="display:none;" />
-          </label>
+          <img id="pf-img-preview" src="${esc(defaultImg)}" alt="Preview" style="width:46px; height:46px; border-radius:8px; object-fit:cover; border:1px solid var(--border-hairline); flex-shrink:0; background:#F1F5F9;" onerror="this.onerror=null;this.src='${FALLBACK_IMG}'" />
         </div>
+        <input id="pf-img" value="${esc(defaultImg)}" oninput="const pv=document.getElementById('pf-img-preview'); if(pv) pv.src=this.value || '${FALLBACK_IMG}';" placeholder="অথবা ছবির লিংক (URL) দিন..." class="input-ctrl" style="font-size:12px;" />
       </div>
-      <div>
-        <label class="field-label">${state.lang === 'en' ? 'Extra Image URLs (1 per line)' : 'অতিরিক্ত ছবি (প্রতি লাইনে ১টি URL বা আপলোডকৃত)'}</label>
-        <textarea id="pf-extra-imgs" rows="2" placeholder="Optional extra photo URLs..." class="input-ctrl" style="font-size:11.5px; resize:vertical;">${esc(defaultExtra)}</textarea>
-      </div>
-      <div>
-        <label class="field-label">${state.lang === 'en' ? '1-Page Funnel Headline' : '১-পেজ ফানেল হেডলাইন'}</label>
-        <input id="pf-fhead" value="${p ? esc(p.funnelHeadline || '') : ''}" placeholder="${state.lang === 'en' ? 'Limited time special offer headline...' : 'যেমন: সীমিত সময়ের ধামাকা অফার!'}" class="input-ctrl" />
-      </div>
-      <div>
-        <label class="field-label">${state.lang === 'en' ? 'Key Benefits (1 per line)' : 'পণ্যের বৈশিষ্ট্য (প্রতি লাইনে ১টি)'}</label>
-        <textarea id="pf-fben" rows="3" class="input-ctrl" style="resize:vertical;">${esc(defaultBenefits)}</textarea>
-      </div>
-      <button type="submit" class="btn btn-primary" style="width:100%; margin-top:4px;">${state.lang === 'en' ? 'Save Product' : 'সেভ করুন'}</button>
+
+      <details style="padding:10px 12px; border-radius:var(--radius-md); background:var(--bg-canvas); border:1px solid var(--border-hairline);">
+        <summary style="cursor:pointer; font-weight:700; font-size:12.5px; color:var(--ink-secondary);">
+          ⚙️ ${state.lang === 'en' ? 'More Options (Old Price, Sizes, Colors, Funnel & Commission)' : 'আরও অপশন (পূর্বের দাম, সাইজ, কালার, গ্যালারি ও কমিশন)'}
+        </summary>
+        <div style="display:flex; flex-direction:column; gap:10px; margin-top:10px;">
+          <div class="grid-2">
+            <div><label class="field-label">${state.lang === 'en' ? 'Old Price (৳)' : 'পূর্বের দাম (৳)'}</label><input id="pf-oldprice" type="number" min="0" value="${p ? (p.oldPrice || '') : ''}" placeholder="Optional" class="input-ctrl" /></div>
+            <div><label class="field-label">${state.lang === 'en' ? 'Cost Price (৳)' : 'ক্রয়মূল্য (৳)'}</label><input id="pf-cost" type="number" min="0" value="${p ? (p.costPrice || '') : ''}" placeholder="লাভ হিসাব" class="input-ctrl" /></div>
+          </div>
+          <div class="grid-2">
+            <div>
+              <label class="field-label">${state.lang === 'en' ? 'Sizes / Weights (comma)' : 'সাইজ / ওজন (কমা দিয়ে)'}</label>
+              <input id="pf-variants" value="${esc(defaultVars)}" placeholder="যেমন: M, L, XL বা 500g, 1kg" class="input-ctrl" />
+            </div>
+            <div>
+              <label class="field-label">${state.lang === 'en' ? 'Colors (comma)' : 'কালার (কমা দিয়ে)'}</label>
+              <input id="pf-colors" value="${esc(defaultCols)}" placeholder="যেমন: Black, Navy, Red" class="input-ctrl" />
+            </div>
+          </div>
+          <div class="grid-2">
+            <div>
+              <label class="field-label">${state.lang === 'en' ? 'Offer Timer (min)' : 'অফার টাইমার (মিনিট)'}</label>
+              <input id="pf-fmin" type="number" min="5" max="1440" value="${p ? (p.funnelMinutes || 45) : 45}" class="input-ctrl" />
+            </div>
+            <div>
+              <label class="field-label">${state.lang === 'en' ? 'Reseller Comm. (৳)' : 'রিসেলার কমিশন (৳)'}</label>
+              <input id="pf-reseller" type="number" min="0" value="${p ? (p.resellerCommission || 0) : 0}" placeholder="0" class="input-ctrl" />
+            </div>
+          </div>
+          <div>
+            <label class="btn btn-outline btn-sm" style="cursor:pointer; display:inline-flex; margin-bottom:6px;">
+              ${icon('plus')} ${state.lang === 'en' ? 'Add Extra Gallery Photos' : 'অতিরিক্ত গ্যালারি ছবি যোগ করুন'}
+              <input type="file" accept="image/*" multiple onchange="handleExtraProductImages(event)" style="display:none;" />
+            </label>
+            <textarea id="pf-extra-imgs" rows="2" placeholder="অতিরিক্ত ছবির URL বা আপলোডকৃত লিংক..." class="input-ctrl" style="font-size:11.5px; resize:vertical;">${esc(defaultExtra)}</textarea>
+          </div>
+          <div>
+            <label class="field-label">${state.lang === 'en' ? '1-Page Funnel Headline' : '১-পেজ ফানেল হেডলাইন'}</label>
+            <input id="pf-fhead" value="${p ? esc(p.funnelHeadline || '') : ''}" placeholder="${state.lang === 'en' ? 'Limited time special offer headline...' : 'যেমন: সীমিত সময়ের ধামাকা অফার!'}" class="input-ctrl" />
+          </div>
+          <div>
+            <label class="field-label">${state.lang === 'en' ? 'Key Benefits (1 per line)' : 'পণ্যের বৈশিষ্ট্য (প্রতি লাইনে ১টি)'}</label>
+            <textarea id="pf-fben" rows="3" class="input-ctrl" style="resize:vertical;">${esc(defaultBenefits)}</textarea>
+          </div>
+        </div>
+      </details>
+
+      <button type="submit" class="btn btn-primary btn-lg" style="width:100%; margin-top:4px;">
+        ✅ ${state.lang === 'en' ? 'Save & Upload Product' : 'পণ্য সেভ ও আপলোড করুন'}
+      </button>
     </form>
   `);
 }
@@ -6319,6 +6562,27 @@ async function saveProductForm(e, shopId, productId) {
   e.preventDefault();
   if (!requireShopAccess(shopId)) return;
   if (!productId && !checkShopProductLimit(shopId)) return;
+  const selCat = document.getElementById('pf-cat')?.value || 'Variety';
+  const customWrap = document.getElementById('pf-cat-custom-wrap');
+  const customCat = (document.getElementById('pf-cat-custom')?.value || '').trim();
+  const isCustomMode = selCat === '__custom__' || (customWrap && customWrap.style.display !== 'none' && customCat);
+  const category = isCustomMode ? customCat : selCat;
+  if (!category) {
+    toast(state.lang === 'en' ? 'Please enter a category name' : 'অনুগ্রহ করে নতুন ক্যাটাগরির নাম লিখুন', 'error');
+    document.getElementById('pf-cat-custom')?.focus();
+    return;
+  }
+
+  const shop = state.shops.find(s => s.id === shopId);
+  const canCloud = canPersistShopCloud(shop);
+  if (shop && !BUILTIN_PRODUCT_CATEGORIES.includes(category)) {
+    shop.customCategories = Array.isArray(shop.customCategories) ? [...shop.customCategories] : [];
+    if (!shop.customCategories.includes(category)) {
+      shop.customCategories.push(category);
+      if (canCloud) fbSaveDoc('shops', shop.id, shop);
+    }
+  }
+
   const price = Number(document.getElementById('pf-price').value);
   const costPrice = Math.max(0, Number(document.getElementById('pf-cost')?.value || 0));
   const rawOld = Number(document.getElementById('pf-oldprice')?.value || 0);
@@ -6336,7 +6600,7 @@ async function saveProductForm(e, shopId, productId) {
     costPrice,
     oldPrice: rawOld > price ? rawOld : Math.round(price * 1.2),
     stock: Number(document.getElementById('pf-stock').value),
-    category: document.getElementById('pf-cat').value,
+    category,
     img: document.getElementById('pf-img').value.trim() || FALLBACK_IMG,
     extraImages,
     variants,
@@ -6366,15 +6630,28 @@ async function saveProductForm(e, shopId, productId) {
       if (p) { Object.assign(p, data); savedProd = p; }
     } else {
       savedProd = {
-        id: 'p' + Date.now(), ...data, sold: 1, rating: '4.9', ownerUid: ui.user?.uid || ''
+        id: 'p' + Date.now(), ...data, sold: 1, rating: '4.9', ownerUid: ui.user?.uid || '', localDemo: !canCloud
       };
       state.products.unshift(savedProd);
     }
     saveState();
-    if (savedProd) await fbSaveDoc('products', savedProd.id, savedProd);
+    if (savedProd && canCloud) {
+      const res = await fbSaveDoc('products', savedProd.id, savedProd);
+      if (res && !res.ok) {
+        toast(state.lang === 'en' ? 'Saved locally. Sign in as store owner to upload to cloud.' : 'লোকালি সেভ হয়েছে। ক্লাউডে আপলোড করতে দোকানদারের Gmail দিয়ে লগইন করুন।', 'warn');
+        closeModal();
+        render();
+        return;
+      }
+    } else if (savedProd && !canCloud && ui.firebaseConnected) {
+      closeModal();
+      toast(state.lang === 'en' ? 'Added in demo preview! Sign in as merchant to save to cloud.' : 'ডেমো প্রিভিউতে পণ্য যুক্ত হয়েছে! ক্লাউডে স্থায়ীভাবে সেভ করতে মার্চেন্ট লগইন করুন।', 'success');
+      render();
+      return;
+    }
   }
   closeModal();
-  toast(state.lang === 'en' ? 'Product saved!' : 'পণ্য সেভ হয়েছে!', 'success');
+  toast(state.lang === 'en' ? 'Product & category saved!' : 'পণ্য ও ক্যাটাগরি সফলভাবে সেভ ও আপলোড হয়েছে!', 'success');
   render();
 }
 
