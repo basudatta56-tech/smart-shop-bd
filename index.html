@@ -3666,6 +3666,9 @@ function renderMerchantDashboard() {
             <button onclick="openAuthModal('signup', 'newShop')" class="btn btn-outline btn-lg" style="width:100%;">
               ${icon('plus')} ${state.lang === 'en' ? 'New Merchant? Create Account & Store' : 'নতুন দোকানদার? অ্যাকাউন্ট ও দোকান খুলুন'}
             </button>
+            <button onclick="openAuthModal('reset')" class="btn btn-soft btn-sm" style="width:100%; justify-content:center;">
+              ${icon('lock')} ${state.lang === 'en' ? 'Forgot Password / PIN? Get Email Reset Link' : 'পাসওয়ার্ড / পিন ভুলে গেছেন? ইমেইলে রিসেট লিংক নিন'}
+            </button>
             <button onclick="openMerchantPanel('shop_saif', true)" class="btn btn-ghost btn-sm" style="margin-top:4px; justify-content:center;">
               ${icon('store')} ${state.lang === 'en' ? 'Preview Demo Dashboard (Read-only)' : 'ডেমো ড্যাশবোর্ড প্রিভিউ দেখুন'}
             </button>
@@ -3773,6 +3776,9 @@ function renderMerchantDashboard() {
             <button onclick="openAuthModal('login', 'merchant')" class="btn btn-primary btn-sm">${icon('lock')} ${state.lang === 'en' ? 'Merchant Sign In' : 'মার্চেন্ট লগইন'}</button>
           `}
           <button onclick="toggleLang()" class="btn btn-outline btn-sm">${state.lang === 'bn' ? 'EN' : 'বাংলা'}</button>
+          <button type="button" onclick="openMerchantSecurityModal()" class="btn btn-outline btn-sm" style="border-color:var(--brand-soft-border); color:var(--brand-primary);">
+            ${icon('lock')} ${state.lang === 'en' ? 'PIN / Password' : 'পিন / পাসওয়ার্ড'}
+          </button>
           <button type="button" onclick="openNidKycModal('${esc(shop.id)}')" class="pill-tag ${shop.kycStatus === 'verified' ? 'tag-success' : 'tag-warning'}" style="cursor:pointer;">
             ${shop.kycStatus === 'verified' ? '✔ NID Verified' : (state.lang === 'en' ? 'Add NID (KYC)' : 'NID যুক্ত করুন')}
           </button>
@@ -4293,19 +4299,28 @@ function renderMerchantSettings(shop) {
 
       <div style="grid-column:1/-1;"><button type="submit" class="btn btn-dark">${state.lang === 'en' ? 'Save Store Settings' : 'সেটিংস সেভ করুন'}</button></div>
     </form>
-    ${ui.user ? `
-      <div style="margin-top:24px; padding-top:20px; border-top:1px solid var(--border-hairline);">
-        <h4 style="margin:0 0 10px; font-size:15px; font-weight:800;">${icon('lock')} ${state.lang === 'en' ? 'Account Password & Security' : 'অ্যাকাউন্ট পাসওয়ার্ড ও নিরাপত্তা'}</h4>
+    <div id="merchant-security-card" style="margin-top:24px; padding-top:20px; border-top:1px solid var(--border-hairline);">
+      <h4 style="margin:0 0 8px; font-size:15px; font-weight:800;">${icon('lock')} ${state.lang === 'en' ? 'Merchant Password / PIN & Reset Link' : 'মার্চেন্ট পাসওয়ার্ড / পিন ও ইমেইল রিসেট'}</h4>
+      <div style="padding:10px 12px; border-radius:var(--radius-sm); background:var(--brand-soft); border:1px solid var(--brand-soft-border); font-size:12px; color:var(--ink-secondary); margin-bottom:12px; line-height:1.55;">
+        ${state.lang === 'en'
+          ? '<strong>Note:</strong> Firebase sends a clickable <strong>Reset Link</strong> (not a 6-digit OTP code) to your email. Open Gmail Inbox or Spam folder and click that link to set a new password/PIN.'
+          : '<strong>মনে রাখবেন:</strong> ইমেইলে কোনো <strong>কোড নম্বর (OTP)</strong> যায় না — সরাসরি একটি <strong>পাসওয়ার্ড রিসেট লিংক</strong> যায়। Gmail-এর Inbox বা Spam ফোল্ডারে গিয়ে লিংকে ক্লিক করলেই নতুন পাসওয়ার্ড/পিন সেট করতে পারবেন।'}
+      </div>
+      ${ui.user ? `
         <p style="margin:0 0 12px; font-size:12.5px; color:var(--ink-secondary);">
           ${state.lang === 'en' ? 'Signed in as:' : 'লগইন করা অ্যাকাউন্ট:'} <strong class="font-mono">${esc(ui.user.email || ui.user.displayName)}</strong>
         </p>
         <form onsubmit="changeMerchantPassword(event)" style="display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
-          <input id="acc-new-pass" type="password" minlength="6" required placeholder="${state.lang === 'en' ? 'New password (min 6 chars)' : 'নতুন পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)'}" class="input-ctrl" style="max-width:260px;" />
-          <button type="submit" class="btn btn-primary btn-sm">${state.lang === 'en' ? 'Update Password' : 'পাসওয়ার্ড পরিবর্তন করুন'}</button>
-          <button type="button" onclick="sendResetToCurrentUser()" class="btn btn-outline btn-sm">${state.lang === 'en' ? 'Send Reset Email' : 'ইমেইলে রিসেট লিংক পাঠান'}</button>
+          <input id="acc-new-pass" type="password" minlength="6" required placeholder="${state.lang === 'en' ? 'New password / PIN (min 6 chars)' : 'নতুন পাসওয়ার্ড / পিন (কমপক্ষে ৬ অক্ষর)'}" class="input-ctrl" style="max-width:270px;" />
+          <button type="submit" class="btn btn-primary btn-sm">${state.lang === 'en' ? 'Update Password' : 'পাসওয়ার্ড / পিন বদলান'}</button>
+          <button type="button" onclick="sendResetToCurrentUser()" class="btn btn-outline btn-sm">${state.lang === 'en' ? 'Send Reset Link to Email' : 'ইমেইলে রিসেট লিংক পাঠান'}</button>
         </form>
-      </div>
-    ` : ''}
+      ` : `
+        <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
+          <button type="button" onclick="openMerchantSecurityModal()" class="btn btn-primary btn-sm">${icon('lock')} ${state.lang === 'en' ? 'Send Reset Link / Change PIN' : 'ইমেইলে রিসেট লিংক পাঠান / লগইন করুন'}</button>
+        </div>
+      `}
+    </div>
   `;
 }
 
@@ -4983,26 +4998,28 @@ function openAuthModal(mode = ui.authMode || 'login', nextAction = undefined, pr
   const isReset = mode === 'reset';
 
   if (isReset) {
+    const activeShopEmail = (state.shops.find(s => s.id === ui.merchantShopId)?.ownerEmail || '').trim();
+    const prefill = typed || ui.user?.email || activeShopEmail;
     showModal(`
       <div class="flex-between" style="margin-bottom:14px;">
         <h3 style="margin:0; font-size:18px; font-weight:800;">
-          ${icon('lock')} ${state.lang === 'en' ? 'Reset Your Password' : 'পাসওয়ার্ড রিসেট করুন'}
+          ${icon('lock')} ${state.lang === 'en' ? 'Reset Password / PIN' : 'পাসওয়ার্ড / পিন রিসেট করুন'}
         </h3>
         <button onclick="closeModal()" style="font-size:18px; color:var(--ink-muted);">✕</button>
       </div>
-      <p style="margin:0 0 14px; font-size:13px; color:var(--ink-secondary); line-height:1.55;">
+      <div style="padding:10px 12px; border-radius:var(--radius-sm); background:var(--brand-soft); border:1px solid var(--brand-soft-border); font-size:12.5px; color:var(--ink-secondary); margin-bottom:12px; line-height:1.6;">
         ${state.lang === 'en'
-          ? 'Enter your registered email address. We will send a password reset link to your inbox.'
-          : 'আপনার রেজিস্টার্ড ইমেইল ঠিকানা দিন। ইমেইলে পাসওয়ার্ড রিসেট করার লিংক পাঠানো হবে (Inbox বা Spam ফোল্ডার দেখুন)।'}
-      </p>
+          ? '<strong>Note:</strong> You will receive a clickable <strong>Reset Link</strong> in your email (not a 6-digit OTP code). Check Inbox or <strong>Spam</strong> folder and tap the link to set a new password.'
+          : '<strong>মনে রাখবেন:</strong> ইমেইলে কোনো <strong>কোড নম্বর (OTP)</strong> যাবে না — শুধু একটি <strong>রিসেট লিংক</strong> যাবে। Gmail-এর Inbox বা <strong>Spam</strong> ফোল্ডার খুলে ওই লিংকে ক্লিক করলেই নতুন পাসওয়ার্ড/পিন দিতে পারবেন।'}
+      </div>
       <form onsubmit="submitPasswordReset(event)" style="display:flex; flex-direction:column; gap:10px;">
         <div>
           <label class="field-label">${state.lang === 'en' ? 'Registered Email *' : 'রেজিস্টার্ড ইমেইল *'}</label>
-          <input id="reset-email" type="email" required value="${esc(typed)}" placeholder="merchant@gmail.com" class="input-ctrl" />
+          <input id="reset-email" type="email" required value="${esc(prefill)}" placeholder="merchant@gmail.com" class="input-ctrl" />
         </div>
         <div id="reset-status-msg"></div>
         <button id="reset-submit-btn" type="submit" class="btn btn-primary btn-lg" style="width:100%;">
-          ${state.lang === 'en' ? 'Send Password Reset Link' : 'রিসেট লিংক পাঠান'}
+          ${state.lang === 'en' ? 'Send Password Reset Link' : 'ইমেইলে রিসেট লিংক পাঠান'}
         </button>
         <button type="button" onclick="openAuthModal('login', undefined, document.getElementById('reset-email')?.value || '')" class="btn btn-ghost btn-sm" style="justify-content:center;">
           ${icon('arrowLeft')} ${state.lang === 'en' ? 'Back to Sign In' : 'লগইন স্ক্রিনে ফিরে যান'}
@@ -5062,47 +5079,97 @@ async function submitPasswordReset(e) {
   try {
     await fbCtx.modAuth.sendPasswordResetEmail(fbCtx.auth, email);
     const msg = state.lang === 'en'
-      ? `Password reset link sent to ${email}. Check Inbox or Spam folder.`
-      : `${email} ঠিকানায় পাসওয়ার্ড রিসেট লিংক পাঠানো হয়েছে! ইনবক্স বা Spam ফোল্ডার চেক করে নতুন পাসওয়ার্ড দিন।`;
-    if (box) box.innerHTML = `<div style="padding:10px 12px; border-radius:var(--radius-sm); background:var(--success-soft); border:1px solid var(--success-border); color:#065F46; font-size:12.5px; font-weight:600;">${esc(msg)}</div>`;
-    toast(state.lang === 'en' ? 'Reset email sent!' : 'রিসেট ইমেইল পাঠানো হয়েছে!', 'success');
+      ? `Password reset link sent to ${email} (no OTP code needed — tap the link in Inbox or Spam folder).`
+      : `${email} ঠিকানায় পাসওয়ার্ড রিসেট লিংক পাঠানো হয়েছে! ইমেইলে কোনো কোড নম্বর খুঁজবেন না—Inbox বা Spam ফোল্ডারে থাকা নীল লিংকটিতে ক্লিক করে নতুন পাসওয়ার্ড দিন।`;
+    if (box) box.innerHTML = `<div style="padding:10px 12px; border-radius:var(--radius-sm); background:var(--success-soft); border:1px solid var(--success-border); color:#065F46; font-size:12.5px; font-weight:600; line-height:1.55;">${esc(msg)}</div>`;
+    toast(state.lang === 'en' ? 'Reset link sent to email!' : 'ইমেইলে রিসেট লিংক পাঠানো হয়েছে!', 'success');
   } catch (err) {
-    toast(formatAuthErr(err), 'error');
+    const errTxt = formatAuthErr(err);
+    if (box) box.innerHTML = `<div style="padding:10px 12px; border-radius:var(--radius-sm); background:#FEE2E2; border:1px solid #FCA5A5; color:#991B1B; font-size:12.5px; font-weight:600;">${esc(errTxt)}</div>`;
+    toast(errTxt, 'error');
   } finally {
     if (btn) btn.disabled = false;
   }
 }
 
-async function changeMerchantPassword(e) {
+async function changeMerchantPassword(e, inputId = 'acc-new-pass', statusId = 'modal-sec-status') {
   e.preventDefault();
   if (!fbCtx.auth || !fbCtx.auth.currentUser || !fbCtx.modAuth) {
     return toast(state.lang === 'en' ? 'Please sign in first' : 'অনুগ্রহ করে আগে লগইন করুন', 'error');
   }
-  const newPass = document.getElementById('acc-new-pass').value;
+  const inp = document.getElementById(inputId);
+  const box = document.getElementById(statusId);
+  const newPass = inp?.value || '';
   try {
     await fbCtx.modAuth.updatePassword(fbCtx.auth.currentUser, newPass);
-    document.getElementById('acc-new-pass').value = '';
-    toast(state.lang === 'en' ? 'Password updated successfully!' : 'পাসওয়ার্ড সফলভাবে পরিবর্তন হয়েছে!', 'success');
+    if (inp) inp.value = '';
+    const msg = state.lang === 'en' ? 'Password / PIN updated successfully!' : 'পাসওয়ার্ড / পিন সফলভাবে পরিবর্তন হয়েছে!';
+    if (box) box.innerHTML = `<div style="padding:10px 12px; border-radius:var(--radius-sm); background:var(--success-soft); border:1px solid var(--success-border); color:#065F46; font-size:12.5px; font-weight:600;">${esc(msg)}</div>`;
+    toast(msg, 'success');
   } catch (err) {
     if (err?.code === 'auth/requires-recent-login') {
       toast(state.lang === 'en' ? 'For security, sending a reset link to your email instead...' : 'নিরাপত্তার জন্য আপনার ইমেইলে রিসেট লিংক পাঠানো হচ্ছে...', 'warn');
-      await sendResetToCurrentUser();
+      await sendResetToCurrentUser(statusId);
     } else {
-      toast(formatAuthErr(err), 'error');
+      const errTxt = formatAuthErr(err);
+      if (box) box.innerHTML = `<div style="padding:10px 12px; border-radius:var(--radius-sm); background:#FEE2E2; border:1px solid #FCA5A5; color:#991B1B; font-size:12.5px; font-weight:600;">${esc(errTxt)}</div>`;
+      toast(errTxt, 'error');
     }
   }
 }
 
-async function sendResetToCurrentUser() {
+async function sendResetToCurrentUser(statusId = 'modal-sec-status') {
   if (!fbCtx.auth || !fbCtx.modAuth || !ui.user?.email) {
-    return toast(state.lang === 'en' ? 'No email linked to this account' : 'এই অ্যাকাউন্টে কোনো ইমেইল যুক্ত নেই', 'error');
+    return openAuthModal('reset');
   }
+  const box = document.getElementById(statusId);
   try {
     await fbCtx.modAuth.sendPasswordResetEmail(fbCtx.auth, ui.user.email);
+    const msg = state.lang === 'en'
+      ? `Reset link sent to ${ui.user.email}. No OTP code — check Inbox or Spam folder and click the link.`
+      : `${ui.user.email}-এ রিসেট লিংক পাঠানো হয়েছে! ইমেইলে কোনো কোড নম্বর আসবে না—Inbox বা Spam ফোল্ডারের লিংকে ক্লিক করে নতুন পাসওয়ার্ড/পিন দিন।`;
+    if (box) box.innerHTML = `<div style="padding:10px 12px; border-radius:var(--radius-sm); background:var(--success-soft); border:1px solid var(--success-border); color:#065F46; font-size:12.5px; font-weight:600; line-height:1.55;">${esc(msg)}</div>`;
     toast(state.lang === 'en' ? `Reset link sent to ${ui.user.email}` : `${ui.user.email}-এ রিসেট লিংক পাঠানো হয়েছে!`, 'success');
   } catch (err) {
-    toast(formatAuthErr(err), 'error');
+    const errTxt = formatAuthErr(err);
+    if (box) box.innerHTML = `<div style="padding:10px 12px; border-radius:var(--radius-sm); background:#FEE2E2; border:1px solid #FCA5A5; color:#991B1B; font-size:12.5px; font-weight:600;">${esc(errTxt)}</div>`;
+    toast(errTxt, 'error');
   }
+}
+
+function openMerchantSecurityModal() {
+  if (!ui.user) {
+    return openAuthModal('reset');
+  }
+  showModal(`
+    <div class="flex-between" style="margin-bottom:14px;">
+      <h3 style="margin:0; font-size:18px; font-weight:800;">
+        ${icon('lock')} ${state.lang === 'en' ? 'Merchant Password / PIN & Reset' : 'মার্চেন্ট পাসওয়ার্ড / পিন পরিবর্তন'}
+      </h3>
+      <button onclick="closeModal()" style="font-size:18px; color:var(--ink-muted);">✕</button>
+    </div>
+    <p style="margin:0 0 10px; font-size:13px; color:var(--ink-secondary);">
+      ${state.lang === 'en' ? 'Signed in account:' : 'লগইন করা ইমেইল:'} <strong class="font-mono">${esc(ui.user.email || ui.user.displayName)}</strong>
+    </p>
+    <div style="padding:10px 12px; border-radius:var(--radius-sm); background:var(--brand-soft); border:1px solid var(--brand-soft-border); font-size:12.5px; color:var(--ink-secondary); margin-bottom:14px; line-height:1.6;">
+      ${state.lang === 'en'
+        ? '<strong>Note:</strong> Email resets send a clickable <strong>Link</strong> (not an OTP code number). Check Inbox or <strong>Spam</strong> folder after clicking below.'
+        : '<strong>জেনে রাখুন:</strong> ইমেইলে কোনো <strong>কোড নম্বর</strong> যায় না — সরাসরি একটি <strong>রিসেট লিংক</strong> যায়। নিচের বাটনে চাপ দিয়ে Gmail-এর Inbox বা <strong>Spam</strong> ফোল্ডার চেক করুন।'}
+    </div>
+    <form onsubmit="changeMerchantPassword(event, 'acc-modal-new-pass', 'modal-sec-status')" style="display:flex; flex-direction:column; gap:10px; margin-bottom:12px;">
+      <div>
+        <label class="field-label">${state.lang === 'en' ? 'Set New Password / PIN (min 6 chars)' : 'নতুন পাসওয়ার্ড / পিন লিখুন (কমপক্ষে ৬ অক্ষর)'}</label>
+        <input id="acc-modal-new-pass" type="password" minlength="6" required placeholder="${state.lang === 'en' ? 'Enter 6+ characters' : 'কমপক্ষে ৬ অক্ষরের নতুন পাসওয়ার্ড/পিন'}" class="input-ctrl" />
+      </div>
+      <div id="modal-sec-status"></div>
+      <button type="submit" class="btn btn-primary btn-lg" style="width:100%;">
+        ${icon('check')} ${state.lang === 'en' ? 'Save New Password / PIN' : 'নতুন পাসওয়ার্ড / পিন সেভ করুন'}
+      </button>
+    </form>
+    <button type="button" onclick="sendResetToCurrentUser('modal-sec-status')" class="btn btn-outline btn-lg" style="width:100%;">
+      ${icon('lock')} ${state.lang === 'en' ? 'Send Reset Link to My Email' : 'ইমেইলে রিসেট লিংক পাঠান'}
+    </button>
+  `);
 }
 
 function openVerifyEmailModal(nextAction = null) {
