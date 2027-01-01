@@ -4418,8 +4418,8 @@ function openVerifyEmailModal(nextAction = null) {
     </div>
     <div style="padding:12px 14px; border-radius:var(--radius-md); background:var(--brand-soft); border:1px solid var(--brand-soft-border); font-size:13px; margin-bottom:14px; line-height:1.6;">
       ${state.lang === 'en'
-        ? `We sent a free verification link to <strong>${esc(ui.user?.email || '')}</strong>. Open your Inbox (or Spam folder) and click the link before creating your store.`
-        : `<strong>${esc(ui.user?.email || '')}</strong> ঠিকানায় একটি ফ্রি ভেরিফিকেশন লিংক পাঠানো হয়েছে। দোকান খোলার আগে আপনার Inbox বা Spam ফোল্ডার থেকে লিংকটিতে ক্লিক করে ভেরিফাই করুন।`}
+        ? `We sent a free <strong>verification link</strong> (not a 6-digit code) to <strong>${esc(ui.user?.email || '')}</strong>. Open your Inbox or <strong>Spam</strong> folder and click that link before creating your store.`
+        : `<strong>${esc(ui.user?.email || '')}</strong> ঠিকানায় কোনো ৬-ডিজিটের কোড নয়, বরং একটি ফ্রি <strong>ভেরিফিকেশন লিংক</strong> পাঠানো হয়েছে। দোকান খোলার আগে আপনার Gmail-এর <strong>Inbox</strong> অথবা <strong>Spam</strong> ফোল্ডার চেক করে লিংকটিতে ক্লিক করুন।`}
     </div>
     <div style="display:flex; flex-direction:column; gap:10px;">
       <button type="button" onclick="checkEmailVerifiedNow()" class="btn btn-primary btn-lg" style="width:100%;">
@@ -4457,8 +4457,12 @@ async function checkEmailVerifiedNow() {
 async function resendVerificationEmail() {
   if (!fbCtx.auth || !fbCtx.auth.currentUser || !fbCtx.modAuth) return;
   try {
-    await fbCtx.modAuth.sendEmailVerification(fbCtx.auth.currentUser);
-    toast(state.lang === 'en' ? `Verification email resent to ${ui.user?.email || ''}` : 'ভেরিফিকেশন লিংক আবার পাঠানো হয়েছে!', 'success');
+    const continueUrl = window.location.href.split('?')[0].split('#')[0];
+    await fbCtx.modAuth.sendEmailVerification(
+      fbCtx.auth.currentUser,
+      continueUrl.startsWith('http') ? { url: continueUrl } : undefined
+    );
+    toast(state.lang === 'en' ? `Verification link resent to ${ui.user?.email || ''}` : 'ভেরিফিকেশন লিংক আবার পাঠানো হয়েছে! Inbox বা Spam দেখুন।', 'success');
   } catch (err) {
     toast(formatAuthErr(err), 'error');
   }
@@ -4486,6 +4490,7 @@ function formatAuthErr(err) {
   if (code === 'auth/email-already-in-use') return state.lang === 'en' ? 'This email is already registered.' : 'এই ইমেইলটি আগে থেকেই রেজিস্টার্ড!';
   if (code === 'auth/invalid-credential' || code === 'auth/wrong-password' || code === 'auth/user-not-found') return state.lang === 'en' ? 'Invalid email or password.' : 'ইমেইল বা পাসওয়ার্ড সঠিক নয়!';
   if (code === 'auth/weak-password') return state.lang === 'en' ? 'Password must be at least 6 characters.' : 'পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।';
+  if (code === 'auth/operation-not-allowed') return state.lang === 'en' ? 'This sign-in provider is disabled in Firebase Console.' : 'Firebase Console → Sign-in method-এ এই লগইন অপশনটি Enable করা হয়নি।';
   if (code === 'auth/too-many-requests') return state.lang === 'en' ? 'Too many attempts. Please wait a minute.' : 'অনেকবার চেষ্টা হয়েছে — অনুগ্রহ করে ১ মিনিট পর চেষ্টা করুন।';
   if (code === 'auth/popup-blocked') return state.lang === 'en' ? 'Popup was blocked. Allow popups or use Email login.' : 'পপআপ ব্লক হয়েছে — অনুগ্রহ করে Allow করুন বা ইমেইল দিয়ে লগইন করুন।';
   if (code === 'auth/unauthorized-domain') return state.lang === 'en' ? 'Domain not authorized in Auth Settings yet.' : 'Firebase Auth Settings-এ এই ডোমেইনটি যোগ করা হয়নি।';
@@ -4520,13 +4525,23 @@ async function submitEmailAuth(e, isSignup) {
   const pass = document.getElementById('auth-pass').value;
   const btn = document.getElementById('auth-submit-btn');
   if (btn) btn.disabled = true;
+  let verifySendErr = null;
   try {
     const cred = isSignup
       ? await fbCtx.modAuth.createUserWithEmailAndPassword(fbCtx.auth, email, pass)
       : await fbCtx.modAuth.signInWithEmailAndPassword(fbCtx.auth, email, pass);
     if (cred?.user) {
       if (isSignup && !cred.user.emailVerified) {
-        try { await fbCtx.modAuth.sendEmailVerification(cred.user); } catch (ve) {}
+        try {
+          const continueUrl = window.location.href.split('?')[0].split('#')[0];
+          await fbCtx.modAuth.sendEmailVerification(
+            cred.user,
+            continueUrl.startsWith('http') ? { url: continueUrl } : undefined
+          );
+        } catch (ve) {
+          verifySendErr = ve;
+          console.warn('Email verification send error:', ve);
+        }
       }
       ui.user = {
         uid: cred.user.uid,
@@ -4536,12 +4551,16 @@ async function submitEmailAuth(e, isSignup) {
       };
     }
     closeModal();
-    toast(
-      isSignup
-        ? (state.lang === 'en' ? 'Account created! Verification link sent to email.' : 'অ্যাকাউন্ট তৈরি হয়েছে! ইমেইলে ভেরিফিকেশন লিংক পাঠানো হয়েছে।')
-        : (state.lang === 'en' ? 'Signed in!' : 'লগইন সফল হয়েছে!'),
-      'success'
-    );
+    if (verifySendErr) {
+      toast(formatAuthErr(verifySendErr), 'warn');
+    } else {
+      toast(
+        isSignup
+          ? (state.lang === 'en' ? 'Account created! Verification link sent to email.' : 'অ্যাকাউন্ট তৈরি হয়েছে! ইমেইলে ভেরিফিকেশন লিংক পাঠানো হয়েছে (Inbox/Spam দেখুন)।')
+          : (state.lang === 'en' ? 'Signed in!' : 'লগইন সফল হয়েছে!'),
+        'success'
+      );
+    }
     handlePostAuthRedirect();
   } catch (err) {
     if (btn) btn.disabled = false;
