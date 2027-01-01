@@ -1615,9 +1615,25 @@ let ui = {
   firebaseConnected: false,
   user: null,
   authMode: 'login',
+  merchantDemoMode: false,
+  pendingAfterAuth: null,
   verifiedAdminPin: '',
   quickViewQty: 1
 };
+
+function isSuperAdmin() {
+  return Boolean(ui.verifiedAdminPin && ui.verifiedAdminPin === state.adminPin);
+}
+
+function canManageShop(shopId) {
+  if (isSuperAdmin()) return true;
+  const sh = state.shops.find(s => s.id === shopId);
+  if (!sh) return false;
+  if (ui.user && sh.ownerUid === ui.user.uid) return true;
+  if (!ui.user && ui.merchantDemoMode && sh.id === 'shop_saif' && !sh.ownerUid) return true;
+  if (!ui.firebaseConnected && !ui.apiConnected && !sh.ownerUid) return true;
+  return false;
+}
 
 const FIREBASE_CONFIG = {
   apiKey: "AIzaSyBvR0Ry0b5YW2xPFm-HHH1PuUN682bXb0g",
@@ -1697,7 +1713,27 @@ async function initFirebase() {
     fbCtx.auth = modAuth.getAuth(fbCtx.app);
     fbCtx.db = modStore.getFirestore(fbCtx.app);
 
-    modAuth.onAuthStateChanged(fbCtx.auth, (user) => {
+    const safeGetDocs = async (colName) => {
+      try { return await modStore.getDocs(modStore.collection(fbCtx.db, colName)); }
+      catch (e) { return { empty: true, docs: [] }; }
+    };
+    const safeGetCfg = async () => {
+      try { return await modStore.getDoc(modStore.doc(fbCtx.db, 'appConfig', 'settings')); }
+      catch (e) { return { exists: () => false, data: () => ({}) }; }
+    };
+
+    const refreshPrivateCollections = async () => {
+      const [ordSnap, incSnap, paySnap] = await Promise.all([
+        safeGetDocs('orders'),
+        safeGetDocs('incompleteOrders'),
+        safeGetDocs('payments')
+      ]);
+      if (ordSnap.docs.length) state.orders = sortByCreatedDesc(ordSnap.docs.map(d => d.data()));
+      if (incSnap.docs.length) state.incompleteOrders = sortByCreatedDesc(incSnap.docs.map(d => d.data()));
+      if (paySnap.docs.length) state.payments = sortByCreatedDesc(paySnap.docs.map(d => d.data()));
+    };
+
+    modAuth.onAuthStateChanged(fbCtx.auth, async (user) => {
       ui.user = user ? {
         uid: user.uid,
         email: user.email || '',
@@ -1706,18 +1742,19 @@ async function initFirebase() {
       if (ui.user) {
         const ownShop = state.shops.find(s => s.ownerUid === ui.user.uid);
         if (ownShop) ui.merchantShopId = ownShop.id;
+        if (ui.firebaseConnected) await refreshPrivateCollections();
       }
       safeRealtimeRender();
     });
 
-    const { collection, doc, getDoc, getDocs, onSnapshot } = modStore;
+    const { collection, onSnapshot } = modStore;
     const [shopsSnap, prodSnap, ordSnap, incSnap, paySnap, cfgSnap] = await Promise.all([
-      getDocs(collection(fbCtx.db, 'shops')),
-      getDocs(collection(fbCtx.db, 'products')),
-      getDocs(collection(fbCtx.db, 'orders')),
-      getDocs(collection(fbCtx.db, 'incompleteOrders')),
-      getDocs(collection(fbCtx.db, 'payments')),
-      getDoc(doc(fbCtx.db, 'appConfig', 'settings'))
+      safeGetDocs('shops'),
+      safeGetDocs('products'),
+      safeGetDocs('orders'),
+      safeGetDocs('incompleteOrders'),
+      safeGetDocs('payments'),
+      safeGetCfg()
     ]);
 
     ui.firebaseConnected = true;
@@ -1735,34 +1772,35 @@ async function initFirebase() {
       const cfg = cfgSnap.exists() ? cfgSnap.data() : {};
       if (shops.length) state.shops = shops;
       if (products.length) state.products = products;
-      state.orders = orders;
-      state.incompleteOrders = incompleteOrders;
-      state.payments = payments;
+      if (orders.length || ui.user) state.orders = orders;
+      if (incompleteOrders.length || ui.user) state.incompleteOrders = incompleteOrders;
+      if (payments.length || ui.user) state.payments = payments;
       if (cfg.adminPin) state.adminPin = cfg.adminPin;
     }
 
+    const noopErr = () => {};
     fbCtx.unsubs.forEach(u => u());
     fbCtx.unsubs = [
       onSnapshot(collection(fbCtx.db, 'shops'), snap => {
         const list = snap.docs.map(d => d.data());
         if (list.length) { state.shops = list; safeRealtimeRender(); }
-      }),
+      }, noopErr),
       onSnapshot(collection(fbCtx.db, 'products'), snap => {
         state.products = snap.docs.map(d => d.data());
         safeRealtimeRender();
-      }),
+      }, noopErr),
       onSnapshot(collection(fbCtx.db, 'orders'), snap => {
         state.orders = sortByCreatedDesc(snap.docs.map(d => d.data()));
         safeRealtimeRender();
-      }),
+      }, noopErr),
       onSnapshot(collection(fbCtx.db, 'incompleteOrders'), snap => {
         state.incompleteOrders = sortByCreatedDesc(snap.docs.map(d => d.data()));
         safeRealtimeRender();
-      }),
+      }, noopErr),
       onSnapshot(collection(fbCtx.db, 'payments'), snap => {
         state.payments = sortByCreatedDesc(snap.docs.map(d => d.data()));
         safeRealtimeRender();
-      })
+      }, noopErr)
     ];
     saveState();
     return true;
@@ -2010,8 +2048,9 @@ function formatTimer(secs) {
   return `${pad(h)}:${pad(m)}:${pad(s)}`;
 }
 
-function openMerchantPanel(shopId = null) {
+function openMerchantPanel(shopId = null, demoPreview = false) {
   stopFunnelTimer();
+  ui.merchantDemoMode = Boolean(demoPreview);
   if (shopId) ui.merchantShopId = shopId;
   ui.view = 'merchant';
   render();
@@ -2229,7 +2268,7 @@ function renderMarketplace() {
             <button onclick="openNewShopModal()" class="btn btn-primary btn-lg">
               ${icon('plus')} ${t('launchFree')}
             </button>
-            <button onclick="openMerchantPanel('shop_saif')" class="btn btn-outline btn-lg">
+            <button onclick="openMerchantPanel('shop_saif', true)" class="btn btn-outline btn-lg">
               ${icon('store')} ${t('viewDemo')}
             </button>
           </div>
@@ -2474,9 +2513,9 @@ function renderMarketplace() {
             <h4 class="footer-heading">${state.lang === 'en' ? 'Merchant Tools' : 'মার্চেন্ট টুলস'}</h4>
             <ul class="footer-links">
               <li><button onclick="openFunnel('p1')">${state.lang === 'en' ? '1-Page Ad Funnel' : '১-পেজ ল্যান্ডিং ফানেল'}</button></li>
-              <li><button onclick="openMerchantPanel('shop_saif'); ui.merchantTab='incomplete'; render();">${state.lang === 'en' ? 'Incomplete Recovery' : 'ইনকমপ্লিট রিকভারি'}</button></li>
-              <li><button onclick="openMerchantPanel('shop_saif'); ui.merchantTab='orders'; render();">${state.lang === 'en' ? 'Fraud Ratio Checker' : 'ফ্রড রেশিও চেকার'}</button></li>
-              <li><button onclick="openMerchantPanel('shop_saif'); ui.merchantTab='orders'; render();">${state.lang === 'en' ? 'Courier Dispatch' : 'কুরিয়ার ইন্টিগ্রেশন'}</button></li>
+              <li><button onclick="openMerchantPanel('shop_saif', true); ui.merchantTab='incomplete'; render();">${state.lang === 'en' ? 'Incomplete Recovery' : 'ইনকমপ্লিট রিকভারি'}</button></li>
+              <li><button onclick="openMerchantPanel('shop_saif', true); ui.merchantTab='orders'; render();">${state.lang === 'en' ? 'Fraud Ratio Checker' : 'ফ্রড রেশিও চেকার'}</button></li>
+              <li><button onclick="openMerchantPanel('shop_saif', true); ui.merchantTab='orders'; render();">${state.lang === 'en' ? 'Courier Dispatch' : 'কুরিয়ার ইন্টিগ্রেশন'}</button></li>
             </ul>
           </div>
           <div>
@@ -2953,7 +2992,87 @@ async function submitFunnelOrder(e, productId) {
 
 /* ----------------- VIEW 4: MERCHANT DASHBOARD ----------------- */
 function renderMerchantDashboard() {
-  const shop = state.shops.find(s => s.id === ui.merchantShopId) || state.shops[0];
+  const isAdmin = isSuperAdmin();
+  let visibleShops = [];
+  if (isAdmin) {
+    visibleShops = state.shops;
+  } else if (ui.user) {
+    visibleShops = state.shops.filter(s => s.ownerUid === ui.user.uid);
+    if (!visibleShops.length && ui.merchantDemoMode) {
+      visibleShops = state.shops.filter(s => s.id === 'shop_saif' && !s.ownerUid);
+    }
+  } else if (ui.merchantDemoMode) {
+    visibleShops = state.shops.filter(s => s.id === 'shop_saif' && !s.ownerUid);
+  }
+
+  if (!ui.user && !isAdmin && !ui.merchantDemoMode) {
+    return `
+      <header class="site-header">
+        <div class="container flex-between" style="min-height:64px; padding:10px 0;">
+          <button onclick="goMarketplace()" class="btn btn-outline btn-sm">${icon('arrowLeft')} ${state.lang === 'en' ? 'Marketplace' : 'মার্কেটপ্লেস'}</button>
+          <button onclick="toggleLang()" class="btn btn-outline btn-sm">${state.lang === 'bn' ? 'EN' : 'বাংলা'}</button>
+        </div>
+      </header>
+      <main class="container" style="flex:1; display:flex; align-items:center; justify-content:center; padding:36px 20px;">
+        <div class="surface-card" style="max-width:480px; width:100%; text-align:center; padding:32px 26px;">
+          <div style="width:56px; height:56px; border-radius:16px; background:var(--brand-soft); color:var(--brand-primary); display:flex; align-items:center; justify-content:center; margin:0 auto 14px;">${icon('lock')}</div>
+          <h2 style="margin:0 0 8px; font-size:21px; font-weight:800;">${state.lang === 'en' ? 'Merchant Workspace Login' : 'মার্চেন্ট প্যানেল লগইন'}</h2>
+          <p style="margin:0 0 22px; font-size:13.5px; color:var(--ink-secondary); line-height:1.6;">
+            ${state.lang === 'en'
+              ? 'Sign in with your own email & password (or Google) to access only your stores, products, and customer orders.'
+              : 'প্রতিটি দোকানদার নিজের আলাদা ইমেইল ও পাসওয়ার্ড (অথবা Google) দিয়ে লগইন করে কেবল নিজের দোকান, পণ্য ও ক্রেতাদের অর্ডার দেখতে পারবেন।'}
+          </p>
+          <div style="display:flex; flex-direction:column; gap:10px;">
+            <button onclick="openAuthModal('login', 'merchant')" class="btn btn-primary btn-lg" style="width:100%;">
+              ${icon('lock')} ${state.lang === 'en' ? 'Sign In (Email / Google)' : 'লগইন করুন (ইমেইল / Google)'}
+            </button>
+            <button onclick="openAuthModal('signup', 'newShop')" class="btn btn-outline btn-lg" style="width:100%;">
+              ${icon('plus')} ${state.lang === 'en' ? 'New Merchant? Create Account & Store' : 'নতুন দোকানদার? অ্যাকাউন্ট ও দোকান খুলুন'}
+            </button>
+            <button onclick="openMerchantPanel('shop_saif', true)" class="btn btn-ghost btn-sm" style="margin-top:4px; justify-content:center;">
+              ${icon('store')} ${state.lang === 'en' ? 'Preview Demo Dashboard (Read-only)' : 'ডেমো ড্যাশবোর্ড প্রিভিউ দেখুন'}
+            </button>
+          </div>
+        </div>
+      </main>
+    `;
+  }
+
+  if (ui.user && !isAdmin && !visibleShops.length) {
+    return `
+      <header class="site-header">
+        <div class="container flex-between" style="min-height:64px; padding:10px 0;">
+          <button onclick="goMarketplace()" class="btn btn-outline btn-sm">${icon('arrowLeft')} ${state.lang === 'en' ? 'Marketplace' : 'মার্কেটপ্লেস'}</button>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span class="pill-tag tag-success">${esc(ui.user.displayName)}</span>
+            <button onclick="logoutUser()" class="btn btn-outline btn-sm">${state.lang === 'en' ? 'Logout' : 'লগআউট'}</button>
+            <button onclick="toggleLang()" class="btn btn-outline btn-sm">${state.lang === 'bn' ? 'EN' : 'বাংলা'}</button>
+          </div>
+        </div>
+      </header>
+      <main class="container" style="flex:1; display:flex; align-items:center; justify-content:center; padding:36px 20px;">
+        <div class="surface-card" style="max-width:480px; width:100%; text-align:center; padding:32px 26px;">
+          <div style="width:56px; height:56px; border-radius:16px; background:var(--brand-soft); color:var(--brand-primary); display:flex; align-items:center; justify-content:center; margin:0 auto 14px;">${icon('store')}</div>
+          <h2 style="margin:0 0 8px; font-size:21px; font-weight:800;">${state.lang === 'en' ? `Welcome, ${esc(ui.user.displayName)}!` : `স্বাগতম, ${esc(ui.user.displayName)}!`}</h2>
+          <p style="margin:0 0 22px; font-size:13.5px; color:var(--ink-secondary); line-height:1.6;">
+            ${state.lang === 'en'
+              ? 'You have no store under this account yet. Create your own branded store in 2 minutes.'
+              : `আপনার অ্যাকাউন্টের (${esc(ui.user.email || ui.user.displayName)}) অধীনে এখনো কোনো দোকান খোলা হয়নি।`}
+          </p>
+          <div style="display:flex; flex-direction:column; gap:10px;">
+            <button onclick="openNewShopModal()" class="btn btn-primary btn-lg" style="width:100%;">
+              ${icon('plus')} ${state.lang === 'en' ? 'Create My First Store' : 'আমার প্রথম দোকান খুলুন'}
+            </button>
+            <button onclick="openMerchantPanel('shop_saif', true)" class="btn btn-ghost btn-sm" style="justify-content:center;">
+              ${icon('external')} ${state.lang === 'en' ? 'View Demo Store Instead' : 'ডেমো দোকান প্রিভিউ দেখুন'}
+            </button>
+          </div>
+        </div>
+      </main>
+    `;
+  }
+
+  const shop = visibleShops.find(s => s.id === ui.merchantShopId) || visibleShops[0];
   ui.merchantShopId = shop.id;
 
   const shopOrders = state.orders.filter(o => o.shopId === shop.id);
@@ -2980,15 +3099,16 @@ function renderMerchantDashboard() {
         <div style="display:flex; align-items:center; gap:10px;">
           <button onclick="goMarketplace()" class="btn btn-outline btn-sm">${icon('arrowLeft')} ${state.lang === 'en' ? 'Marketplace' : 'মার্কেটপ্লেস'}</button>
           <select onchange="ui.merchantShopId=this.value; render();" class="select-ctrl" style="background:var(--brand-soft); border-color:var(--brand-soft-border); color:var(--brand-primary);">
-            ${state.shops.map(s => `<option value="${esc(s.id)}" ${s.id === shop.id ? 'selected' : ''}>${s.ownerUid && ui.user && s.ownerUid === ui.user.uid ? '★ ' : ''}${esc(s.name)}</option>`).join('')}
+            ${visibleShops.map(s => `<option value="${esc(s.id)}" ${s.id === shop.id ? 'selected' : ''}>${s.ownerUid && ui.user && s.ownerUid === ui.user.uid ? '★ ' : ''}${esc(s.name)}</option>`).join('')}
           </select>
         </div>
         <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
           ${ui.user ? `
             <span class="pill-tag tag-success" title="${esc(ui.user.email)}">${esc(ui.user.displayName)}</span>
+            <button onclick="openNewShopModal()" class="btn btn-soft btn-sm">${icon('plus')} ${state.lang === 'en' ? 'New Shop' : 'নতুন দোকান'}</button>
             <button onclick="logoutUser()" class="btn btn-outline btn-sm">${state.lang === 'en' ? 'Logout' : 'লগআউট'}</button>
           ` : `
-            <button onclick="openAuthModal()" class="btn btn-primary btn-sm">${icon('lock')} ${state.lang === 'en' ? 'Merchant Sign In' : 'মার্চেন্ট লগইন'}</button>
+            <button onclick="openAuthModal('login', 'merchant')" class="btn btn-primary btn-sm">${icon('lock')} ${state.lang === 'en' ? 'Merchant Sign In' : 'মার্চেন্ট লগইন'}</button>
           `}
           <button onclick="toggleLang()" class="btn btn-outline btn-sm">${state.lang === 'bn' ? 'EN' : 'বাংলা'}</button>
           <span class="pill-tag ${shop.kycStatus === 'verified' ? 'tag-success' : 'tag-warning'}">
@@ -3000,6 +3120,12 @@ function renderMerchantDashboard() {
     </header>
 
     <div class="container" style="flex:1;">
+      ${!ui.user && !isAdmin && ui.merchantDemoMode ? `
+        <div style="margin-top:16px; padding:12px 16px; border-radius:var(--radius-md); background:var(--warning-soft); border:1px solid var(--warning-border); display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; font-size:13px;">
+          <span><strong>${state.lang === 'en' ? 'Demo Preview Mode:' : 'ডেমো প্রিভিউ মোড:'}</strong> ${state.lang === 'en' ? 'Viewing sample demo store only. Sign in with your own ID & password to create and manage your own shop privately.' : 'এখানে শুধু স্যাম্পল ডেমো দোকান দেখানো হচ্ছে। আপনার নিজের দোকানের জন্য আলাদা আইডি-পাসওয়ার্ড দিয়ে লগইন করুন।'}</span>
+          <button onclick="openAuthModal('signup', 'newShop')" class="btn btn-primary btn-sm">${icon('lock')} ${state.lang === 'en' ? 'Sign In / Create Account' : 'লগইন / অ্যাকাউন্ট খুলুন'}</button>
+        </div>
+      ` : ''}
       <div class="saas-layout">
         <!-- Sidebar Navigation -->
         <aside class="saas-sidebar">
@@ -3767,8 +3893,9 @@ function closeModal() {
   document.getElementById('modal-root').classList.remove('open');
 }
 
-function openAuthModal(mode = ui.authMode || 'login') {
+function openAuthModal(mode = ui.authMode || 'login', nextAction = undefined) {
   ui.authMode = mode;
+  if (nextAction !== undefined) ui.pendingAfterAuth = nextAction;
   const isSignup = mode === 'signup';
   showModal(`
     <div class="flex-between" style="margin-bottom:14px;">
@@ -3806,6 +3933,19 @@ function openAuthModal(mode = ui.authMode || 'login') {
   `);
 }
 
+function handlePostAuthRedirect() {
+  const next = ui.pendingAfterAuth;
+  ui.pendingAfterAuth = null;
+  ui.merchantDemoMode = false;
+  if (next === 'newShop') {
+    openNewShopModal();
+  } else if (next === 'merchant' || ui.view === 'merchant') {
+    openMerchantPanel();
+  } else {
+    render();
+  }
+}
+
 function formatAuthErr(err) {
   const code = err?.code || '';
   if (code === 'auth/email-already-in-use') return state.lang === 'en' ? 'This email is already registered.' : 'এই ইমেইলটি আগে থেকেই রেজিস্টার্ড!';
@@ -3820,10 +3960,17 @@ async function loginWithGoogle() {
   if (!fbCtx.auth || !fbCtx.modAuth) return toast(state.lang === 'en' ? 'Cloud login unavailable offline' : 'অফলাইনে ক্লাউড লগইন পাওয়া যায়নি', 'error');
   try {
     const provider = new fbCtx.modAuth.GoogleAuthProvider();
-    await fbCtx.modAuth.signInWithPopup(fbCtx.auth, provider);
+    const cred = await fbCtx.modAuth.signInWithPopup(fbCtx.auth, provider);
+    if (cred?.user) {
+      ui.user = {
+        uid: cred.user.uid,
+        email: cred.user.email || '',
+        displayName: cred.user.displayName || (cred.user.email ? cred.user.email.split('@')[0] : 'Merchant')
+      };
+    }
     closeModal();
     toast(state.lang === 'en' ? 'Signed in with Google!' : 'Google দিয়ে লগইন সফল হয়েছে!', 'success');
-    render();
+    handlePostAuthRedirect();
   } catch (err) {
     toast(formatAuthErr(err), 'error');
   }
@@ -3837,11 +3984,19 @@ async function submitEmailAuth(e, isSignup) {
   const btn = document.getElementById('auth-submit-btn');
   if (btn) btn.disabled = true;
   try {
-    if (isSignup) await fbCtx.modAuth.createUserWithEmailAndPassword(fbCtx.auth, email, pass);
-    else await fbCtx.modAuth.signInWithEmailAndPassword(fbCtx.auth, email, pass);
+    const cred = isSignup
+      ? await fbCtx.modAuth.createUserWithEmailAndPassword(fbCtx.auth, email, pass)
+      : await fbCtx.modAuth.signInWithEmailAndPassword(fbCtx.auth, email, pass);
+    if (cred?.user) {
+      ui.user = {
+        uid: cred.user.uid,
+        email: cred.user.email || '',
+        displayName: cred.user.displayName || (cred.user.email ? cred.user.email.split('@')[0] : 'Merchant')
+      };
+    }
     closeModal();
     toast(isSignup ? (state.lang === 'en' ? 'Account created!' : 'অ্যাকাউন্ট তৈরি ও লগইন সফল!') : (state.lang === 'en' ? 'Signed in!' : 'লগইন সফল হয়েছে!'), 'success');
-    render();
+    handlePostAuthRedirect();
   } catch (err) {
     if (btn) btn.disabled = false;
     toast(formatAuthErr(err), 'error');
@@ -3853,6 +4008,10 @@ async function logoutUser() {
     try { await fbCtx.modAuth.signOut(fbCtx.auth); } catch (e) {}
   }
   ui.user = null;
+  ui.merchantDemoMode = false;
+  ui.verifiedAdminPin = '';
+  ui.pendingAfterAuth = null;
+  if (ui.view === 'admin') ui.view = 'marketplace';
   toast(state.lang === 'en' ? 'Logged out' : 'লগআউট সম্পন্ন হয়েছে', 'info');
   render();
 }
@@ -3906,11 +4065,21 @@ function openProductQuickView(productId, mode = 'market') {
 }
 
 function openNewShopModal(defaultPlan = 'Business') {
+  if (ui.firebaseConnected && !ui.user && !isSuperAdmin()) {
+    toast(state.lang === 'en' ? 'Please sign in or create an account first to launch your shop' : 'নতুন দোকান খুলতে প্রথমে আপনার ইমেইল-পাসওয়ার্ড বা Google দিয়ে লগইন করুন', 'info');
+    openAuthModal('signup', 'newShop');
+    return;
+  }
   showModal(`
-    <div class="flex-between" style="margin-bottom:16px;">
+    <div class="flex-between" style="margin-bottom:14px;">
       <h3 style="margin:0; font-size:18px; font-weight:800;">${state.lang === 'en' ? 'Launch Your Store in 2 Minutes' : '২ মিনিটে নতুন দোকান খুলুন'}</h3>
       <button onclick="closeModal()" style="font-size:18px; color:var(--ink-muted);">✕</button>
     </div>
+    ${ui.user ? `
+      <div style="padding:8px 12px; border-radius:var(--radius-sm); background:var(--success-soft); border:1px solid var(--success-border); font-size:12px; margin-bottom:12px; color:#065F46;">
+        ${icon('check')} <strong>${state.lang === 'en' ? 'Store Owner:' : 'দোকানের মালিক অ্যাকাউন্ট:'}</strong> ${esc(ui.user.email || ui.user.displayName)}
+      </div>
+    ` : ''}
     <form onsubmit="createNewShop(event)" style="display:flex; flex-direction:column; gap:12px;">
       <div>
         <label class="field-label">${state.lang === 'en' ? 'Store Name *' : 'দোকানের নাম *'}</label>
@@ -4007,6 +4176,13 @@ async function runOrderTrack() {
     try {
       const apiOrder = await api('GET', '/api/orders/track/' + encodeURIComponent(qRaw));
       if (apiOrder && apiOrder.id) matches = [apiOrder];
+    } catch (e) {}
+  }
+
+  if (!matches.length && ui.firebaseConnected && fbCtx.db && fbCtx.modStore) {
+    try {
+      const snap = await fbCtx.modStore.getDoc(fbCtx.modStore.doc(fbCtx.db, 'orders', q));
+      if (snap.exists()) matches = [snap.data()];
     } catch (e) {}
   }
 
@@ -4110,10 +4286,17 @@ function openCourierModal(orderId) {
   `);
 }
 
+function requireShopAccess(shopId) {
+  if (canManageShop(shopId)) return true;
+  toast(state.lang === 'en' ? 'Sign in as this store owner to make changes' : 'পরিবর্তন করতে অনুগ্রহ করে এই দোকানের মালিক অ্যাকাউন্টে লগইন করুন', 'error');
+  return false;
+}
+
 async function confirmCourierBooking(orderId) {
   const o = state.orders.find(x => x.id === orderId);
   const courier = document.getElementById('cr-name').value;
   if (!o) return;
+  if (!requireShopAccess(o.shopId)) return;
   if (ui.apiConnected) {
     try {
       const updated = await api('PATCH', `/api/orders/${orderId}`, { courier });
@@ -4218,6 +4401,7 @@ function handleProductImageUpload(evt) {
 
 async function saveProductForm(e, shopId, productId) {
   e.preventDefault();
+  if (!requireShopAccess(shopId)) return;
   const price = Number(document.getElementById('pf-price').value);
   const rawOld = Number(document.getElementById('pf-oldprice')?.value || 0);
   const name = document.getElementById('pf-name').value.trim();
@@ -4271,7 +4455,7 @@ async function saveProductForm(e, shopId, productId) {
 /* ----------------- MERCHANT & ADMIN ACTIONS ----------------- */
 async function toggleShopMarketplace(shopId, val) {
   const s = state.shops.find(x => x.id === shopId);
-  if (!s) return;
+  if (!s || !requireShopAccess(shopId)) return;
   if (ui.apiConnected) {
     try {
       const updated = await api('PATCH', `/api/shops/${shopId}`, { showInMarketplace: val });
@@ -4288,7 +4472,7 @@ async function toggleShopMarketplace(shopId, val) {
 
 async function convertIncompleteToOrder(incId) {
   const inc = state.incompleteOrders.find(i => i.id === incId);
-  if (!inc) return;
+  if (!inc || !requireShopAccess(inc.shopId)) return;
   if (ui.apiConnected) {
     try {
       const order = await api('POST', `/api/incomplete/${incId}/convert`, {});
@@ -4320,6 +4504,8 @@ async function convertIncompleteToOrder(incId) {
 }
 
 async function deleteIncomplete(incId) {
+  const inc = state.incompleteOrders.find(i => i.id === incId);
+  if (inc && !requireShopAccess(inc.shopId)) return;
   if (ui.apiConnected) {
     try { await api('DELETE', `/api/incomplete/${incId}`); }
     catch (err) { return toast(err.message, 'error'); }
@@ -4332,7 +4518,7 @@ async function deleteIncomplete(incId) {
 
 async function updateOrderStatus(orderId, status) {
   const o = state.orders.find(x => x.id === orderId);
-  if (!o) return;
+  if (!o || !requireShopAccess(o.shopId)) return;
   if (ui.apiConnected) {
     try {
       const updated = await api('PATCH', `/api/orders/${orderId}`, { status });
@@ -4349,6 +4535,7 @@ async function updateOrderStatus(orderId, status) {
 
 async function deleteProduct(productId) {
   const prod = state.products.find(p => p.id === productId);
+  if (!prod || !requireShopAccess(prod.shopId)) return;
   const msg = state.lang === 'en'
     ? `Delete "${prod?.name || 'this product'}"?`
     : `"${prod?.name || 'এই পণ্যটি'}" ডিলিট করতে চান?`;
@@ -4366,7 +4553,7 @@ async function deleteProduct(productId) {
 
 async function updateFunnelHeadline(productId, val) {
   const p = state.products.find(x => x.id === productId);
-  if (!p) return;
+  if (!p || !requireShopAccess(p.shopId)) return;
   if (ui.apiConnected) {
     try {
       const updated = await api('PUT', `/api/products/${productId}`, { funnelHeadline: val });
@@ -4383,7 +4570,7 @@ async function updateFunnelHeadline(productId, val) {
 async function saveShopSettings(e, shopId) {
   e.preventDefault();
   const s = state.shops.find(x => x.id === shopId);
-  if (!s) return;
+  if (!s || !requireShopAccess(shopId)) return;
   const payload = {
     name: document.getElementById('s-name').value.trim(),
     slug: document.getElementById('s-slug').value.trim().toLowerCase().replace(/[^a-z0-9-]/g, '') || s.slug,
@@ -4416,6 +4603,7 @@ async function saveShopSettings(e, shopId) {
 async function submitBillingPayment(e, shopId) {
   e.preventDefault();
   const s = state.shops.find(x => x.id === shopId);
+  if (!s || !requireShopAccess(shopId)) return;
   const [plan, amount] = document.getElementById('b-plan').value.split('|');
   const method = document.getElementById('b-method').value;
   const trxId = document.getElementById('b-trx').value.trim();
