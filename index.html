@@ -6,7 +6,7 @@
   <title>Smart Shop BD (smartshopbds.com) — অনলাইন শপ ও মার্কেটপ্লেস বাংলাদেশ</title>
   <meta name="description" content="Smart Shop BD — ২ মিনিটে আপনার নিজের অনলাইন শপ ও ১-পেজ ফানেল তৈরি করুন। ৬৪ জেলায় ডেলিভারি, বিকাশ/নগদ পেমেন্ট, ইনকমপ্লিট অর্ডার রিকভারি ও কুরিয়ার ফ্রড প্রোটেকশন।" />
   <meta name="robots" content="index, follow" />
-  <meta name="theme-color" content="#0A4DA2" />
+  <meta name="theme-color" content="#0F3D91" />
   <link rel="canonical" href="https://smartshopbds.com/" />
   <script type="application/ld+json">
   {
@@ -57,9 +57,12 @@
       --border-hairline: #E2E8F0;
       --border-strong: #CBD5E1;
 
-      --brand-primary: #1D4ED8;
-      --brand-primary-hover: #1E40AF;
-      --brand-accent: #0EA5E9;
+      --brand-primary: #1E40AF;
+      --brand-primary-hover: #1E3A8A;
+      --brand-accent: #F97316;
+      --brand-orange: #EA580C;
+      --brand-orange-soft: #FFF7ED;
+      --brand-orange-border: #FED7AA;
       --brand-soft: #EFF6FF;
       --brand-soft-border: #BFDBFE;
 
@@ -133,12 +136,12 @@
 
     /* Announcement Bar */
     .top-bar {
-      background: linear-gradient(90deg, #0F172A 0%, #0C4A6E 50%, #0F172A 100%);
+      background: linear-gradient(90deg, #0B1B3B 0%, #1E3A8A 50%, #0F172A 100%);
       color: #F1F5F9;
       font-size: 12px;
       font-weight: 500;
       padding: 8px 0;
-      border-bottom: 1px solid rgba(255,255,255,0.08);
+      border-bottom: 2px solid rgba(249, 115, 22, 0.72);
     }
     .top-bar-inner {
       display: flex;
@@ -159,7 +162,7 @@
       gap: 6px;
       color: #E2E8F0;
     }
-    .top-bar-item svg { color: #34D399; }
+    .top-bar-item svg { color: #FB923C; }
 
     /* Sticky Header */
     .site-header {
@@ -191,7 +194,7 @@
       width: 40px;
       height: 40px;
       border-radius: 11px;
-      background: linear-gradient(135deg, #1D4ED8 0%, #0EA5E9 100%);
+      background: linear-gradient(135deg, #1E40AF 0%, #2563EB 55%, #F97316 100%);
       color: #FFFFFF;
       display: flex;
       align-items: center;
@@ -200,7 +203,7 @@
       font-weight: 800;
       font-size: 16px;
       letter-spacing: -0.03em;
-      box-shadow: 0 4px 12px rgba(29, 78, 216, 0.28);
+      box-shadow: 0 4px 12px rgba(30, 64, 175, 0.28);
     }
     .brand-title {
       font-family: var(--font-display);
@@ -210,7 +213,7 @@
       color: var(--ink-primary);
       line-height: 1.15;
     }
-    .brand-title span { color: var(--brand-primary); }
+    .brand-title span { color: #EA580C; }
     .brand-sub {
       font-size: 11.5px;
       color: var(--ink-muted);
@@ -245,8 +248,8 @@
     }
     .search-input:focus {
       background: #FFFFFF;
-      border-color: var(--brand-accent);
-      box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.14);
+      border-color: var(--brand-primary);
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.14);
     }
 
     .header-actions {
@@ -273,15 +276,16 @@
     .btn-sm { padding: 7px 12px; font-size: 12.5px; border-radius: var(--radius-sm); }
     .btn-lg { padding: 13px 22px; font-size: 14.5px; border-radius: var(--radius-md); }
     .btn-primary {
-      background: linear-gradient(135deg, #1D4ED8 0%, #0284C7 100%);
+      background: linear-gradient(135deg, #1E40AF 0%, #2563EB 100%);
       color: #FFFFFF;
-      box-shadow: 0 4px 12px rgba(29, 78, 216, 0.26);
+      box-shadow: 0 4px 12px rgba(30, 64, 175, 0.28);
     }
     .btn-primary:hover { filter: brightness(1.06); transform: translateY(-1px); }
     .btn-accent {
-      background: linear-gradient(135deg, #F97316 0%, #E11D48 100%);
+      background: linear-gradient(135deg, #F97316 0%, #EA580C 100%);
       color: #FFFFFF;
-      box-shadow: 0 4px 12px rgba(225, 29, 72, 0.24);
+      text-shadow: 0 1px 1px rgba(124, 45, 18, 0.28);
+      box-shadow: 0 4px 14px rgba(234, 88, 12, 0.30);
     }
     .btn-accent:hover { filter: brightness(1.06); transform: translateY(-1px); }
     .btn-dark {
@@ -335,8 +339,8 @@
     /* Hero Section */
     .hero-section {
       background:
-        radial-gradient(circle at 88% 12%, rgba(14, 165, 233, 0.13) 0%, transparent 45%),
-        radial-gradient(circle at 10% 18%, rgba(29, 78, 216, 0.09) 0%, transparent 42%),
+        radial-gradient(circle at 88% 12%, rgba(249, 115, 22, 0.12) 0%, transparent 45%),
+        radial-gradient(circle at 10% 18%, rgba(30, 64, 175, 0.10) 0%, transparent 42%),
         linear-gradient(180deg, #F8FAFC 0%, #FFFFFF 100%);
       border-bottom: 1px solid var(--border-hairline);
       padding: 44px 0 48px;
@@ -362,7 +366,7 @@
       content: '';
       width: 20px;
       height: 2.5px;
-      background: linear-gradient(90deg, #1D4ED8, #0EA5E9);
+      background: linear-gradient(90deg, #1E40AF, #F97316);
       display: inline-block;
       border-radius: 2px;
     }
@@ -417,7 +421,7 @@
       overflow: hidden;
     }
     .preview-chrome {
-      background: linear-gradient(90deg, #0F172A 0%, #0C4A6E 100%);
+      background: linear-gradient(90deg, #0B1B3B 0%, #1E3A8A 100%);
       padding: 12px 16px;
       display: flex;
       align-items: center;
@@ -565,10 +569,10 @@
     }
     .filter-pill:hover { border-color: var(--border-strong); color: var(--ink-primary); }
     .filter-pill.active {
-      background: linear-gradient(135deg, #1D4ED8 0%, #0284C7 100%);
-      border-color: #1D4ED8;
+      background: linear-gradient(135deg, #1E40AF 0%, #2563EB 100%);
+      border-color: #1E40AF;
       color: #FFFFFF;
-      box-shadow: 0 3px 10px rgba(29, 78, 216, 0.22);
+      box-shadow: 0 3px 10px rgba(30, 64, 175, 0.24);
     }
     .select-ctrl {
       height: 36px;
@@ -643,8 +647,10 @@
       position: absolute;
       top: 10px;
       right: 10px;
-      background: var(--danger);
+      background: linear-gradient(135deg, #F97316 0%, #EA580C 100%);
       color: #FFFFFF;
+      text-shadow: 0 1px 1px rgba(124, 45, 18, 0.25);
+      box-shadow: 0 2px 6px rgba(234, 88, 12, 0.32);
       padding: 4px 8px;
       border-radius: var(--radius-full);
       font-size: 11px;
@@ -825,18 +831,20 @@
       border-color: #A7F3D0;
     }
     .plan-card.popular {
-      background: linear-gradient(180deg, #EFF6FF 0%, #FFFFFF 45%);
-      border-color: var(--brand-primary);
+      background: linear-gradient(180deg, #EFF6FF 0%, #FFF7ED 16%, #FFFFFF 54%);
+      border-color: #EA580C;
       border-width: 1.5px;
-      box-shadow: 0 14px 32px -12px rgba(29, 78, 216, 0.2);
+      box-shadow: 0 16px 34px -12px rgba(234, 88, 12, 0.22);
     }
     .plan-badge {
       font-size: 11px;
       font-weight: 700;
       padding: 3px 10px;
       border-radius: var(--radius-full);
-      background: var(--brand-primary);
+      background: linear-gradient(135deg, #F97316 0%, #EA580C 100%);
       color: #FFFFFF;
+      text-shadow: 0 1px 1px rgba(124, 45, 18, 0.25);
+      box-shadow: 0 2px 6px rgba(234, 88, 12, 0.28);
       white-space: nowrap;
     }
     .plan-badge.free {
@@ -988,7 +996,7 @@
 
     /* Funnel Page */
     .funnel-hero-banner {
-      background: linear-gradient(135deg, #0F172A 0%, #0C4A6E 55%, #0F766E 100%);
+      background: linear-gradient(135deg, #0B1B3B 0%, #1E3A8A 58%, #1D4ED8 100%);
       color: #FFFFFF;
       border-radius: var(--radius-lg);
       padding: 26px;
@@ -1012,10 +1020,10 @@
     /* Footer */
     .site-footer {
       margin-top: auto;
-      background: #0B1220;
+      background: #0B1528;
       color: #CBD5E1;
       padding: 48px 0 28px;
-      border-top: 1px solid #1E293B;
+      border-top: 2px solid rgba(249, 115, 22, 0.55);
     }
     .footer-grid {
       display: grid;
@@ -2539,14 +2547,14 @@ function checkShopProductLimit(shopId) {
 }
 
 function getShopLink(slug) {
-  const base = window.location.origin === 'null' ? 'https://smartshop.bd' : window.location.origin;
+  const base = window.location.origin === 'null' ? 'https://smartshopbds.com' : window.location.origin;
   if (ui.apiConnected) return `${base}/${slug}`;
   const path = window.location.pathname && window.location.pathname !== 'blank' ? window.location.pathname : '/';
   return `${base}${path}?shop=${slug}`;
 }
 
 function getFunnelLink(productId) {
-  const base = window.location.origin === 'null' ? 'https://smartshop.bd' : window.location.origin;
+  const base = window.location.origin === 'null' ? 'https://smartshopbds.com' : window.location.origin;
   const path = ui.apiConnected ? '/' : (window.location.pathname && window.location.pathname !== 'blank' ? window.location.pathname : '/');
   return `${base}${path}?funnel=${productId}`;
 }
@@ -3092,7 +3100,7 @@ function renderMarketplace() {
     </header>
 
     ${!ui.isStandaloneApp && !ui.installBannerDismissed ? `
-      <div style="background:#EFF6FF; border-bottom:1px solid #DBEAFE; padding:6px 0;">
+      <div style="background:linear-gradient(90deg, #EFF6FF 0%, #FFF7ED 100%); border-bottom:1px solid #FED7AA; padding:6px 0;">
         <div class="container" style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
           <div style="display:flex; align-items:center; gap:8px; font-size:12px; color:var(--ink-primary); min-width:0;">
             <img src="icon-192.png" alt="SS" style="width:22px; height:22px; border-radius:6px; flex-shrink:0;" onerror="this.style.display='none'" />
@@ -3114,7 +3122,7 @@ function renderMarketplace() {
           <h1 class="hero-h1">${t('heroTitle')}</h1>
           <p class="hero-lead">${t('heroDesc')}</p>
           <div class="hero-cta-row">
-            <button onclick="openNewShopModal('Free Trial')" class="btn btn-primary btn-lg">
+            <button onclick="openNewShopModal('Free Trial')" class="btn btn-accent btn-lg">
               ${icon('plus')} ${state.lang === 'en' ? 'Start 1-Month Free Trial' : '১ মাস ফ্রি দোকান খুলুন'}
             </button>
             <button onclick="openMerchantPanel('shop_saif', true)" class="btn btn-outline btn-lg">
@@ -3141,7 +3149,7 @@ function renderMarketplace() {
         <div class="hero-preview-card">
           <div class="preview-chrome">
             <div class="chrome-dots"><span></span><span></span><span></span></div>
-            <div class="chrome-url">smartshop.bd/saif-shop</div>
+            <div class="chrome-url">smartshopbds.com/saif-shop</div>
             <span class="pill-tag tag-success">${icon('check')} Live</span>
           </div>
           <div class="preview-body">
@@ -3267,7 +3275,7 @@ function renderMarketplace() {
               </p>
             </div>
             <div style="display:flex; gap:10px; flex-wrap:wrap;">
-              <button onclick="openNewShopModal('Free Trial')" class="btn btn-primary btn-lg">${icon('plus')} ${state.lang === 'en' ? 'Open 1-Month Free Store' : '১ মাস ফ্রি দোকান খুলুন'}</button>
+              <button onclick="openNewShopModal('Free Trial')" class="btn btn-accent btn-lg">${icon('plus')} ${state.lang === 'en' ? 'Open 1-Month Free Store' : '১ মাস ফ্রি দোকান খুলুন'}</button>
               <button onclick="openMerchantPanel()" class="btn btn-outline btn-lg">${icon('store')} ${t('merchantPanel')}</button>
             </div>
           </div>
@@ -3376,7 +3384,7 @@ function renderMarketplace() {
                     <ul class="plan-features">
                       ${pl.feats.map(f => `<li>${icon('check')}<span>${f}</span></li>`).join('')}
                     </ul>
-                    <button onclick="openNewShopModal('${pl.name}')" class="btn ${pl.trial ? 'btn-success' : (pl.pop ? 'btn-primary' : 'btn-dark')}" style="width:100%;">
+                    <button onclick="openNewShopModal('${pl.name}')" class="btn ${pl.trial ? 'btn-success' : (pl.pop ? 'btn-accent' : 'btn-dark')}" style="width:100%;">
                       ${pl.trial
                         ? (state.lang === 'en' ? 'Start 1-Month Free' : '১ মাস ফ্রি শুরু করুন')
                         : (state.lang === 'en' ? `Pay & Start ${pl.name}` : 'পেমেন্ট করে শুরু করুন')}
