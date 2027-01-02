@@ -2533,6 +2533,163 @@ function getFunnelLink(productId) {
   return `${base}${path}?funnel=${productId}`;
 }
 
+function getPublicShareBasePath() {
+  const host = (window.location.hostname || '').toLowerCase();
+  if (!host || host === 'localhost' || host === '127.0.0.1' || window.location.origin === 'null') {
+    return 'https://basudatta56-tech.github.io/smart-shop-bd/';
+  }
+  const path = window.location.pathname && window.location.pathname !== 'blank'
+    ? window.location.pathname.replace(/index\.html$/i, '')
+    : '/';
+  return `${window.location.origin}${path.endsWith('/') ? path : path + '/'}`;
+}
+
+function getPublicShopLongUrl(slug) {
+  return `${getPublicShareBasePath()}?shop=${encodeURIComponent(slug)}`;
+}
+
+function getPublicFunnelLongUrl(productId) {
+  return `${getPublicShareBasePath()}?funnel=${encodeURIComponent(productId)}`;
+}
+
+function getBestShopLink(shop) {
+  if (!shop) return getPublicShareBasePath();
+  return shop.shortLink || getShopLink(shop.slug);
+}
+
+function shortenUrlViaIsGdJsonp(longUrl, timeoutMs = 4500) {
+  return new Promise((resolve) => {
+    if (typeof document === 'undefined') { resolve(''); return; }
+    const cbName = `__ssShortCb_${Date.now()}_${Math.floor(Math.random() * 100000)}`;
+    let done = false;
+    const script = document.createElement('script');
+    const cleanup = () => {
+      try { delete window[cbName]; } catch (_) { window[cbName] = undefined; }
+      if (script.parentNode) script.parentNode.removeChild(script);
+    };
+    const timer = setTimeout(() => {
+      if (done) return;
+      done = true;
+      cleanup();
+      resolve('');
+    }, timeoutMs);
+    window[cbName] = (res) => {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      cleanup();
+      const url = res && typeof res.shorturl === 'string' ? res.shorturl.trim() : '';
+      resolve(/^https?:\/\/\S+/i.test(url) ? url : '');
+    };
+    script.onerror = () => {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      cleanup();
+      resolve('');
+    };
+    script.async = true;
+    script.src = `https://is.gd/create.php?format=json&callback=${cbName}&url=${encodeURIComponent(longUrl)}`;
+    document.head.appendChild(script);
+  });
+}
+
+async function shortenUrlExternally(longUrl) {
+  if (!longUrl || (typeof navigator !== 'undefined' && navigator.onLine === false)) return '';
+  try {
+    const isGdUrl = await shortenUrlViaIsGdJsonp(longUrl, 4500);
+    if (isGdUrl) return isGdUrl;
+  } catch (_) {}
+  const fallbacks = [
+    { url: `https://da.gd/s?url=${encodeURIComponent(longUrl)}`, check: /^https?:\/\/da\.gd\/\S+/i },
+    { url: `https://clck.ru/--?url=${encodeURIComponent(longUrl)}`, check: /^https?:\/\/clck\.ru\/\S+/i }
+  ];
+  for (const fb of fallbacks) {
+    try {
+      const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      const t = ctrl ? setTimeout(() => ctrl.abort(), 4500) : null;
+      const r = await fetch(fb.url, ctrl ? { signal: ctrl.signal } : undefined);
+      if (t) clearTimeout(t);
+      if (r.ok) {
+        const txt = (await r.text()).trim();
+        if (fb.check.test(txt)) return txt;
+      }
+    } catch (_) {}
+  }
+  return '';
+}
+
+window._shorteningShops = window._shorteningShops || new Set();
+window._shortLinkAttemptedShops = window._shortLinkAttemptedShops || new Set();
+
+async function generateAndSaveShopShortLink(shopId, manualClick = false) {
+  const shop = state.shops.find(s => s.id === shopId);
+  if (!shop) return '';
+  if (shop.shortLink && !manualClick) return shop.shortLink;
+  if (window._shorteningShops.has(shopId)) return shop.shortLink || '';
+  window._shorteningShops.add(shopId);
+  window._shortLinkAttemptedShops.add(shopId);
+  try {
+    if (manualClick) {
+      toast(state.lang === 'en' ? 'Creating short link...' : 'শর্ট লিংক তৈরি হচ্ছে...', 'info');
+    }
+    const shortUrl = await shortenUrlExternally(getPublicShopLongUrl(shop.slug));
+    if (shortUrl) {
+      shop.shortLink = shortUrl;
+      saveState();
+      if (typeof canPersistShopCloud === 'function' && canPersistShopCloud(shop)) {
+        try { await fbSaveDoc('shops', shop.id, shop); } catch (_) {}
+      }
+      if (manualClick) {
+        copyText(shortUrl, state.lang === 'en' ? 'Short link created & copied!' : 'নাম ছাড়া শর্ট লিংক তৈরি ও কপি হয়েছে!');
+      }
+      if (typeof render === 'function' && ui.view === 'merchant') render();
+      return shortUrl;
+    } else if (manualClick) {
+      toast(state.lang === 'en' ? 'Could not connect to link shortener. Try again.' : 'শর্ট লিংক সার্ভারে সংযোগ হয়নি, একটু পরে আবার চেষ্টা করুন।', 'error');
+    }
+  } finally {
+    window._shorteningShops.delete(shopId);
+  }
+  return shop.shortLink || '';
+}
+
+async function copyBestShopLink(shopId) {
+  const shop = state.shops.find(s => s.id === shopId);
+  if (!shop) return;
+  if (shop.shortLink) {
+    copyText(shop.shortLink, state.lang === 'en' ? 'Short store link copied!' : 'দোকানের শর্ট লিংক কপি হয়েছে!');
+    return;
+  }
+  const shortUrl = await generateAndSaveShopShortLink(shop.id, true);
+  if (!shortUrl) {
+    copyText(getShopLink(shop.slug), state.lang === 'en' ? 'Store link copied!' : 'পার্সোনাল স্টোর লিংক কপি হয়েছে!');
+  }
+}
+
+async function copyShortFunnelLink(productId) {
+  const p = state.products.find(x => x.id === productId);
+  if (!p) return;
+  if (p.shortFunnelLink) {
+    copyText(p.shortFunnelLink, state.lang === 'en' ? 'Short funnel link copied!' : 'শর্ট ফানেল লিংক কপি হয়েছে!');
+    return;
+  }
+  toast(state.lang === 'en' ? 'Creating short funnel link...' : 'শর্ট ফানেল লিংক তৈরি হচ্ছে...', 'info');
+  const shortUrl = await shortenUrlExternally(getPublicFunnelLongUrl(p.id));
+  if (shortUrl) {
+    p.shortFunnelLink = shortUrl;
+    saveState();
+    const shop = state.shops.find(s => s.id === p.shopId);
+    if (shop && typeof canPersistShopCloud === 'function' && canPersistShopCloud(shop)) {
+      try { await fbSaveDoc('products', p.id, p); } catch (_) {}
+    }
+    copyText(shortUrl, state.lang === 'en' ? 'Short funnel link copied!' : 'শর্ট ফানেল লিংক কপি হয়েছে!');
+    if (typeof render === 'function' && ui.view === 'merchant') render();
+  } else {
+    copyText(getFunnelLink(p.id), state.lang === 'en' ? 'Funnel link copied!' : '১-পেজ ল্যান্ডিং পেজ লিংক কপি হয়েছে!');
+  }
+}
+
 function copyText(text, msg = 'লিংক কপি হয়েছে!') {
   if (navigator.clipboard && navigator.clipboard.writeText) {
     navigator.clipboard.writeText(text).then(() => toast(msg, 'success')).catch(() => fallbackCopy(text, msg));
@@ -3346,7 +3503,7 @@ function renderStorefront() {
           <span style="color:var(--ink-muted);">${state.lang === 'en' ? 'Dhaka' : 'ঢাকা'}: ${formatBDT(shop.dhakaFee)} • ${state.lang === 'en' ? 'Outside' : 'ঢাকার বাইরে'}: ${formatBDT(shop.outsideFee)}</span>
         </div>
         <div style="display:flex; gap:8px;">
-          <button onclick="copyText(getShopLink('${esc(shop.slug)}'), 'দোকানের লিংক কপি হয়েছে!')" class="btn btn-outline btn-sm">${icon('copy')} ${state.lang === 'en' ? 'Share Store' : 'স্টোর লিংক'}</button>
+          <button onclick="copyBestShopLink('${esc(shop.id)}')" class="btn btn-outline btn-sm">${icon('copy')} ${state.lang === 'en' ? 'Share Store' : 'স্টোর লিংক'}</button>
           <button onclick="goMarketplace()" class="btn btn-ghost btn-sm">${icon('arrowLeft')} ${t('backToMarket')}</button>
         </div>
       </div>
@@ -3889,6 +4046,10 @@ function renderMerchantDashboard() {
 
   const shop = visibleShops.find(s => s.id === ui.merchantShopId) || visibleShops[0];
   ui.merchantShopId = shop.id;
+  if (!shop.shortLink && !window._shortLinkAttemptedShops?.has(shop.id)) {
+    setTimeout(() => generateAndSaveShopShortLink(shop.id, false), 150);
+  }
+  const bestShopLink = getBestShopLink(shop);
 
   const shopOrders = state.orders.filter(o => o.shopId === shop.id);
   const shopIncomplete = state.incompleteOrders.filter(i => i.shopId === shop.id);
@@ -3995,21 +4156,31 @@ function renderMerchantDashboard() {
         <div style="min-width:0; display:flex; flex-direction:column; gap:18px;">
           <!-- Personal Store Link Card -->
           <div class="surface-card" style="border-left:4px solid ${esc(shop.theme)};">
-            <div class="flex-between">
-              <div style="min-width:0;">
-                <div style="font-size:12px; font-weight:700; color:var(--ink-muted); margin-bottom:5px;">
-                  ${state.lang === 'en' ? 'Dedicated Storefront Link (Share on Facebook / TikTok / WhatsApp)' : 'আপনার দোকানের পার্সোনাল লিংক (Facebook / TikTok / WhatsApp-এ শেয়ার করুন)'}
+            <div class="flex-between" style="gap:12px; flex-wrap:wrap;">
+              <div style="min-width:0; flex:1 1 240px;">
+                <div style="font-size:12px; font-weight:700; color:var(--ink-muted); margin-bottom:6px;">
+                  ${state.lang === 'en' ? 'Store Short Link (No Owner Name — Share on Facebook / TikTok / WhatsApp)' : 'আপনার দোকানের শর্ট লিংক (মালিকের নাম ছাড়া — Facebook / TikTok / WhatsApp-এ শেয়ার করুন)'}
                 </div>
                 <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
-                  <code class="font-mono" style="padding:6px 10px; border-radius:8px; background:var(--bg-subtle); color:var(--brand-primary); font-size:12px; word-break:break-all;">${esc(getShopLink(shop.slug))}</code>
-                  <span style="font-size:11.5px; color:var(--ink-muted);">/${esc(shop.slug)}</span>
+                  ${shop.shortLink ? `
+                    <code id="merchant-short-link-code" class="font-mono" style="padding:6px 11px; border-radius:8px; background:#ECFDF5; border:1px solid #A7F3D0; color:#047857; font-size:12.5px; font-weight:700; word-break:break-all;">${esc(shop.shortLink)}</code>
+                    <span class="pill-tag tag-success" style="font-size:11px;">✓ ${state.lang === 'en' ? 'Clean Short Link' : 'নাম ছাড়া শর্ট লিংক'}</span>
+                  ` : `
+                    <span id="merchant-short-link-pending" style="padding:6px 10px; border-radius:8px; background:var(--bg-subtle); color:var(--ink-secondary); font-size:12px;">
+                      ${window._shorteningShops?.has(shop.id)
+                        ? (state.lang === 'en' ? 'Generating short link automatically...' : 'শর্ট লিংক অটো তৈরি হচ্ছে...')
+                        : (state.lang === 'en' ? 'Tap "Short Link" to generate your clean URL' : 'শর্ট লিংক পেতে "✂️ শর্ট লিংক" বাটনে চাপ দিন')}
+                    </span>
+                    <span style="font-size:11.5px; color:var(--ink-muted);">/${esc(shop.slug)}</span>
+                  `}
                 </div>
               </div>
               <div style="display:flex; flex-wrap:wrap; gap:8px;">
                 <button onclick="openProductFormModal('${esc(shop.id)}')" class="btn btn-accent btn-sm">${icon('plus')} ${state.lang === 'en' ? 'Add Product' : 'পণ্য যোগ করুন'}</button>
-                <button onclick="copyText(getShopLink('${esc(shop.slug)}'), 'পার্সোনাল স্টোর লিংক কপি হয়েছে!')" class="btn btn-primary btn-sm">${icon('copy')} ${state.lang === 'en' ? 'Copy Link' : 'লিংক কপি'}</button>
+                <button id="btn-gen-short-link" onclick="generateAndSaveShopShortLink('${esc(shop.id)}', true)" class="btn btn-soft btn-sm">✂️ ${shop.shortLink ? (state.lang === 'en' ? 'New Short Link' : 'নতুন শর্ট লিংক') : (state.lang === 'en' ? 'Short Link' : 'শর্ট লিংক')}</button>
+                <button onclick="copyBestShopLink('${esc(shop.id)}')" class="btn btn-primary btn-sm">${icon('copy')} ${state.lang === 'en' ? 'Copy Link' : 'লিংক কপি'}</button>
                 <button onclick="openStorefront('${esc(shop.slug)}')" class="btn btn-dark btn-sm">${icon('external')} ${state.lang === 'en' ? 'View Store' : 'স্টোর দেখুন'}</button>
-                <a href="https://wa.me/?text=${encodeURIComponent(shop.name + ' - অনলাইনে অর্ডার করুন: ' + getShopLink(shop.slug))}" target="_blank" class="btn btn-success btn-sm">WhatsApp</a>
+                <a href="https://wa.me/?text=${encodeURIComponent(shop.name + ' - অনলাইনে অর্ডার করুন: ' + bestShopLink)}" target="_blank" class="btn btn-success btn-sm">WhatsApp</a>
               </div>
             </div>
             <div style="margin-top:14px; padding-top:12px; border-top:1px solid var(--border-hairline); display:flex; align-items:center; justify-content:space-between; font-size:12.5px;">
@@ -4295,10 +4466,11 @@ function renderMerchantFunnel(shop, products) {
             <div style="font-weight:700; font-size:14px;">${esc(p.name)} <span style="color:var(--brand-primary);">(${formatBDT(p.price)})</span></div>
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
               <button onclick="openAdCopyModal('${esc(p.id)}')" class="btn btn-soft btn-sm">✨ ${state.lang === 'en' ? 'Ad Copy' : 'ফেসবুক অ্যাড কপি'}</button>
-              <button onclick="copyText(getFunnelLink('${esc(p.id)}'), '১-পেজ ল্যান্ডিং পেজ লিংক কপি হয়েছে!')" class="btn btn-primary btn-sm">${icon('copy')} ${state.lang === 'en' ? 'Copy Funnel Link' : 'ফানেল লিংক কপি'}</button>
+              <button onclick="copyShortFunnelLink('${esc(p.id)}')" class="btn btn-primary btn-sm">${icon('copy')} ${p.shortFunnelLink ? (state.lang === 'en' ? 'Copy Short Link' : 'শর্ট ফানেল লিংক') : (state.lang === 'en' ? 'Copy Funnel Link' : 'ফানেল লিংক কপি')}</button>
               <button onclick="openFunnel('${esc(p.id)}')" class="btn btn-accent btn-sm">${icon('external')} ${state.lang === 'en' ? 'Preview' : 'প্রিভিউ'}</button>
             </div>
           </div>
+          ${p.shortFunnelLink ? `<div style="font-size:12px;"><code class="font-mono" style="padding:3px 8px; border-radius:6px; background:#ECFDF5; color:#047857;">${esc(p.shortFunnelLink)}</code></div>` : ''}
           <input value="${esc(p.funnelHeadline || '')}" onchange="updateFunnelHeadline('${esc(p.id)}', this.value)" placeholder="অফার হেডলাইন লিখুন..." class="input-ctrl" />
         </div>
       `).join('')}
@@ -6129,6 +6301,7 @@ async function createNewShop(e) {
     'success'
   );
   openMerchantPanel(newShop.id);
+  generateAndSaveShopShortLink(newShop.id, false);
 }
 
 function openShopReferralModal(shopId) {
