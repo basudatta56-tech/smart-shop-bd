@@ -2739,7 +2739,7 @@ function detectInitialRoute() {
     return;
   }
   const currentHost = domainParam || normalizeDomain(window.location.hostname);
-  const platformHosts = new Set(['', 'localhost', '127.0.0.1', 'basudatta56-tech.github.io']);
+  const platformHosts = new Set(['', 'localhost', '127.0.0.1', 'basudatta56-tech.github.io', 'smartshopbds.com', 'www.smartshopbds.com']);
   if (currentHost && !platformHosts.has(currentHost)) {
     const domainShop = state.shops.find(s => s.plan === 'Enterprise' && s.customDomain && normalizeDomain(s.customDomain) === currentHost);
     if (domainShop) {
@@ -7825,7 +7825,7 @@ async function initApp() {
   detectInitialRoute();
   render();
   setTimeout(maybeShowInstallWelcomePrompt, 700);
-  const isStaticHost = location.protocol === 'file:' || location.hostname.endsWith('.github.io');
+  const isStaticHost = location.protocol === 'file:' || location.hostname.endsWith('.github.io') || location.hostname === 'smartshopbds.com' || location.hostname === 'www.smartshopbds.com';
   if (!isStaticHost && location.protocol.startsWith('http')) {
     try {
       const serverData = await api('GET', '/api/bootstrap');
