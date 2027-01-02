@@ -6,7 +6,7 @@
   <title>Smart Shop BD (smartshopbds.com) — অনলাইন শপ ও মার্কেটপ্লেস বাংলাদেশ</title>
   <meta name="description" content="Smart Shop BD — ২ মিনিটে আপনার নিজের অনলাইন শপ ও ১-পেজ ফানেল তৈরি করুন। ৬৪ জেলায় ডেলিভারি, বিকাশ/নগদ পেমেন্ট, ইনকমপ্লিট অর্ডার রিকভারি ও কুরিয়ার ফ্রড প্রোটেকশন।" />
   <meta name="robots" content="index, follow" />
-  <meta name="theme-color" content="#0F3D91" />
+  <meta name="theme-color" content="#EA580C" />
   <link rel="canonical" href="https://smartshopbds.com/" />
   <script type="application/ld+json">
   {
@@ -47,24 +47,24 @@
        DESIGN SYSTEM — COMMERCIAL SAAS & MARKETPLACE
        ========================================================= */
     :root {
-      --bg-canvas: #F8FAFC;
+      --bg-canvas: #FFFBF7;
       --bg-surface: #FFFFFF;
-      --bg-subtle: #F1F5F9;
+      --bg-subtle: #FFF3E6;
       --bg-elevated: #FFFFFF;
-      --ink-primary: #0F172A;
-      --ink-secondary: #334155;
-      --ink-muted: #64748B;
-      --border-hairline: #E2E8F0;
-      --border-strong: #CBD5E1;
+      --ink-primary: #1F1209;
+      --ink-secondary: #432818;
+      --ink-muted: #7C5A43;
+      --border-hairline: #F5DEC9;
+      --border-strong: #FDBA74;
 
-      --brand-primary: #1E40AF;
-      --brand-primary-hover: #1E3A8A;
+      --brand-primary: #EA580C;
+      --brand-primary-hover: #C2410C;
       --brand-accent: #F97316;
       --brand-orange: #EA580C;
       --brand-orange-soft: #FFF7ED;
       --brand-orange-border: #FED7AA;
-      --brand-soft: #EFF6FF;
-      --brand-soft-border: #BFDBFE;
+      --brand-soft: #FFF7ED;
+      --brand-soft-border: #FED7AA;
 
       --success: #059669;
       --success-soft: #ECFDF5;
@@ -134,14 +134,50 @@
       overflow: hidden;
     }
 
+    /* Top Running Helpline Number Bar */
+    .top-ticker-bar {
+      background: linear-gradient(90deg, #C2410C 0%, #F97316 50%, #EA580C 100%);
+      color: #FFFFFF;
+      height: 32px;
+      width: 100%;
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      align-items: center;
+      border-bottom: 1px solid rgba(255, 237, 213, 0.45);
+    }
+    .top-ticker-track {
+      position: absolute;
+      left: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      white-space: nowrap;
+      color: #FFFFFF;
+      font-weight: 800;
+      font-size: 13.5px;
+      letter-spacing: 0.04em;
+      text-shadow: 0 1px 2px rgba(67, 20, 7, 0.45);
+      padding: 2px 10px;
+      will-change: transform;
+      animation: topTickerLTR 10s linear -2.5s infinite;
+    }
+    .top-ticker-bar:hover .top-ticker-track {
+      animation-play-state: paused;
+    }
+    @keyframes topTickerLTR {
+      0% { transform: translate3d(-100%, 0, 0); }
+      100% { transform: translate3d(100vw, 0, 0); }
+    }
+
     /* Announcement Bar */
     .top-bar {
-      background: linear-gradient(90deg, #0B1B3B 0%, #1E3A8A 50%, #0F172A 100%);
-      color: #F1F5F9;
+      background: linear-gradient(90deg, #7C2D12 0%, #9A3412 50%, #7C2D12 100%);
+      color: #FFEDD5;
       font-size: 12px;
       font-weight: 500;
       padding: 8px 0;
-      border-bottom: 2px solid rgba(249, 115, 22, 0.72);
+      border-bottom: 2px solid #FB923C;
     }
     .top-bar-inner {
       display: flex;
@@ -160,9 +196,9 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      color: #E2E8F0;
+      color: #FFEDD5;
     }
-    .top-bar-item svg { color: #FB923C; }
+    .top-bar-item svg { color: #FDBA74; }
 
     /* Sticky Header */
     .site-header {
@@ -194,7 +230,7 @@
       width: 40px;
       height: 40px;
       border-radius: 11px;
-      background: linear-gradient(135deg, #1E40AF 0%, #2563EB 55%, #F97316 100%);
+      background: linear-gradient(135deg, #FB923C 0%, #EA580C 55%, #C2410C 100%);
       color: #FFFFFF;
       display: flex;
       align-items: center;
@@ -203,7 +239,7 @@
       font-weight: 800;
       font-size: 16px;
       letter-spacing: -0.03em;
-      box-shadow: 0 4px 12px rgba(30, 64, 175, 0.28);
+      box-shadow: 0 4px 12px rgba(234, 88, 12, 0.32);
     }
     .brand-title {
       font-family: var(--font-display);
@@ -249,7 +285,7 @@
     .search-input:focus {
       background: #FFFFFF;
       border-color: var(--brand-primary);
-      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.14);
+      box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.16);
     }
 
     .header-actions {
@@ -276,9 +312,10 @@
     .btn-sm { padding: 7px 12px; font-size: 12.5px; border-radius: var(--radius-sm); }
     .btn-lg { padding: 13px 22px; font-size: 14.5px; border-radius: var(--radius-md); }
     .btn-primary {
-      background: linear-gradient(135deg, #1E40AF 0%, #2563EB 100%);
+      background: linear-gradient(135deg, #F97316 0%, #EA580C 100%);
       color: #FFFFFF;
-      box-shadow: 0 4px 12px rgba(30, 64, 175, 0.28);
+      text-shadow: 0 1px 1px rgba(124, 45, 18, 0.28);
+      box-shadow: 0 4px 12px rgba(234, 88, 12, 0.30);
     }
     .btn-primary:hover { filter: brightness(1.06); transform: translateY(-1px); }
     .btn-accent {
@@ -289,22 +326,22 @@
     }
     .btn-accent:hover { filter: brightness(1.06); transform: translateY(-1px); }
     .btn-dark {
-      background: var(--ink-primary);
+      background: #431407;
       color: #FFFFFF;
     }
-    .btn-dark:hover { background: #1E293B; }
+    .btn-dark:hover { background: #7C2D12; }
     .btn-outline {
       background: #FFFFFF;
       border: 1px solid var(--border-strong);
       color: var(--ink-primary);
     }
-    .btn-outline:hover { background: var(--bg-subtle); border-color: #94A3B8; }
+    .btn-outline:hover { background: var(--bg-subtle); border-color: #EA580C; }
     .btn-soft {
       background: var(--brand-soft);
       border: 1px solid var(--brand-soft-border);
       color: var(--brand-primary);
     }
-    .btn-soft:hover { background: #DBEAFE; }
+    .btn-soft:hover { background: #FFEDD5; }
     .btn-ghost {
       background: transparent;
       color: var(--ink-secondary);
@@ -339,9 +376,9 @@
     /* Hero Section */
     .hero-section {
       background:
-        radial-gradient(circle at 88% 12%, rgba(249, 115, 22, 0.12) 0%, transparent 45%),
-        radial-gradient(circle at 10% 18%, rgba(30, 64, 175, 0.10) 0%, transparent 42%),
-        linear-gradient(180deg, #F8FAFC 0%, #FFFFFF 100%);
+        radial-gradient(circle at 88% 12%, rgba(249, 115, 22, 0.18) 0%, transparent 45%),
+        radial-gradient(circle at 10% 18%, rgba(234, 88, 12, 0.13) 0%, transparent 42%),
+        linear-gradient(180deg, #FFF7ED 0%, #FFFFFF 100%);
       border-bottom: 1px solid var(--border-hairline);
       padding: 44px 0 48px;
     }
@@ -366,7 +403,7 @@
       content: '';
       width: 20px;
       height: 2.5px;
-      background: linear-gradient(90deg, #1E40AF, #F97316);
+      background: linear-gradient(90deg, #C2410C, #F97316);
       display: inline-block;
       border-radius: 2px;
     }
@@ -417,11 +454,11 @@
       background: #FFFFFF;
       border: 1px solid #E2E8F0;
       border-radius: var(--radius-xl);
-      box-shadow: 0 24px 54px -14px rgba(15, 23, 42, 0.14), 0 4px 12px -2px rgba(29, 78, 216, 0.06);
+      box-shadow: 0 24px 54px -14px rgba(124, 45, 18, 0.16), 0 4px 12px -2px rgba(234, 88, 12, 0.10);
       overflow: hidden;
     }
     .preview-chrome {
-      background: linear-gradient(90deg, #0B1B3B 0%, #1E3A8A 100%);
+      background: linear-gradient(90deg, #7C2D12 0%, #C2410C 100%);
       padding: 12px 16px;
       display: flex;
       align-items: center;
@@ -569,10 +606,11 @@
     }
     .filter-pill:hover { border-color: var(--border-strong); color: var(--ink-primary); }
     .filter-pill.active {
-      background: linear-gradient(135deg, #1E40AF 0%, #2563EB 100%);
-      border-color: #1E40AF;
+      background: linear-gradient(135deg, #F97316 0%, #EA580C 100%);
+      border-color: #EA580C;
       color: #FFFFFF;
-      box-shadow: 0 3px 10px rgba(30, 64, 175, 0.24);
+      text-shadow: 0 1px 1px rgba(124, 45, 18, 0.25);
+      box-shadow: 0 3px 10px rgba(234, 88, 12, 0.28);
     }
     .select-ctrl {
       height: 36px;
@@ -831,7 +869,7 @@
       border-color: #A7F3D0;
     }
     .plan-card.popular {
-      background: linear-gradient(180deg, #EFF6FF 0%, #FFF7ED 16%, #FFFFFF 54%);
+      background: linear-gradient(180deg, #FFEDD5 0%, #FFF7ED 24%, #FFFFFF 64%);
       border-color: #EA580C;
       border-width: 1.5px;
       box-shadow: 0 16px 34px -12px rgba(234, 88, 12, 0.22);
@@ -996,7 +1034,7 @@
 
     /* Funnel Page */
     .funnel-hero-banner {
-      background: linear-gradient(135deg, #0B1B3B 0%, #1E3A8A 58%, #1D4ED8 100%);
+      background: linear-gradient(135deg, #7C2D12 0%, #C2410C 58%, #EA580C 100%);
       color: #FFFFFF;
       border-radius: var(--radius-lg);
       padding: 26px;
@@ -1020,10 +1058,10 @@
     /* Footer */
     .site-footer {
       margin-top: auto;
-      background: #0B1528;
-      color: #CBD5E1;
+      background: #431407;
+      color: #FFEDD5;
       padding: 48px 0 28px;
-      border-top: 2px solid rgba(249, 115, 22, 0.55);
+      border-top: 2px solid #F97316;
     }
     .footer-grid {
       display: grid;
@@ -1255,7 +1293,7 @@
     }
     .chart-col { display:flex; flex-direction:column; align-items:center; justify-content:flex-end; height:100%; gap:5px; }
     .chart-bars { display:flex; align-items:flex-end; gap:3px; height:108px; width:100%; justify-content:center; }
-    .chart-bar-rev { width:12px; min-height:4px; border-radius:4px 4px 0 0; background:#93C5FD; transition:height .25s ease; }
+    .chart-bar-rev { width:12px; min-height:4px; border-radius:4px 4px 0 0; background:#FB923C; transition:height .25s ease; }
     .chart-bar-prof { width:12px; min-height:4px; border-radius:4px 4px 0 0; background:#10B981; transition:height .25s ease; }
     .star-btn { font-size:20px; color:#CBD5E1; transition:transform .12s ease, color .12s ease; }
     .star-btn.active { color:#F59E0B; transform:scale(1.06); }
@@ -1572,7 +1610,7 @@ function defaultSeed() {
         name: 'সাইফ অনলাইন শপ',
         slug: 'saif-shop',
         district: 'হবিগঞ্জ',
-        theme: '#0A4DA2',
+        theme: '#EA580C',
         phone: '01718977479',
         bkash: '01718977479',
         nagad: '01718977479',
@@ -1592,7 +1630,7 @@ function defaultSeed() {
         name: 'টেকজোন বিডি',
         slug: 'techzone-bd',
         district: 'ঢাকা',
-        theme: '#1D4ED8',
+        theme: '#C2410C',
         phone: '01811223344',
         bkash: '01811223344',
         nagad: '01811223344',
@@ -2432,8 +2470,8 @@ function toast(msg, type = 'info') {
     success: '#059669',
     error: '#E11D48',
     warn: '#D97706',
-    info: '#0B1220'
-  }[type] || '#0B1220';
+    info: '#9A3412'
+  }[type] || '#9A3412';
   el.className = 'toast-item';
   el.style.background = bg;
   el.textContent = msg;
@@ -3018,6 +3056,18 @@ function renderProductCardsHTML(products, shopMap, mode) {
 }
 
 /* ----------------- VIEW 1: HYBRID MARKETPLACE ----------------- */
+function renderTopNumberTicker() {
+  const numLabel = state.lang === 'en' ? '01835868758' : '০১৮৩৫৮৬৮৭৫৮';
+  return `
+    <div class="top-ticker-bar" aria-label="Helpline Number">
+      <a href="tel:01835868758" class="top-ticker-track">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+        <span class="tabular-nums">${numLabel}</span>
+      </a>
+    </div>
+  `;
+}
+
 function renderMarketplace() {
   const activeShops = getPublicActiveShops();
   const activeShopMap = Object.fromEntries(activeShops.map(s => [s.id, s]));
@@ -3030,6 +3080,7 @@ function renderMarketplace() {
     : String(joinedTotal).replace(/\d/g, d => '০১২৩৪৫৬৭৮৯'[d]) + '+';
 
   return `
+    ${renderTopNumberTicker()}
     <!-- Announcement Utility Bar -->
     <div class="top-bar">
       <div class="container top-bar-inner">
@@ -3041,11 +3092,11 @@ function renderMarketplace() {
         </div>
         <div style="display:flex; align-items:center; gap:14px;">
           ${!ui.isStandaloneApp ? `
-            <button onclick="triggerAppInstall()" style="color:#93C5FD; font-size:12px; font-weight:700; display:inline-flex; align-items:center; gap:4px;">
+            <button onclick="triggerAppInstall()" style="color:#FED7AA; font-size:12px; font-weight:700; display:inline-flex; align-items:center; gap:4px;">
               📲 <span class="hide-sm">${state.lang === 'en' ? 'Install App' : 'অ্যাপ ইনস্টল'}</span>
             </button>
           ` : ''}
-          <button onclick="openOrderTrackerModal()" style="color:#E2E8F0; font-size:12px; font-weight:600; display:inline-flex; align-items:center; gap:5px;">
+          <button onclick="openOrderTrackerModal()" style="color:#FFF7ED; font-size:12px; font-weight:600; display:inline-flex; align-items:center; gap:5px;">
             ${icon('package')} ${t('trackOrder')}
           </button>
           ${ui.user ? `
@@ -3060,7 +3111,7 @@ function renderMarketplace() {
               ${icon('lock')} ${state.lang === 'en' ? 'Merchant Login' : 'লগইন'}
             </button>
           `}
-          <button onclick="toggleLang()" style="color:#38BDF8; font-size:12px; font-weight:700;">
+          <button onclick="toggleLang()" style="color:#FDBA74; font-size:12px; font-weight:700;">
             ${state.lang === 'bn' ? 'English' : 'বাংলা'}
           </button>
         </div>
@@ -3100,7 +3151,7 @@ function renderMarketplace() {
     </header>
 
     ${!ui.isStandaloneApp && !ui.installBannerDismissed ? `
-      <div style="background:linear-gradient(90deg, #EFF6FF 0%, #FFF7ED 100%); border-bottom:1px solid #FED7AA; padding:6px 0;">
+      <div style="background:linear-gradient(90deg, #FFF7ED 0%, #FFEDD5 100%); border-bottom:1px solid #FDBA74; padding:6px 0;">
         <div class="container" style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
           <div style="display:flex; align-items:center; gap:8px; font-size:12px; color:var(--ink-primary); min-width:0;">
             <img src="icon-192.png" alt="SS" style="width:22px; height:22px; border-radius:6px; flex-shrink:0;" onerror="this.style.display='none'" />
@@ -3262,7 +3313,7 @@ function renderMarketplace() {
       <!-- Private Merchant Network Trust Banner (Public Shop List Hidden) -->
       <section class="section-block" style="background:#FFFFFF; border-top:1px solid var(--border-hairline); border-bottom:1px solid var(--border-hairline);">
         <div class="container">
-          <div class="surface-card" style="display:flex; align-items:center; justify-content:space-between; gap:18px; flex-wrap:wrap; background:linear-gradient(135deg,#EFF6FF 0%,#F8FAFC 100%); border:1px solid #BFDBFE;">
+          <div class="surface-card" style="display:flex; align-items:center; justify-content:space-between; gap:18px; flex-wrap:wrap; background:linear-gradient(135deg,#FFF7ED 0%,#FFEDD5 100%); border:1px solid #FDBA74;">
             <div style="max-width:640px;">
               <div class="pill-tag tag-info" style="margin-bottom:8px;">🔒 ${state.lang === 'en' ? 'Merchant Privacy Protected' : 'দোকানদারের গোপনীয়তা সুরক্ষিত'}</div>
               <h2 class="section-title" style="margin-bottom:6px;">
@@ -3441,7 +3492,7 @@ function renderMarketplace() {
               <li><button onclick="openPolicyModal('refund')">${state.lang === 'en' ? 'Return & Refund Policy' : 'রিটার্ন ও রিফান্ড নীতি'}</button></li>
               <li><button onclick="openAdminPinModal()">${icon('lock')} ${state.lang === 'en' ? 'Owner / Admin Console' : 'মালিক / অ্যাডমিন প্যানেল'}</button></li>
               ${!ui.isStandaloneApp ? `<li><button onclick="triggerAppInstall()" style="color:#FDE68A;">📲 ${state.lang === 'en' ? 'Install Mobile App' : 'মোবাইল অ্যাপ ইনস্টল করুন'}</button></li>` : ''}
-              <li><a href="tel:${esc(getPlatformPhone())}" style="color:#93C5FD; font-weight:600;">Hotline: ${esc(getPlatformPhone())}</a></li>
+              <li><a href="tel:${esc(getPlatformPhone())}" style="color:#FDBA74; font-weight:600;">Hotline: ${esc(getPlatformPhone())}</a></li>
               <li><a href="https://wa.me/88${esc(getPlatformPhone())}" target="_blank" rel="noopener" style="color:#6EE7B7; font-weight:600;">WhatsApp Support (${esc(getPlatformPhone())})</a></li>
             </ul>
           </div>
@@ -3477,6 +3528,7 @@ function renderStorefront() {
   const shopMap = { [shop.id]: shop };
 
   return `
+    ${renderTopNumberTicker()}
     <!-- Branded Single-Merchant Header -->
     <header class="site-header" style="background:${esc(shop.theme)}; border-bottom:none; color:#FFFFFF;">
       <div class="container header-inner" style="min-height:66px;">
@@ -3606,6 +3658,7 @@ function renderFunnelPage() {
   ];
 
   return `
+    ${renderTopNumberTicker()}
     <header class="site-header">
       <div class="container-narrow flex-between" style="min-height:62px;">
         <div style="display:flex; align-items:center; gap:10px; font-weight:800; font-size:16px;">
@@ -4135,7 +4188,7 @@ function renderMerchantDashboard() {
           <button type="button" onclick="openNidKycModal('${esc(shop.id)}')" class="pill-tag ${shop.kycStatus === 'verified' ? 'tag-success' : 'tag-warning'}" style="cursor:pointer;">
             ${shop.kycStatus === 'verified' ? '✔ NID Verified' : (state.lang === 'en' ? 'Add NID (KYC)' : 'NID যুক্ত করুন')}
           </button>
-          <span class="pill-tag tag-neutral" style="background:#0B1220; color:#fff; border-color:#0B1220;">${esc(shop.plan)}</span>
+          <span class="pill-tag tag-neutral" style="background:#9A3412; color:#fff; border-color:#9A3412;">${esc(shop.plan)}</span>
         </div>
       </div>
     </header>
@@ -4568,7 +4621,7 @@ function renderMerchantAnalytics(shop, orders, products) {
         <div class="flex-between" style="margin-bottom:10px;">
           <strong style="font-size:14.5px;">📊 ${state.lang === 'en' ? 'Last 7 Days Sales vs Net Profit' : 'গত ৭ দিনের বিক্রি বনাম নিট লাভ চার্ট'}</strong>
           <div style="display:flex; gap:12px; font-size:11.5px; color:var(--ink-secondary);">
-            <span style="display:inline-flex; align-items:center; gap:5px;"><span style="width:10px; height:10px; border-radius:2px; background:#93C5FD; display:inline-block;"></span> ${state.lang === 'en' ? 'Sales' : 'বিক্রি'}</span>
+            <span style="display:inline-flex; align-items:center; gap:5px;"><span style="width:10px; height:10px; border-radius:2px; background:#FB923C; display:inline-block;"></span> ${state.lang === 'en' ? 'Sales' : 'বিক্রি'}</span>
             <span style="display:inline-flex; align-items:center; gap:5px;"><span style="width:10px; height:10px; border-radius:2px; background:#10B981; display:inline-block;"></span> ${state.lang === 'en' ? 'Profit' : 'নিট লাভ'}</span>
           </div>
         </div>
@@ -4741,9 +4794,9 @@ function renderMerchantBilling(shop) {
   const refLink = getShopReferralLink(shop);
   const refPremium = hasActiveReferralPremium(shop);
   return `
-    <div style="margin-bottom:18px; padding:16px; border-radius:var(--radius-md); background:linear-gradient(135deg,#ECFDF5 0%,#EFF6FF 100%); border:1px solid #6EE7B7; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:14px;">
+    <div style="margin-bottom:18px; padding:16px; border-radius:var(--radius-md); background:linear-gradient(135deg,#FFF7ED 0%,#FFEDD5 100%); border:1px solid #FDBA74; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:14px;">
       <div style="max-width:540px;">
-        <div style="font-weight:800; font-size:14.5px; color:#065F46; margin-bottom:4px;">
+        <div style="font-weight:800; font-size:14.5px; color:#9A3412; margin-bottom:4px;">
           🎁 ${state.lang === 'en' ? 'Refer a Shopkeeper → Get 1-Month Business Premium Free!' : 'নতুন দোকানদার রেফার করলেই পাবেন ১ মাসের প্রিমিয়াম সুবিধা (Business) ফ্রি!'}
         </div>
         <div style="font-size:12.5px; color:var(--ink-secondary); line-height:1.55;">
@@ -4813,7 +4866,7 @@ function renderSuperAdmin() {
   const adminOrders = state.orders.filter(o => ui.adminOrderShop === 'ALL' || o.shopId === ui.adminOrderShop);
 
   return `
-    <header style="background:#0B1220; color:#FFFFFF; position:sticky; top:0; z-index:40;">
+    <header style="background:linear-gradient(90deg, #7C2D12 0%, #C2410C 100%); color:#FFFFFF; position:sticky; top:0; z-index:40;">
       <div class="container flex-between" style="min-height:64px;">
         <div style="font-weight:800; font-size:16px; display:flex; align-items:center; gap:9px;">
           ${icon('shield')} <span>Smart Shop — ${state.lang === 'en' ? 'Owner & Super Admin Console' : 'মালিক / সুপার অ্যাডমিন কন্ট্রোল প্যানেল'}</span>
@@ -6207,7 +6260,7 @@ function openNewShopModal(defaultPlan = null) {
             <option value="Enterprise" ${chosenPlan === 'Enterprise' ? 'selected' : ''}>Enterprise — ${formatBDT(getPlanPrice('Enterprise'))}/${state.lang === 'en' ? 'mo' : 'মাস'}</option>
           </select>
         </div>
-        <div><label class="field-label">${state.lang === 'en' ? 'Brand Color' : 'থিম কালার'}</label><input id="ns-color" type="color" value="#1D4ED8" class="input-ctrl" style="height:42px; padding:4px;" /></div>
+        <div><label class="field-label">${state.lang === 'en' ? 'Brand Color' : 'থিম কালার'}</label><input id="ns-color" type="color" value="#EA580C" class="input-ctrl" style="height:42px; padding:4px;" /></div>
       </div>
 
       <div id="ns-pay-box" style="display:${isPaid ? 'block' : 'none'}; padding:13px; border-radius:var(--radius-md); background:#FEF3C7; border:1px solid #F59E0B;">
@@ -7807,7 +7860,7 @@ function printInvoice(orderId, type) {
   } else {
     area.innerHTML = `
       <div style="max-width:720px;margin:auto;font-family:sans-serif;padding:24px;border:1px solid #cbd5e1;">
-        <div style="display:flex;justify-content:space-between;border-bottom:2px solid #1D4ED8;padding-bottom:12px;margin-bottom:16px;">
+        <div style="display:flex;justify-content:space-between;border-bottom:2px solid #EA580C;padding-bottom:12px;margin-bottom:16px;">
           <div><h2 style="margin:0;font-size:22px;">${esc(sh.name)}</h2><div style="font-size:12px;">হটলাইন: ${esc(sh.phone)} • ${esc(sh.district)}</div></div>
           <div style="text-align:right;">
             <strong>INVOICE #${esc(o.id)}</strong>

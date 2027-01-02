@@ -1,4 +1,4 @@
-const CACHE_NAME = 'smart-shop-pwa-v4';
+const CACHE_NAME = 'smart-shop-pwa-v5';
 const STATIC_ASSETS = ['./', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', event => {
