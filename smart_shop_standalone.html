@@ -4520,6 +4520,17 @@ function renderMerchantSettings(shop) {
         </div>
       `}
     </div>
+    ${canManageShop(shop.id) && (ui.user || isSuperAdmin()) ? `
+      <div style="margin-top:20px; padding:14px; border-radius:var(--radius-md); background:#FEF2F2; border:1px solid #FCA5A5; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;">
+        <div>
+          <div style="font-weight:800; font-size:13.5px; color:#991B1B;">🗑️ ${state.lang === 'en' ? 'Close & Delete This Store' : 'এই দোকানটি বন্ধ বা ডিলিট করুন'}</div>
+          <div style="font-size:12px; color:#7F1D1D;">${state.lang === 'en' ? 'Permanently removes this store and its products from your account.' : 'এই স্টোরটি এবং এর সব পণ্য আপনার অ্যাকাউন্ট থেকে স্থায়ীভাবে মুছে ফেলতে পারবেন।'}</div>
+        </div>
+        <button type="button" onclick="deleteOwnShop('${esc(shop.id)}')" class="btn btn-danger-soft btn-sm" style="background:var(--danger); color:#fff; border-color:var(--danger);">
+          🗑️ ${state.lang === 'en' ? 'Delete Store' : 'দোকান ডিলিট করুন'}
+        </button>
+      </div>
+    ` : ''}
   `;
 }
 
@@ -7178,9 +7189,21 @@ async function toggleShopStatus(shopId) {
       Object.assign(s, updated);
     } catch (err) { return toast(err.message, 'error'); }
   } else {
-    s.status = s.status === 'active' ? 'suspended' : 'active';
+    const prev = s.status;
+    s.status = prev === 'active' ? 'suspended' : 'active';
+    const res = await fbSaveDoc('shops', s.id, s);
+    if (res && !res.ok) {
+      s.status = prev;
+      handleFirebaseDeleteError(res);
+      return;
+    }
     saveState();
-    await fbSaveDoc('shops', s.id, s);
+    toast(
+      s.status === 'suspended'
+        ? (state.lang === 'en' ? `"${s.name}" suspended!` : `"${s.name}" সাময়িকভাবে বন্ধ (Suspended) করা হয়েছে!`)
+        : (state.lang === 'en' ? `"${s.name}" activated!` : `"${s.name}" পুনরায় চালু করা হয়েছে!`),
+      'success'
+    );
   }
   render();
 }
@@ -7194,9 +7217,15 @@ async function setShopKyc(shopId, status) {
       Object.assign(s, updated);
     } catch (err) { return toast(err.message, 'error'); }
   } else {
+    const prev = s.kycStatus;
     s.kycStatus = status;
+    const res = await fbSaveDoc('shops', s.id, s);
+    if (res && !res.ok) {
+      s.kycStatus = prev;
+      handleFirebaseDeleteError(res);
+      return;
+    }
     saveState();
-    await fbSaveDoc('shops', s.id, s);
   }
   toast('KYC status updated', 'success');
   render();
@@ -7373,8 +7402,8 @@ function openConfirmModal(title, message, onConfirm) {
 
 function handleFirebaseDeleteError(res) {
   if (!ui.user) {
-    toast(state.lang === 'en' ? 'Sign in with Master Owner Gmail first to delete in Firebase!' : 'Firebase থেকে ডিলিট করতে আগে আপনার মালিকের Gmail দিয়ে লগইন করুন!', 'error');
-    openAuthModal('login');
+    toast(state.lang === 'en' ? 'Sign in with Master Owner Gmail first!' : 'Firebase-এ পরিবর্তন করতে আগে আপনার মাস্টার মালিক Gmail দিয়ে লগইন করুন!', 'error');
+    openAuthModal('login', undefined, state.ownerEmail || '');
   } else if (!state.ownerEmail) {
     toast(state.lang === 'en' ? 'Set Master Owner Email in Security & PIN tab first!' : 'আগে "সিকিউরিটি ও PIN" ট্যাবে আপনার মাস্টার মালিক Gmail সেভ করুন!', 'error');
     ui.adminTab = 'backup';
@@ -7383,12 +7412,35 @@ function handleFirebaseDeleteError(res) {
     toast(
       state.lang === 'en'
         ? `Permission denied: Sign in as Master Owner (${state.ownerEmail}) instead of ${ui.user.email}`
-        : `ডিলিট হয়নি! আপনি ${ui.user.email}-এ লগইন আছেন। সব দোকান ডিলিট করতে মাস্টার মালিক (${state.ownerEmail})-এ লগইন করুন।`,
+        : `হয়নি! আপনি ${ui.user.email}-এ লগইন আছেন। সব দোকান বন্ধ বা ডিলিট করতে মাস্টার মালিক (${state.ownerEmail})-এ লগইন করুন।`,
       'error'
     );
+    openAuthModal('login', undefined, state.ownerEmail || '');
   } else {
-    toast((state.lang === 'en' ? 'Firebase delete failed: ' : 'Firebase-এ ডিলিট হয়নি: ') + (res?.error || 'Permission denied'), 'error');
+    toast((state.lang === 'en' ? 'Firebase action failed: ' : 'Firebase-এ কাজটি হয়নি: ') + (res?.error || 'Permission denied'), 'error');
   }
+}
+
+async function deleteOwnShop(shopId) {
+  const sh = state.shops.find(s => s.id === shopId);
+  if (!sh || !requireShopAccess(shopId)) return;
+  const msg = state.lang === 'en'
+    ? `Delete your store "${sh.name}" and all its products permanently?`
+    : `আপনার "${sh.name}" দোকানটি এবং এর সব পণ্য স্থায়ীভাবে ডিলিট করতে চান?`;
+  openConfirmModal(state.lang === 'en' ? 'Delete Store' : 'দোকান ডিলিট', msg, async () => {
+    const prods = state.products.filter(p => p.shopId === shopId);
+    const res = await fbDeleteDoc('shops', shopId);
+    if (!res.ok) {
+      toast((state.lang === 'en' ? 'Please sign in as store owner to delete: ' : 'ডিলিট হয়নি! দোকানটির মালিকের ইমেইলে লগইন করুন: ') + (res.error || ''), 'error');
+      return;
+    }
+    await Promise.all(prods.map(p => fbDeleteDoc('products', p.id)));
+    state.shops = state.shops.filter(s => s.id !== shopId);
+    state.products = state.products.filter(p => p.shopId !== shopId);
+    saveState();
+    toast(state.lang === 'en' ? 'Store deleted permanently!' : `"${sh.name}" স্থায়ীভাবে ডিলিট হয়েছে!`, 'success');
+    goMarketplace();
+  });
 }
 
 async function deleteShopAdmin(shopId) {
