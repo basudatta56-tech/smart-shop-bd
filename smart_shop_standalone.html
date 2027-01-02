@@ -4103,6 +4103,9 @@ function renderMerchantDashboard() {
           <button type="button" onclick="openMerchantSecurityModal()" class="btn btn-outline btn-sm" style="border-color:var(--brand-soft-border); color:var(--brand-primary);">
             ${icon('lock')} ${state.lang === 'en' ? 'PIN / Password' : 'পিন / পাসওয়ার্ড'}
           </button>
+          <a href="Smart-Shop-BD-Shopkeeper-Manual-Bangla.pdf" target="_blank" download="Smart-Shop-BD-Shopkeeper-Manual-Bangla.pdf" class="btn btn-outline btn-sm" style="border-color:#A7F3D0; color:#047857;">
+            📖 ${state.lang === 'en' ? 'Merchant Guide' : 'দোকানদার ম্যানুয়াল'}
+          </a>
           <button type="button" onclick="openNidKycModal('${esc(shop.id)}')" class="pill-tag ${shop.kycStatus === 'verified' ? 'tag-success' : 'tag-warning'}" style="cursor:pointer;">
             ${shop.kycStatus === 'verified' ? '✔ NID Verified' : (state.lang === 'en' ? 'Add NID (KYC)' : 'NID যুক্ত করুন')}
           </button>
@@ -4789,7 +4792,8 @@ function renderSuperAdmin() {
         <div style="font-weight:800; font-size:16px; display:flex; align-items:center; gap:9px;">
           ${icon('shield')} <span>Smart Shop — ${state.lang === 'en' ? 'Owner & Super Admin Console' : 'মালিক / সুপার অ্যাডমিন কন্ট্রোল প্যানেল'}</span>
         </div>
-        <div style="display:flex; align-items:center; gap:8px;">
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <a href="downloads.html" target="_blank" class="btn btn-sm" style="background:#059669; color:#FFFFFF;">⬇ ${state.lang === 'en' ? 'HTML & Manuals' : 'ফাইল / ম্যানুয়াল'}</a>
           <button onclick="openNewShopModal()" class="btn btn-primary btn-sm">${icon('plus')} ${state.lang === 'en' ? 'New Shop' : 'নতুন দোকান'}</button>
           <button onclick="goMarketplace()" class="btn btn-sm" style="background:rgba(255,255,255,0.14); color:#FFFFFF;">${icon('arrowLeft')} ${t('backToMarket')}</button>
         </div>

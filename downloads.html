@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Shop BD — ফাইল ও ইউজার ম্যানুয়াল ডাউনলোড</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 24px 16px 48px;
+      font-family: 'Noto Sans Bengali', system-ui, -apple-system, sans-serif;
+      background: #F1F5F9;
+      color: #0F172A;
+      line-height: 1.6;
+    }
+    .wrap {
+      max-width: 760px;
+      margin: 0 auto;
+    }
+    .hero {
+      background: linear-gradient(135deg, #0F172A 0%, #1D4ED8 100%);
+      color: #FFFFFF;
+      padding: 26px 22px;
+      border-radius: 16px;
+      margin-bottom: 18px;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.14);
+    }
+    .hero h1 {
+      margin: 0 0 6px;
+      font-size: 22px;
+      font-weight: 800;
+    }
+    .hero p {
+      margin: 0;
+      font-size: 14px;
+      color: #E2E8F0;
+    }
+    .card {
+      background: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
+    .card.highlight { border-left: 5px solid #059669; }
+    .card.primary { border-left: 5px solid #2563EB; }
+    .info {
+      flex: 1 1 260px;
+      min-width: 0;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: #EFF6FF;
+      color: #1D4ED8;
+      margin-bottom: 5px;
+    }
+    .badge.green {
+      background: #ECFDF5;
+      color: #047857;
+    }
+    .title {
+      font-size: 16px;
+      font-weight: 800;
+      margin: 0 0 4px;
+    }
+    .desc {
+      font-size: 13px;
+      color: #475569;
+      margin: 0;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 11px 16px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+      text-decoration: none;
+      transition: transform 0.12s ease, opacity 0.12s ease;
+      font-family: inherit;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-blue { background: #2563EB; color: #FFFFFF; }
+    .btn-green { background: #059669; color: #FFFFFF; }
+    .btn-dark { background: #0F172A; color: #FFFFFF; }
+    .btn-outline { background: #F8FAFC; color: #0F172A; border: 1px solid #CBD5E1; }
+    .status {
+      margin-bottom: 14px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      display: none;
+    }
+    .status.show { display: block; background: #ECFDF5; color: #065F46; border: 1px solid #6EE7B7; }
+    .back {
+      display: inline-block;
+      margin-top: 10px;
+      color: #1D4ED8;
+      font-weight: 700;
+      font-size: 13.5px;
+      text-decoration: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="hero">
+      <h1>Smart Shop BD — ১-ক্লিক ডাউনলোড সেন্টার</h1>
+      <p>HTML ফাইল (পেজ ওপেন না হয়ে সরাসরি ফাইল সেভ হবে), দোকানদারদের আলাদা বাংলা ম্যানুয়াল PDF, সম্পূর্ণ গাইড PDF এবং কমপ্লিট ZIP এখান থেকে ডাউনলোড করুন।</p>
+    </div>
+
+    <div id="dl-status" class="status"></div>
+
+    <div class="card primary">
+      <div class="info">
+        <span class="badge">HTML মূল ফাইল</span>
+        <div class="title">smart-shop-bd-index.html</div>
+        <p class="desc">পুরো ওয়েবসাইটের মূল সম্পূর্ণ HTML ফাইল (সরাসরি আপনার ডিভাইসে .html ফাইল হিসেবে ডাউনলোড হবে)।</p>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <a id="btn-dl-html" class="btn btn-blue" href="./index.html" download="smart-shop-bd-index.html" onclick="return smartBlobDownload(event, './index.html', 'smart-shop-bd-index.html')">⬇ HTML ডাউনলোড</a>
+        <a class="btn btn-outline" href="./smart_shop_standalone.html" download="smart_shop_standalone.html">⬇ Standalone HTML</a>
+      </div>
+    </div>
+
+    <div class="card highlight">
+      <div class="info">
+        <span class="badge green">দোকানদারদের জন্য আলাদা PDF</span>
+        <div class="title">দোকানদার (মার্চেন্ট) ইউজার ম্যানুয়াল — বাংলা PDF</div>
+        <p class="desc">দোকান খোলা, শর্ট লিংক শেয়ার, পণ্য যোগ, কুরিয়ার ও রেফারেল বোনাস—শুধুমাত্র দোকানদারদের জন্য ২ পৃষ্ঠার সহজ গাইড।</p>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <a class="btn btn-green" href="./Smart-Shop-BD-Shopkeeper-Manual-Bangla.pdf" download="Smart-Shop-BD-Shopkeeper-Manual-Bangla.pdf" onclick="markStatus('Smart-Shop-BD-Shopkeeper-Manual-Bangla.pdf')">⬇ PDF ডাউনলোড</a>
+        <a class="btn btn-outline" href="./Smart-Shop-BD-Shopkeeper-Manual-Bangla.pdf" target="_blank">দেখুন</a>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="info">
+        <span class="badge">সম্পূর্ণ প্ল্যাটফর্ম PDF</span>
+        <div class="title">সম্পূর্ণ ইউজার ম্যানুয়াল (মালিক + দোকানদার + ক্রেতা) — বাংলা PDF</div>
+        <p class="desc">সুপার অ্যাডমিন, মার্চেন্ট এবং ক্রেতা—সবার জন্য বিস্তারিত ৪ পৃষ্ঠার পূর্ণাঙ্গ নির্দেশিকা।</p>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <a class="btn btn-dark" href="./Smart-Shop-BD-User-Manual-Bangla.pdf" download="Smart-Shop-BD-User-Manual-Bangla.pdf" onclick="markStatus('Smart-Shop-BD-User-Manual-Bangla.pdf')">⬇ PDF ডাউনলোড</a>
+        <a class="btn btn-outline" href="./Smart-Shop-BD-User-Manual-Bangla.pdf" target="_blank">দেখুন</a>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="info">
+        <span class="badge">সব ফাইল একসাথে (.zip)</span>
+        <div class="title">smart-shop-bd-complete.zip</div>
+        <p class="desc">HTML ফাইল, দুটি বাংলা PDF ম্যানুয়াল, firestore.rules এবং README.md সহ সম্পূর্ণ প্রজেক্ট জিপ।</p>
+      </div>
+      <a class="btn btn-dark" href="./smart-shop-bd-complete.zip" download="smart-shop-bd-complete.zip" onclick="markStatus('smart-shop-bd-complete.zip')">⬇ ZIP ডাউনলোড</a>
+    </div>
+
+    <a class="back" href="./index.html">← মূল ওয়েবসাইটে ফিরে যান</a>
+  </div>
+
+  <script>
+    function markStatus(filename) {
+      const status = document.getElementById('dl-status');
+      if (status) {
+        status.className = 'status show';
+        status.textContent = '✓ ' + filename + ' ডাউনলোড শুরু হয়েছে! ফোনের Downloads ফোল্ডার চেক করুন।';
+      }
+    }
+
+    function smartBlobDownload(e, url, filename) {
+      const anchor = e.currentTarget;
+      if (anchor.dataset.nativeBypass === '1') {
+        anchor.dataset.nativeBypass = '';
+        markStatus(filename);
+        return true;
+      }
+      e.preventDefault();
+      markStatus(filename);
+      fetch(url, { cache: 'no-store' })
+        .then(res => {
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          return res.blob();
+        })
+        .then(raw => {
+          const blob = new Blob([raw], { type: 'application/octet-stream' });
+          const blobUrl = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = blobUrl;
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(blobUrl), 8000);
+        })
+        .catch(() => {
+          anchor.dataset.nativeBypass = '1';
+          anchor.click();
+        });
+      return false;
+    }
+  </script>
+</body>
+</html>
