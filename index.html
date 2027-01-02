@@ -7824,6 +7824,7 @@ document.addEventListener('keydown', (e) => {
 async function initApp() {
   detectInitialRoute();
   render();
+  setTimeout(maybeShowInstallWelcomePrompt, 700);
   const isStaticHost = location.protocol === 'file:' || location.hostname.endsWith('.github.io');
   if (!isStaticHost && location.protocol.startsWith('http')) {
     try {
@@ -7849,15 +7850,66 @@ async function initApp() {
 window.addEventListener('beforeinstallprompt', (e) => {
   e.preventDefault();
   ui.installPromptEvent = e;
+  const welcomeBtn = document.getElementById('pwa-welcome-install-btn');
+  if (welcomeBtn) {
+    welcomeBtn.textContent = state.lang === 'en' ? '📲 Install App Now (1-Tap)' : '📲 এখনই ইনস্টল করুন (১ ক্লিকে)';
+  }
   safeRealtimeRender();
 });
 
 window.addEventListener('appinstalled', () => {
   ui.installPromptEvent = null;
   ui.isStandaloneApp = true;
+  closeModal();
   toast(state.lang === 'en' ? 'Smart Shop App installed!' : 'Smart Shop অ্যাপ ইনস্টল সম্পন্ন হয়েছে!', 'success');
   render();
 });
+
+function maybeShowInstallWelcomePrompt() {
+  if (ui.isStandaloneApp) return;
+  try {
+    if (sessionStorage.getItem('ss_install_prompt_shown') === '1') return;
+  } catch (_) {}
+  const modal = document.getElementById('modal-root');
+  const cart = document.getElementById('cart-root');
+  if ((modal && modal.classList.contains('open')) || (cart && cart.classList.contains('open'))) return;
+  try { sessionStorage.setItem('ss_install_prompt_shown', '1'); } catch (_) {}
+  openInstallWelcomeModal();
+}
+
+function dismissInstallWelcomeModal() {
+  try { sessionStorage.setItem('ss_install_prompt_shown', '1'); } catch (_) {}
+  closeModal();
+}
+
+function openInstallWelcomeModal() {
+  const isEn = state.lang === 'en';
+  showModal(`
+    <div id="pwa-welcome-modal" style="text-align:center; padding:6px 2px;">
+      <div class="flex-between" style="margin-bottom:8px;">
+        <span class="pill-tag tag-info" style="font-size:11px;">📲 ${isEn ? 'Mobile App Available' : 'অফিসিয়াল মোবাইল অ্যাপ'}</span>
+        <button onclick="dismissInstallWelcomeModal()" aria-label="Close" style="font-size:18px; color:var(--ink-muted);">✕</button>
+      </div>
+      <img src="icon-192.png" alt="Smart Shop App" style="width:64px; height:64px; border-radius:16px; margin:4px auto 12px; display:block; box-shadow:0 8px 20px rgba(29,78,216,0.18);" onerror="this.style.display='none'" />
+      <h3 style="margin:0 0 8px; font-size:20px; font-weight:800; color:var(--ink-primary);">
+        ${isEn ? 'Install Smart Shop App!' : 'Smart Shop অ্যাপটি ইনস্টল করুন!'}
+      </h3>
+      <p style="margin:0 0 14px; font-size:13.5px; color:var(--ink-secondary); line-height:1.65;">
+        ${isEn
+          ? 'Get faster shopping, instant order alerts, and 1-tap store management right from your phone home screen.'
+          : 'দ্রুত কেনাকাটা, তাৎক্ষণিক অর্ডার নোটিফিকেশন ও সহজ দোকান পরিচালনার জন্য এখনই আপনার ফোনে অ্যাপটি ইনস্টল করে নিন!'}
+      </p>
+      <div style="display:flex; flex-direction:column; gap:8px;">
+        <button id="pwa-welcome-install-btn" onclick="triggerAppInstall()" class="btn btn-primary btn-lg" style="width:100%; justify-content:center;">
+          📲 ${ui.installPromptEvent ? (isEn ? 'Install App Now (1-Tap)' : 'এখনই ইনস্টল করুন (১ ক্লিকে)') : (isEn ? 'Install Smart Shop App' : 'এখনই অ্যাপ ইনস্টল করুন')}
+        </button>
+        <button onclick="dismissInstallWelcomeModal()" class="btn btn-ghost btn-sm" style="width:100%; justify-content:center; color:var(--ink-muted);">
+          ${isEn ? 'Maybe Later' : 'পরে ইনস্টল করব'}
+        </button>
+      </div>
+    </div>
+  `);
+}
 
 async function triggerAppInstall() {
   if (ui.installPromptEvent) {
@@ -7866,6 +7918,7 @@ async function triggerAppInstall() {
       const choice = await ui.installPromptEvent.userChoice;
       if (choice?.outcome === 'accepted') {
         ui.installPromptEvent = null;
+        closeModal();
       }
     } catch (e) {}
     return;
